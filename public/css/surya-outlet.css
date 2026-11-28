@@ -27,3 +27,11 @@ html,body{max-width:100%;overflow-x:hidden!important}
 .detail-table.outlet-table-v2 .freeze-name{width:230px;min-width:230px;max-width:230px;left:164px;text-align:left;white-space:normal;overflow-wrap:anywhere;box-shadow:6px 0 10px -8px #475467}
 .detail-table.outlet-table-v2 tbody .freeze-number,.detail-table.outlet-table-v2 tbody .freeze-id,.detail-table.outlet-table-v2 tbody .freeze-name{position:sticky;z-index:6;background:#fff}
 .detail-table.outlet-table-v2 thead .freeze-number,.detail-table.outlet-table-v2 thead .freeze-id,.detail-table.outlet-table-v2 thead .freeze-name{position:sticky;top:0;z-index:12;background:#f8fafc}
+/* Mobile outlet decision cards complement the full detail matrix without removing access to it. */
+.outlet-mobile-list{display:none}
+@media (max-width:900px){
+  .outlet-mobile-list{display:grid;gap:12px;margin:12px 0 16px}
+  .outlet-mobile-card{background:var(--surya-surface,#fff);border:1px solid var(--surya-border,#d9e2ec);border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+  .outlet-mobile-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.outlet-mobile-card-head strong{display:block;color:var(--surya-ink,#172033);font-size:14px;line-height:1.35}.outlet-mobile-card-head span{display:block;color:var(--surya-muted,#526173);font-size:12px;margin-top:3px}.outlet-mobile-card-head .outlet-profile-link{flex:0 0 auto}
+  .outlet-mobile-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 0}.outlet-mobile-facts dt{font-size:11px;color:var(--surya-muted,#526173);font-weight:700;text-transform:uppercase;letter-spacing:.03em}.outlet-mobile-facts dd{margin:3px 0 0;color:var(--surya-ink,#172033);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+}

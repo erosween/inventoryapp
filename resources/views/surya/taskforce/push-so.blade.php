@@ -29,6 +29,15 @@
 </form>
 @include('surya.taskforce.tap-summary')
 @if($upload && !$upload->headers)<div class="tf-alert">Upload lama hanya menyimpan ID outlet. Upload ulang file taskforce agar seluruh header dan isinya dapat ditampilkan. Status visit dan catatan tetap tersimpan.</div>@endif
+<div class="tf-mobile-list" aria-label="Ringkasan taskforce mobile">
+@forelse($outlets as $outlet)
+<article class="tf-mobile-card" data-visit-row data-outlet-name="{{ $outlet->nama_outlet }}" data-outlet-id="{{ $outlet->id_outlet }}" data-cutoff="{{ $cutoff->toDateString() }}" data-action-url="{{ route('surya.taskforce.visits.store',['idOutlet'=>$outlet->id_outlet]) }}" data-history-url="{{ route('surya.taskforce.visits.history',['idOutlet'=>$outlet->id_outlet]) }}">
+    <div class="tf-mobile-card-head"><div><strong>{{ $outlet->nama_outlet ?: 'Outlet tanpa nama' }}</strong><span>{{ $outlet->id_outlet }}</span></div><span class="tf-status {{ $outlet->visited?'done':'pending' }}">{{ $outlet->visited?'Sudah visit':'Belum visit' }}</span></div>
+    <dl class="tf-mobile-facts"><div><dt>Visit</dt><dd>{{ number_format($outlet->visit_count,0) }} kali</dd></div><div><dt>Terakhir</dt><dd>{{ $outlet->visited_at?CarbonCarbon::parse($outlet->visited_at)->format('d/m/Y'):'—' }}</dd></div><div><dt>Temuan</dt><dd>{{ $outlet->notes ?: 'Belum ada catatan' }}</dd></div><div><dt>Tindak lanjut</dt><dd>{{ $outlet->follow_up ?: 'Belum ada tindak lanjut' }}</dd></div></dl>
+    <div class="tf-row-actions">@if($canAct)<button type="button" class="btn tf-action" data-add-visit>Tambah Visit</button>@endif<button type="button" class="btn btn-secondary tf-action" data-visit-history @disabled(!$historyReady)>Riwayat</button></div>
+</article>
+@empty <div class="table-empty">Belum ada outlet taskforce untuk wilayah Anda pada bulan ini.</div> @endforelse
+</div>
 @php
     $nameColumn=null;
     $widths=[];
