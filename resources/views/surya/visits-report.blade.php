@@ -29,6 +29,15 @@
                     <div class="notice"><i class="fas fa-circle-check"></i>&nbsp; {{ session('success') }}</div>
                 @endif
                 <section class="card">
+                    <div class="visit-approval-mobile-list" aria-label="Ringkasan approval visit mobile">
+                        @forelse($visits as $visit)
+                            <article class="visit-approval-mobile-card">
+                                <header><div><strong>{{ $visit->nama_outlet ?? $visit->id_outlet }}</strong><span>{{ $visit->id_outlet }} · {{ $visit->idtap }}</span></div><span class="badge {{ in_array($visit->gps_status, ['valid', 'approved']) ? 'ok' : 'wait' }}">{{ strtoupper(str_replace('_', ' ', $visit->gps_status)) }}</span></header>
+                                <dl><div><dt>Sales Force</dt><dd>{{ $visit->namasf ?? $visit->idsf }}</dd></div><div><dt>Visit terakhir</dt><dd>{{ \Carbon\Carbon::parse($visit->visited_at)->format('d M Y H:i') }}</dd></div><div><dt>Jarak</dt><dd>{{ $visit->distance_meters !== null ? number_format($visit->distance_meters, 0) . ' m' : '—' }}</dd></div><div><dt>Branding</dt><dd>{{ $visit->branding_dominance ?: '—' }} · {{ $visit->branding_quality ?: '—' }}</dd></div></dl>
+                                <footer>@if($visit->front_photo_url)<button type="button" class="photo-open" data-photo-src="{{ $visit->front_photo_url }}" data-photo-title="{{ $visit->nama_outlet ?? $visit->id_outlet }} · Tampak Depan"><img src="{{ $visit->front_thumbnail_url }}" loading="lazy" decoding="async" alt="Tampak depan" class="photo-thumb"></button>@endif @if($visit->inside_photo_url)<button type="button" class="photo-open" data-photo-src="{{ $visit->inside_photo_url }}" data-photo-title="{{ $visit->nama_outlet ?? $visit->id_outlet }} · Tampak Dalam"><img src="{{ $visit->inside_thumbnail_url }}" loading="lazy" decoding="async" alt="Tampak dalam" class="photo-thumb"></button>@endif <span class="visit-approval-actions">@if ($visit->gps_status === 'pending_admin')<form method="POST" action="{{ route('surya.visits.approve', $visit->id) }}">@csrf<button class="approve-btn" type="submit">Setujui</button></form><form method="POST" action="{{ route('surya.visits.reject', $visit->id) }}" onsubmit="return confirm('Tolak foto visit ini? Sales Force harus mengambil ulang foto depan dan dalam.')">@csrf<button class="approve-btn reject-btn" type="submit">Tolak</button></form>@else<span>Sudah diproses</span>@endif</span></footer>
+                            </article>
+                        @empty <p class="empty">Belum ada data visit.</p> @endforelse
+                    </div>
                     <div class="table-wrap visits-approval-scroll">
                         <table class="visit-table">
                             <thead>
@@ -94,7 +103,7 @@
                                                         Koordinat</button></form>
                                                 <form method="POST" action="{{ route('surya.visits.reject', $visit->id) }}"
                                                     onsubmit="return confirm('Tolak foto visit ini? Sales Force harus mengambil ulang foto depan dan dalam.')">
-                                                    @csrf<button class="approve-btn" style="margin-top:6px;background:#b91c1c">Tolak Foto</button></form>
+                                                    @csrf<button class="approve-btn reject-btn">Tolak Foto</button></form>
                                             @endif
                                         </td>
                                     </tr>

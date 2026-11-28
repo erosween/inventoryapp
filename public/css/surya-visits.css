@@ -22,30 +22,30 @@
             z-index: 1
         }
 
-        .filters {
+        .approval-filter-bar .filters {
             display: flex;
             gap: 8px
         }
 
-        .filters input,
-        .filters button {
+        .approval-filter-bar .filters input,
+        .approval-filter-bar .filters button {
             height: 40px;
             border-radius: 9px;
-            border: 1px solid rgba(255, 255, 255, .26)
+            border: 1px solid var(--line)
         }
 
-        .filters input {
+        .approval-filter-bar .filters input {
             padding: 0 11px;
-            color: #fff;
-            background: rgba(255, 255, 255, .12);
-            color-scheme: dark
+            color: var(--ink);
+            background: #fff;
+            color-scheme: light
         }
 
-        .filters button {
+        .approval-filter-bar .filters button {
             padding: 0 17px;
             border: 0;
-            color: #a90019;
-            background: #fff;
+            color: #fff;
+            background: #c8102e;
             font-weight: 800;
             cursor: pointer
         }
@@ -162,6 +162,10 @@
             white-space: nowrap
         }
 
+        .approve-btn.reject-btn { background: #b42318; }
+        .approve-btn:focus-visible,.photo-open:focus-visible,.approval-filter-bar input:focus-visible,.approval-filter-bar button:focus-visible { outline: 3px solid rgba(200,16,46,.28); outline-offset: 2px; }
+        .visit-approval-mobile-list { display:none; }
+
         .empty {
             padding: 50px !important;
             text-align: center;
@@ -235,17 +239,24 @@
 
         @media(max-width:900px) {
 
-            .filters {
+            .approval-filter-bar .filters {
                 width: 100%;
                 flex-wrap: wrap
             }
 
-            .filters input {
+            .approval-filter-bar .filters input {
                 flex: 1;
                 min-width: 130px
             }
 
-            .filters button {
+            .approval-filter-bar .filters button {
                 flex: 0 0 auto
             }
+        }
+
+        @media(max-width:760px){
+            .visits-approval-scroll{display:none}.visit-approval-mobile-list{display:grid;gap:10px;padding:12px}
+            .visit-approval-mobile-card{padding:13px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+            .visit-approval-mobile-card>header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #edf1f5}.visit-approval-mobile-card header strong{display:block;color:#172033;font-size:14px;line-height:1.35;overflow-wrap:anywhere}.visit-approval-mobile-card header span:not(.badge){display:block;margin-top:3px;color:#64748b;font-size:11px}
+            .visit-approval-mobile-card dl{display:grid;gap:0;margin:10px 0}.visit-approval-mobile-card dl>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #edf1f5}.visit-approval-mobile-card dt{color:#64748b;font-size:11px}.visit-approval-mobile-card dd{margin:0;color:#334155;font-size:12px;font-weight:650;text-align:right;overflow-wrap:anywhere}.visit-approval-mobile-card footer{display:flex;align-items:center;gap:7px;min-height:54px;padding-top:9px;border-top:1px solid #edf1f5}.visit-approval-mobile-card footer .photo-open{flex:0 0 auto}.visit-approval-mobile-card footer .photo-thumb{width:58px;height:44px}.visit-approval-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:1;color:#64748b;font-size:11px}.visit-approval-actions form{margin:0}.visit-approval-actions .approve-btn{min-height:36px;padding:0 9px;font-size:11px}
         }
