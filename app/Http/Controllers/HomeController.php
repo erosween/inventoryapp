@@ -45,9 +45,19 @@ class HomeController extends Controller
     {
         $query=$request->query();ksort($query);
         $scope=strtoupper(trim((string)session('idtap')));
-        $key='home-dashboard:v25:'.sha1($scope.'|'.$request->header('X-Surya-Card','full').'|'.http_build_query($query));
-        return app()->environment('testing') ? $this->dashboardData($request)
-            : Cache::remember($key,now()->addMinutes(15),fn()=>$this->dashboardData($request));
+        $key='home-dashboard:v26:'.sha1($scope.'|'.$request->header('X-Surya-Card','full').'|'.http_build_query($query));
+        if (app()->environment('testing')) {
+            return $this->dashboardData($request);
+        }
+
+        // Dashboard data contains large chart matrices. Storing the raw array in
+        // FileStore produced multi-megabyte blobs and slow PHP unserialization on
+        // every cache hit. Keep the same data and TTL, but compress the payload.
+        $payload = Cache::remember($key, now()->addMinutes(15), fn () => gzcompress(serialize($this->dashboardData($request)), 1));
+        $decoded = is_string($payload) ? @gzuncompress($payload) : false;
+        $data = is_string($decoded) ? @unserialize($decoded) : false;
+
+        return is_array($data) ? $data : $this->dashboardData($request);
     }
 
     private function dashboardData(Request $request): array
