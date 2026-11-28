@@ -12,7 +12,7 @@ use OpenSpout\Writer\XLSX\Writer;
 
 class SuryaOutletStreamingWorkbook
 {
-    public function write(Collection $digiposRows, Collection $nonDigiposRows, string $path): void
+    public function write(iterable $digiposRows, iterable $nonDigiposRows, string $path): void
     {
         $writer = new Writer();
         $writer->openToFile($path);
@@ -25,12 +25,11 @@ class SuryaOutletStreamingWorkbook
         }
     }
 
-    private function writeDigiposSheet(Writer $writer, Collection $rows): void
+    private function writeDigiposSheet(Writer $writer, iterable $rows): void
     {
         $sheet = $writer->getCurrentSheet();
         $sheet->setName('Detail Outlet');
         $sheet->setSheetView((new SheetView())->setFreezeRow(2)->setFreezeColumn('H'));
-        $sheet->setAutoFilter(new AutoFilter(0, 1, count($this->detailHeadings()) - 1, $rows->count() + 1));
         $sheet->setColumnWidth(16, 1);
         $sheet->setColumnWidth(28, 2);
         $sheet->setColumnWidth(22, 3);
@@ -47,6 +46,7 @@ class SuryaOutletStreamingWorkbook
             $percentageColumns[$column] = $percentageStyle;
         }
 
+        $lastRow = 1;
         foreach ($rows as $row) {
             $values = [
                 (string) $row->id_outlet,
@@ -69,19 +69,21 @@ class SuryaOutletStreamingWorkbook
             }
 
             $writer->addRow(Row::fromValuesWithStyles($values, null, $percentageColumns));
+            $lastRow++;
         }
+        $sheet->setAutoFilter(new AutoFilter(0, 1, count($this->detailHeadings()) - 1, $lastRow));
     }
 
-    private function writeNonDigiposSheet(Writer $writer, Collection $rows): void
+    private function writeNonDigiposSheet(Writer $writer, iterable $rows): void
     {
         $sheet = $writer->addNewSheetAndMakeItCurrent();
         $sheet->setName('Outlet Non Digipos');
         $sheet->setSheetView((new SheetView())->setFreezeRow(2));
-        $sheet->setAutoFilter(new AutoFilter(0, 1, 7, $rows->count() + 1));
         $sheet->setColumnWidth(42, 4);
         $writer->addRow(Row::fromValues($this->nonDigiposHeadings(), $this->headerStyle()));
         $quantityStyle = (new Style())->setFormat('#,##0');
 
+        $lastRow = 1;
         foreach ($rows as $row) {
             $writer->addRow(Row::fromValuesWithStyles([
                 $row->outlet_name,
@@ -93,7 +95,9 @@ class SuryaOutletStreamingWorkbook
                 (int) $row->total_sa,
                 (int) $row->total_pv,
             ], null, [6 => $quantityStyle, 7 => $quantityStyle]));
+            $lastRow++;
         }
+        $sheet->setAutoFilter(new AutoFilter(0, 1, 7, $lastRow));
     }
 
     private function detailHeadings(): array

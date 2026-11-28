@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\LazyCollection;
 use App\Services\OptimizedImageStorage;
 use App\Services\SuryaOutletCoordinates;
 use App\Support\DenomGrouping;
@@ -281,15 +282,24 @@ class MonitaDumaiController extends Controller
         $filterService = app(\App\Services\OutletColumnFilters::class);
         $options = $filterService->options($request);
         $base = $this->outletDetailBaseQuery($tapScopes, $selectedTap, $search, $selectedPjp, $selectedSf);
-        $rows = $filterService->order($filterService->query($base, $salesCutoff, $options), $options)
-            ->get()
-            ->chunk(1000)
-            ->flatMap(fn ($chunk) => $this->hydrateOutletDetailPage($chunk, $salesCutoff))
-            ->values();
+        $filteredQuery = $filterService->order($filterService->query($base, $salesCutoff, $options), $options);
+        $rows = LazyCollection::make(function () use ($filteredQuery, $salesCutoff) {
+            foreach ($filteredQuery->cursor()->chunk(100) as $chunk) {
+                foreach ($this->hydrateOutletDetailPage(collect($chunk), $salesCutoff) as $row) {
+                    yield $row;
+                }
+            }
+        });
 
-        $nonDigiposRows = $this->hydrateNonDigiposOutlets(
-            $this->nonDigiposOutletBaseQuery($tapScopes, $selectedTap, $search)->orderByDesc('v.visited_at')->get()
-        );
+        $nonDigiposQuery = $this->nonDigiposOutletBaseQuery($tapScopes, $selectedTap, $search)
+            ->orderByDesc('v.visited_at');
+        $nonDigiposRows = LazyCollection::make(function () use ($nonDigiposQuery) {
+            foreach ($nonDigiposQuery->cursor()->chunk(100) as $chunk) {
+                foreach ($this->hydrateNonDigiposOutlets(collect($chunk)) as $row) {
+                    yield $row;
+                }
+            }
+        });
 
         $filename = 'surya-detail-outlet-'.now()->format('Y-m-d-His').'.xlsx';
         $path = storage_path('app/exports/'.$filename);
