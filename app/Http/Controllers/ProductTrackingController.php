@@ -1499,11 +1499,16 @@ class ProductTrackingController extends MonitaDumaiController
             $allRequest->query->set('view', 'tap');
             $allRequest->query->set('all_rows', 1);
             foreach (['stock_summary', 'tap_columns', 'tap_exclude', 'tap_sort', 'tap_direction', 'columns', 'exclude', 'sort', 'direction', 'page', 'column', 'q', 'value_page'] as $key) $allRequest->query->remove($key);
-            $rows = $this->stockOutletResponseRows($allRequest);
+            $facetKey = 'stock-outlet-facet-values:v1:'.sha1(json_encode([
+                'summary', $this->stockOutletReportCacheKey('PV'), $this->stockOutletReportCacheKey('SA'),
+                $this->suryaTapScopes(), $request->query('column'),
+            ]));
+            $allValues = Cache::remember($facetKey, now()->addSeconds(30), function () use ($allRequest) {
+                return $this->stockOutletResponseRows($allRequest)->map(fn ($row) => (string) ($row->{$allRequest->query('column')} ?? ''))
+                    ->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE)->values()->all();
+            });
             $needle = mb_strtolower(trim((string) $request->query('q')));
-            $values = $rows->map(fn ($row) => (string) ($row->{$request->query('column')} ?? ''))
-                ->unique()->filter(fn ($value) => $needle === '' || str_contains(mb_strtolower($value), $needle))
-                ->sort(SORT_NATURAL | SORT_FLAG_CASE)->values();
+            $values = collect($allValues)->filter(fn ($value) => $needle === '' || str_contains(mb_strtolower($value), $needle))->values();
             $page = max(1, (int) $request->query('value_page', 1));
             $values = $values->slice(($page - 1) * 100, 101)->values();
             return response()->json(['values' => $values->take(100), 'has_more' => $values->count() > 100]);
@@ -1530,11 +1535,15 @@ class ProductTrackingController extends MonitaDumaiController
         $facetColumn = str_ends_with($key, '_'.strtolower($product))
             ? substr($key, 0, -strlen('_'.strtolower($product)))
             : $key;
-        $rows = $this->stockOutletResponseRows($allRequest)->map(fn ($row) => (array) $row)->all();
+        $facetKey = 'stock-outlet-facet-values:v1:'.sha1(json_encode([
+            'outlet', $this->stockOutletReportCacheKey($product), $this->suryaTapScopes(), $product, $facetColumn,
+        ]));
+        $allValues = Cache::remember($facetKey, now()->addSeconds(30), function () use ($allRequest, $facetColumn) {
+            return $this->stockOutletResponseRows($allRequest)->map(fn ($row) => (string) ($row->{$facetColumn} ?? ''))
+                ->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE)->values()->all();
+        });
         $needle = mb_strtolower(trim((string) $request->query('q')));
-        $values = collect($rows)->map(fn ($row) => (string) ($row[$facetColumn] ?? ''))->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE)
-            ->filter(fn ($value) => $needle === '' || str_contains(mb_strtolower($value), $needle))
-            ->values();
+        $values = collect($allValues)->filter(fn ($value) => $needle === '' || str_contains(mb_strtolower($value), $needle))->values();
         $page = max(1, (int) $request->query('value_page', 1));
         $values = $values->slice(($page - 1) * 100, 101)->values();
 
