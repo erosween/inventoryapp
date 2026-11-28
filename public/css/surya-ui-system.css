@@ -1,0 +1,101 @@
+/* SURYA UI system: shared contract for legacy and modern workspace modules. */
+[data-surya-workspace] {
+    --surya-control-height: 40px;
+    --surya-table-header: #f8fafc;
+    --surya-table-hover: #fff8f9;
+}
+
+[data-surya-workspace] :where(.filters, .stock-filters, .surya-report-filters, .ngrs-toolbar, .tf-toolbar, .approval-filter-bar) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--surya-line);
+    border-radius: var(--surya-radius-md);
+    background: var(--surya-surface);
+    box-shadow: 0 2px 8px rgba(15,23,42,.035);
+}
+[data-surya-workspace] :where(.filters, .stock-filters) > * { min-width: 0; }
+[data-surya-workspace] :where(.filters .input, .filters .btn, .stock-filter-input, .stock-filter-button, .surya-report-filters select) {
+    min-height: var(--surya-control-height);
+    box-sizing: border-box;
+}
+
+[data-surya-workspace] :where(.card, .outlet-card, .stock-card, .upload-card, .tf-card, .ngrs-card, .pt-card) {
+    min-width: 0;
+    border: 1px solid var(--surya-line);
+    border-radius: var(--surya-radius-lg);
+    background: var(--surya-surface);
+    box-shadow: 0 6px 20px rgba(15,23,42,.035);
+}
+[data-surya-workspace] :where(.card-header, .stock-toolbar, .target-toolbar, .table-footer, .table-footer) {
+    border-color: var(--surya-line);
+}
+
+[data-surya-workspace] :where(.detail-table, .non-digipos-table, .stock-table, .surya-report-table, .pt-table, .svp-table-wrap table) {
+    font-variant-numeric: tabular-nums;
+}
+[data-surya-workspace] :where(.detail-table, .non-digipos-table, .stock-table, .surya-report-table, .pt-table) thead th {
+    color: #475467;
+    background: var(--surya-table-header);
+    font-weight: 750;
+}
+[data-surya-workspace] :where(.detail-table, .non-digipos-table, .stock-table, .surya-report-table, .pt-table) tbody tr:hover > td {
+    background: var(--surya-table-hover);
+}
+[data-surya-workspace] :where(.detail-table, .non-digipos-table, .stock-table, .surya-report-table, .pt-table) :where(th, td) {
+    border-color: #e8edf2;
+}
+
+[data-surya-workspace] :where(.status, .status-pill, .validity-pill, .count, .chip, .pt-chip) {
+    border-radius: 999px;
+    font-weight: 750;
+}
+[data-surya-workspace] :where(.status.safe, .status-pill.success, .badge-success) {
+    color: var(--surya-success);
+    background: #ecfdf3;
+}
+[data-surya-workspace] :where(.status.low, .status-pill.danger, .badge-danger) {
+    color: var(--surya-danger);
+    background: #fff1f0;
+}
+
+[data-surya-workspace] :where(.table-wrap, .pt-table-wrap, .surya-report-scroll, .svp-table-wrap) {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-gutter: stable;
+}
+[data-surya-workspace] :where(.table-empty, .surya-table-empty, .empty-state, .insight-outlet-empty) {
+    min-height: 150px;
+    display: grid;
+    place-items: center;
+    padding: 32px 20px;
+    color: var(--surya-muted);
+    text-align: center;
+}
+
+@media (max-width: 640px) {
+    [data-surya-workspace] :where(.filters, .stock-filters, .surya-report-filters, .ngrs-toolbar, .tf-toolbar, .approval-filter-bar) {
+        align-items: stretch;
+        padding: 12px;
+    }
+    [data-surya-workspace] :where(.filters > *, .stock-filters > *, .surya-report-filters > *, .ngrs-toolbar > *, .tf-toolbar > *, .approval-filter-bar > *) {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+    [data-surya-workspace] :where(.table-footer, .stock-table-footer, .surya-table-footer) {
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-surya-workspace] :where(*, *::before, *::after) {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}
