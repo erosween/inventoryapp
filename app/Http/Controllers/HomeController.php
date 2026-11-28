@@ -461,6 +461,33 @@ class HomeController extends Controller
                 'mom' => $momClusterSales[$key],
             ];
         }
+
+        // Use the same MoM dataset as the existing cards; rank by absolute gap.
+        $salesExceptions = $momTapSales
+            ->map(function ($row) {
+                $row->gap = (int) $row->curr_qty - (int) $row->prev_partial_qty;
+                return $row;
+            })
+            ->filter(fn ($row) => $row->gap < 0)
+            ->sortBy('gap')
+            ->take(5)
+            ->values()
+            ->map(fn ($row) => [
+                'label' => (string) $row->idtap,
+                'gap' => (int) $row->gap,
+                'current' => (int) $row->curr_qty,
+                'previous' => (int) $row->prev_partial_qty,
+                'mom' => $row->prev_partial_qty > 0
+                    ? (($row->curr_qty - $row->prev_partial_qty) / $row->prev_partial_qty) * 100
+                    : null,
+            ])->all();
+
+        $dashboardDataMeta = [
+            'sales_source' => 'keluarsf + mobile_penjualan approved',
+            'scope' => strtoupper(trim((string) session('idtap'))),
+            'unit' => 'unit',
+            'cutoff' => $fairCutoffThisMonth->toDateString(),
+        ];
         $applyProductFilter($qMomSelectedProduct, 'combined_sales', $momProductFilter);
         $momProductRows = $momProductFilter === 'pv_all' ? $momTapSales : $qMomSelectedProduct->get()->map(function ($row) {
             $row->mom = $row->prev_partial_qty > 0 ? (($row->curr_qty - $row->prev_partial_qty) / $row->prev_partial_qty) * 100 : 0;
@@ -889,7 +916,9 @@ class HomeController extends Controller
             'momSelectedDate',
             'momEndPrevMonthPartial',
             'momClusterInject',
-            'momGTInject'
+            'momGTInject',
+            'salesExceptions',
+            'dashboardDataMeta'
         );
     }
 

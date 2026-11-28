@@ -474,6 +474,43 @@
                 @endforeach
             </div>
 
+            <section class="card enterprise-shadow mb-4" id="dashboard-exceptions" aria-labelledby="dashboard-exceptions-title">
+                <div class="card-header bg-white border-0 pt-4 pb-2 d-flex align-items-start justify-content-between flex-wrap" style="gap:12px">
+                    <div>
+                        <h5 class="font-weight-bold text-dark mb-1" id="dashboard-exceptions-title">Top Exceptions</h5>
+                        <p class="text-muted small mb-0">Penurunan absolut terbesar pada penjualan PV MTD dibanding periode M-1 yang setara.</p>
+                    </div>
+                    <span class="badge badge-light">Prioritas tindakan</span>
+                </div>
+                <div class="card-body pt-2">
+                    @if(count($salesExceptions))
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0" aria-describedby="dashboard-exceptions-title">
+                                <thead><tr><th scope="col">TAP</th><th scope="col" class="text-right">MTD</th><th scope="col" class="text-right">M-1 setara</th><th scope="col" class="text-right">Gap</th><th scope="col" class="text-right">MoM</th><th scope="col" class="text-right">Tindakan</th></tr></thead>
+                                <tbody>
+                                @foreach($salesExceptions as $exception)
+                                    <tr>
+                                        <th scope="row">{{ $exception['label'] }}</th>
+                                        <td class="text-right">{{ $formatDashboardNumber($exception['current'], 0) }}</td>
+                                        <td class="text-right">{{ $formatDashboardNumber($exception['previous'], 0) }}</td>
+                                        <td class="text-right text-danger font-weight-bold">{{ $formatDashboardNumber($exception['gap'], 0) }}</td>
+                                        <td class="text-right text-danger">{{ $exception['mom'] === null ? '—' : $formatDashboardNumber($exception['mom'], 1).'%' }}</td>
+                                        <td class="text-right"><a href="#mom-cluster-card" class="sales-summary-detail-link mt-0">Buka detail <span aria-hidden="true">→</span></a></td>
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @else
+                        <p class="text-muted mb-0" role="status">Tidak ada penurunan material pada cutoff ini.</p>
+                    @endif
+                </div>
+            </section>
+
+            <p class="text-muted small mb-4" id="dashboard-data-meta">
+                Basis data: {{ $dashboardDataMeta['sales_source'] }} · Status mobile: approved · Scope: {{ $dashboardDataMeta['scope'] ?: '—' }} · Cutoff: {{ \Carbon\Carbon::parse($dashboardDataMeta['cutoff'])->locale('id')->translatedFormat('d M Y') }} · Unit: {{ $dashboardDataMeta['unit'] }}
+            </p>
+
             {{-- ================= SALES ANALYSIS ================= --}}
             <div class="card enterprise-shadow mb-4" id="surya-sales-analysis-card">
                 <div class="card-header bg-white border-0 pt-4 pb-0 d-flex align-items-start justify-content-between flex-wrap" style="gap:12px">

@@ -2174,6 +2174,8 @@ class MobileSalesFlowTest extends TestCase
             $table->string('iddenom');
             $table->integer('qty')->default(0);
             $table->text('tambahanket')->nullable();
+            $table->string('payment_status', 12)->default('cash');
+            $table->dateTime('paid_at')->nullable();
         });
 
         Schema::create('keluar', function ($table) {
