@@ -10,6 +10,14 @@
         shell.dataset.sidebarReady = 'true';
         sidebar.querySelectorAll('.sidebar-link.active').forEach(link => link.setAttribute('aria-current', 'page'));
 
+        // Legacy table wrappers are still rendered by a few one-line Blade views.
+        // Give them the same keyboard/overflow contract without rewriting their data markup.
+        shell.querySelectorAll('.table-wrap, .table-responsive, .ngrs-scroll, .surya-report-scroll, .svp-table-wrap, .tf-summary-scroll, .validity-scroll, .insight-outlet-table-wrap').forEach((wrapper) => {
+            if (!wrapper.hasAttribute('role')) wrapper.setAttribute('role', 'region');
+            if (!wrapper.hasAttribute('tabindex')) wrapper.setAttribute('tabindex', '0');
+            if (!wrapper.hasAttribute('aria-label')) wrapper.setAttribute('aria-label', 'Tabel SURYA, geser untuk kolom lainnya');
+        });
+
         // Navigation feedback never blocks clicks or adds a delay to navigation.
         const progress = document.createElement('div');
         progress.className = 'surya-navigation-progress';
