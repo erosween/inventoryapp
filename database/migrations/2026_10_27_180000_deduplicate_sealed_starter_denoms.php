@@ -42,9 +42,11 @@ return new class extends Migration
             if ($duplicates) throw new RuntimeException('Other duplicate denomination codes require reconciliation.');
         });
 
-        Schema::table('denom', function (Blueprint $table) {
-            $table->unique('iddenom', 'denom_iddenom_unique');
-        });
+        if (! Schema::hasIndex('denom', 'denom_iddenom_unique')) {
+            Schema::table('denom', function (Blueprint $table) {
+                $table->unique('iddenom', 'denom_iddenom_unique');
+            });
+        }
     }
 
     public function down(): void
