@@ -53,7 +53,19 @@ class HomeController extends Controller
         // Dashboard data contains large chart matrices. Storing the raw array in
         // FileStore produced multi-megabyte blobs and slow PHP unserialization on
         // every cache hit. Keep the same data and TTL, but compress the payload.
-        $payload = Cache::remember($key, now()->addMinutes(15), fn () => gzcompress(serialize($this->dashboardData($request)), 1));
+        $payload = Cache::get($key);
+        if (! is_string($payload)) {
+            // Prevent a cache stampede when the dashboard payload expires: only
+            // one request performs the expensive aggregate build while others
+            // reuse the compressed result.
+            $payload = Cache::lock($key.':build-lock', 90)->block(8, function () use ($key, $request) {
+                return Cache::remember(
+                    $key,
+                    now()->addMinutes(15),
+                    fn () => gzcompress(serialize($this->dashboardData($request)), 1)
+                );
+            });
+        }
         $decoded = is_string($payload) ? @gzuncompress($payload) : false;
         $data = is_string($decoded) ? @unserialize($decoded) : false;
 
