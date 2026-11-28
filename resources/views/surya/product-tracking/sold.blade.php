@@ -37,6 +37,24 @@
     @if(!$hasScanUploads)<div class="pt-alert error">Belum ada upload ST Digipos pada tanggal ini. Qty ditampilkan sebagai belum cocok sampai file scan diunggah.</div>@endif
 
     @if($summary->serial_count > 0)
+        @php
+            $mismatchRate = $summary->outlet_count > 0 ? round(($summary->mismatch_outlets / $summary->outlet_count) * 100, 1) : 0;
+            $topTap = collect($tapSummaries)->sortByDesc('mismatch_outlets')->first();
+            $topTapShare = $summary->mismatch_outlets > 0 && $topTap ? round(($topTap->mismatch_outlets / $summary->mismatch_outlets) * 100, 1) : 0;
+            $worstArea = collect($kecamatanSummaries)->filter(fn($row) => (int) $row->outlet_count > 0)->sortByDesc(fn($row) => ((int) $row->mismatch_outlets / (int) $row->outlet_count))->first();
+            $worstAreaRate = $worstArea ? round(($worstArea->mismatch_outlets / $worstArea->outlet_count) * 100, 1) : 0;
+        @endphp
+        <section class="pt-card pt-decision-summary" aria-labelledby="pt-decision-title">
+            <div class="pt-decision-heading"><div><p class="pt-eyebrow">Prioritas tindakan</p><h2 id="pt-decision-title">Tiga sinyal paling material</h2></div><span class="pt-decision-period">{{ $filters['date'] }}</span></div>
+            <div class="pt-decision-grid">
+                <article><span class="pt-decision-index">01</span><div><strong>{{ number_format($summary->mismatch_outlets) }} outlet perlu dicek</strong><p>{{ $mismatchRate }}% dari {{ number_format($summary->outlet_count) }} outlet pada filter ini.</p></div></article>
+                @if($topTap)<article><span class="pt-decision-index">02</span><div><strong>{{ $topTap->label }} menyumbang {{ number_format($topTap->mismatch_outlets) }} outlet</strong><p>{{ $topTapShare }}% dari seluruh outlet yang perlu dicek; mulai validasi dari TAP ini.</p></div></article>@endif
+                @if($worstArea)<article><span class="pt-decision-index">03</span><div><strong>{{ $worstArea->label }} memiliki tingkat kesesuaian terendah</strong><p>{{ number_format($worstArea->mismatch_outlets) }} dari {{ number_format($worstArea->outlet_count) }} outlet perlu dicek ({{ $worstAreaRate }}%).</p></div></article>@endif
+            </div>
+        </section>
+    @endif
+
+    @if($summary->serial_count > 0)
         @if(empty($summaryTarget['summary_status']))
         @foreach([['Ringkasan per TAP', $tapSummaries], ['Ringkasan per Sales Force', $sfSummaries], ['Ringkasan per Kecamatan', $kecamatanSummaries]] as [$heading, $groups])
             @php($summaryLevel = str_contains($heading, 'TAP') ? 'tap' : (str_contains($heading, 'Kecamatan') ? 'kecamatan' : 'sf'))
