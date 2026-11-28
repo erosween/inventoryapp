@@ -46,7 +46,7 @@ body { margin: 0; background: #edf2f7; color: var(--surya-ink); font-family: var
     outline: 3px solid var(--surya-focus); outline-offset: 2px;
 }
 [data-surya-workspace] :where(table) { font-variant-numeric: tabular-nums; }
-[data-surya-workspace] :where(.table-responsive, .surya-table-scroll, .surya-report-scroll, .pt-table-wrap) {
+[data-surya-workspace] :where(.table-responsive, .surya-table-scroll, .surya-report-scroll, .pt-table-wrap, .ngrs-scroll, .tf-summary-scroll, .validity-scroll, .insight-outlet-table-wrap) {
     max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain;
 }
 [data-surya-workspace] > .surya-workspace-main {

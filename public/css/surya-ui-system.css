@@ -107,11 +107,15 @@
     background: #fff1f0;
 }
 
-[data-surya-workspace] :where(.table-wrap, .pt-table-wrap, .surya-report-scroll, .svp-table-wrap) {
+[data-surya-workspace] :where(.table-wrap, .pt-table-wrap, .surya-report-scroll, .svp-table-wrap, .ngrs-scroll, .tf-summary-scroll, .validity-scroll, .insight-outlet-table-wrap) {
     max-width: 100%;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-gutter: stable;
+}
+[data-surya-workspace] :where(.table-wrap, .pt-table-wrap, .surya-report-scroll, .svp-table-wrap, .ngrs-scroll, .tf-summary-scroll, .validity-scroll, .insight-outlet-table-wrap):focus-visible {
+    outline: 3px solid var(--surya-focus);
+    outline-offset: 2px;
 }
 [data-surya-workspace] :where(.table-empty, .surya-table-empty, .empty-state, .insight-outlet-empty) {
     min-height: 150px;
