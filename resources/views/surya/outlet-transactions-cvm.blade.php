@@ -89,7 +89,7 @@
 
     <div class="ngrs-report-heading"><h2>Detail per outlet</h2></div>
     <section class="ngrs-card" aria-label="Transaksi CVM per outlet">
-        <div class="ngrs-scroll ngrs-detail-scroll" tabindex="0">
+        <div class="ngrs-scroll ngrs-detail-scroll" tabindex="0" role="region" aria-label="Detail transaksi CVM per outlet">
             <table class="ngrs-detail cvm-transactions-table" data-transaction-table="detail" data-report-end-month="{{ $cutoff->month }}" data-report-default-range="12">
                 @include('surya.partials.outlet-cvm-head', ['labels' => ['row_number' => 'No'] + $identity, 'filterable' => true])
                 <tbody>
