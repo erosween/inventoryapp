@@ -61,6 +61,11 @@ Route::get('/search', [searchController::class, 'search'])->name('search');
 Route::middleware('surya.web')->group(function () {
 Route::get('/surya', [MonitaDumaiController::class, 'index'])->name('surya.dashboard');
 Route::get('/surya/dashboard', [HomeController::class, 'index'])->middleware(['auth', 'asmen.access'])->name('surya.inventory-dashboard');
+Route::get('/surya/dev/ui-showcase', function () {
+    abort_unless(auth()->check() && auth()->user()->isSuperAdmin(), 403);
+
+    return view('surya.ui-showcase');
+})->middleware('auth')->name('surya.dev.ui-showcase');
 // KPI SVP. Blade dan surya-kpi-svp.js menangani tampilan, KpiSvpController membaca dan menyimpan entri.
 Route::view('/surya/kpi-svp', 'surya.kpi-svp')->name('surya.kpi-svp');
 Route::get('/surya/kpi-svp/entries', [\App\Http\Controllers\KpiSvpController::class, 'entries'])->name('surya.kpi-svp.entries');
