@@ -90,7 +90,7 @@
     @endif
     <div class="pt-pagination d-flex align-items-center justify-content-between" aria-label="Navigasi halaman outlet">
         <span class="pt-muted">Halaman {{ $outlets->currentPage() }} · menampilkan {{ $outlets->firstItem() ?? 0 }}–{{ $outlets->lastItem() ?? 0 }} {{ $viewMode === 'outlet' ? 'outlet' : 'baris rekap' }}</span>
-        <div class="d-flex align-items-center" style="gap:8px">
+        <div class="d-flex align-items-center pt-pagination-actions">
             @if($outlets->onFirstPage())<span class="pt-button" aria-disabled="true">Sebelumnya</span>@else<a class="pt-button" href="{{ $outlets->previousPageUrl() }}">Sebelumnya</a>@endif
             @if($outlets->hasMorePages())<a class="pt-button" href="{{ $outlets->nextPageUrl() }}">Berikutnya</a>@else<span class="pt-button" aria-disabled="true">Berikutnya</span>@endif
         </div>

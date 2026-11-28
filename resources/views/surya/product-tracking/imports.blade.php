@@ -23,7 +23,7 @@
         <h2>{{ $kind==='warehouse'?'Upload Warehouse Digipos':($kind==='scan'?'Upload ST Digipos':'Upload SO '.strtoupper(substr($kind,3))) }}</h2>
         <p class="pt-subtitle">Pilih file CSV. {{ str_starts_with($kind, 'so-') ? 'Kolom wajib hanya tanggal SO dan SN; outlet dicocokkan otomatis dari transaksi ST Surya.' : 'Setelah header terbaca, petakan kolom sesuai data transaksi.' }}</p>
         @if(in_array($kind, ['scan','so-pv','so-sa'], true))
-            <div class="pt-alert info d-flex align-items-center justify-content-between" style="gap:12px;flex-wrap:wrap">
+            <div class="pt-alert info d-flex align-items-center justify-content-between pt-upload-info">
                 <span>Upload tidak memeriksa duplikat otomatis. Jika perlu, periksa duplikat yang sudah tercatat secara terpisah.</span>
                 <a class="pt-button" href="{{ route('surya.product-tracking.imports.duplicates', ['kind' => $kind]) }}"><i class="fas fa-magnifying-glass"></i> Cek Duplikat</a>
             </div>
@@ -47,7 +47,7 @@
             @if($uploads->hasPages())
                 <nav class="pt-pagination d-flex align-items-center justify-content-between" aria-label="Navigasi riwayat upload stok SN Sales">
                     <span class="pt-muted">10 upload per halaman · Halaman {{ $uploads->currentPage() }}</span>
-                    <div class="d-flex align-items-center" style="gap:8px">
+                    <div class="d-flex align-items-center pt-pagination-actions">
                         @if($uploads->onFirstPage())<span class="pt-button" aria-disabled="true">Sebelumnya</span>@else<a class="pt-button" href="{{ $uploads->previousPageUrl() }}">Sebelumnya</a>@endif
                         @if($uploads->hasMorePages())<a class="pt-button" href="{{ $uploads->nextPageUrl() }}">Berikutnya</a>@else<span class="pt-button" aria-disabled="true">Berikutnya</span>@endif
                     </div>
@@ -84,7 +84,7 @@
             @if($dailyTotals->hasPages())
                 <nav class="pt-pagination d-flex align-items-center justify-content-between" aria-label="Navigasi halaman total SN">
                     <span class="pt-muted">10 tanggal per halaman · Halaman {{ $dailyTotals->currentPage() }}</span>
-                    <div class="d-flex align-items-center" style="gap:8px">
+                    <div class="d-flex align-items-center pt-pagination-actions">
                         @if($dailyTotals->onFirstPage())<span class="pt-button" aria-disabled="true">Sebelumnya</span>@else<a class="pt-button" href="{{ $dailyTotals->previousPageUrl() }}">Sebelumnya</a>@endif
                         <span class="pt-muted">Halaman {{ $dailyTotals->currentPage() }}</span>
                         @if($dailyTotals->hasMorePages())<a class="pt-button" href="{{ $dailyTotals->nextPageUrl() }}">Berikutnya</a>@else<span class="pt-button" aria-disabled="true">Berikutnya</span>@endif
@@ -102,7 +102,7 @@
         @if($uploads->hasPages())
             <nav class="pt-pagination d-flex align-items-center justify-content-between" aria-label="Navigasi riwayat upload">
                 <span class="pt-muted">10 upload per halaman · Halaman {{ $uploads->currentPage() }}</span>
-                <div class="d-flex align-items-center" style="gap:8px">
+                <div class="d-flex align-items-center pt-pagination-actions">
                     @if($uploads->onFirstPage())<span class="pt-button" aria-disabled="true">Sebelumnya</span>@else<a class="pt-button" href="{{ $uploads->previousPageUrl() }}">Sebelumnya</a>@endif
                     @if($uploads->hasMorePages())<a class="pt-button" href="{{ $uploads->nextPageUrl() }}">Berikutnya</a>@else<span class="pt-button" aria-disabled="true">Berikutnya</span>@endif
                 </div>
