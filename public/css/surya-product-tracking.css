@@ -134,6 +134,7 @@ body [data-surya-workspace] .surya-content .pt-manual-history-table{min-width:14
 .pt-outlet-sn-search input{flex:1;min-width:0;min-height:40px;padding:8px 11px;border:1px solid #d7dfeb;border-radius:9px;font:inherit}
 .pt-outlet-sn-search-result{margin:0;padding:10px;border-radius:9px;background:#f7f8fb;color:#344054;font-size:12px}
 .pt-outlet-sn-search-result section{margin-top:8px;padding-top:7px;border-top:1px solid #e3e8f0}
+.sf-stock-code{display:block;color:#64748b;font-size:11px;margin-top:3px}
 .pt-outlet-sn-search-result h4{margin:0 0 4px;font-size:12px}
 .pt-outlet-sn-search-result p{margin:3px 0;overflow-wrap:anywhere}
 @media(max-width:640px){.pt-outlet-sn-search>div{align-items:stretch}.pt-outlet-sn-search .pt-button{min-height:40px;padding:7px 10px;font-size:11px}}

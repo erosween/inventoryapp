@@ -36,7 +36,7 @@
             <input type="hidden" name="detail_sf" value="{{ $detailSf }}"><input type="hidden" name="detail_sort" value="{{ $filters['detail_sort'] }}"><input type="hidden" name="detail_direction" value="{{ $filters['detail_direction'] }}">
             <input type="hidden" name="detail_sn" value="{{ $filters['detail_sn'] }}"><input type="hidden" name="detail_denom" value="{{ $filters['detail_denom'] }}"><input type="hidden" name="detail_product" value="{{ $filters['detail_product'] }}"><input type="hidden" name="detail_source" value="{{ $filters['detail_source'] }}">
         </form>
-        <div class="pt-table-wrap"><table class="pt-table sf-stock-table"><thead>
+        <div class="pt-table-wrap" role="region" tabindex="0" aria-label="Ringkasan stok serial per Sales Force"><table class="pt-table sf-stock-table"><thead>
             <tr>
                 @foreach(['sf'=>'Sales Force','tap'=>'TAP','sa'=>'Total SN SA','pv'=>'Total SN PV'] as $key=>$label)
                     @php($nextDirection = $filters['summary_sort']===$key && $filters['summary_direction']==='asc' ? 'desc' : 'asc')
@@ -54,7 +54,7 @@
         </thead><tbody>
             @forelse($summaryPaginator as $row)
                 <tr id="sf-row-{{ $row->sfcode }}">
-                    <td><strong>{{ $row->namasf }}</strong><small style="display:block;color:#64748b">{{ $row->sfcode }}</small></td>
+                        <td><strong>{{ $row->namasf }}</strong><small class="sf-stock-code">{{ $row->sfcode }}</small></td>
                     <td>{{ $row->idtap ?: '—' }}</td>
                     <td><strong>{{ number_format($row->sa_count) }}</strong></td>
                     <td><strong>{{ number_format($row->pv_count) }}</strong></td>
@@ -74,7 +74,7 @@
                             <input type="hidden" name="detail_sf" value="{{ $row->sfcode }}"><input type="hidden" name="detail_sort" value="{{ $filters['detail_sort'] }}"><input type="hidden" name="detail_direction" value="{{ $filters['detail_direction'] }}">
                             <input type="hidden" name="summary_sf" value="{{ $filters['summary_sf'] }}"><input type="hidden" name="summary_tap" value="{{ $filters['summary_tap'] }}"><input type="hidden" name="summary_sa" value="{{ $filters['summary_sa'] }}"><input type="hidden" name="summary_pv" value="{{ $filters['summary_pv'] }}"><input type="hidden" name="summary_sort" value="{{ $filters['summary_sort'] }}"><input type="hidden" name="summary_direction" value="{{ $filters['summary_direction'] }}"><input type="hidden" name="page" value="{{ $summaryPaginator->currentPage() }}">
                         </form>
-                        <div class="pt-table-wrap"><table class="pt-table sf-stock-table"><thead><tr>
+                        <div class="pt-table-wrap" role="region" tabindex="0" aria-label="Rincian serial per Sales Force"><table class="pt-table sf-stock-table"><thead><tr>
                             @foreach(['sn'=>'SN','denom'=>'Denom','product'=>'Produk','source'=>'Sumber'] as $key=>$label)
                                 @php($nextDirection = $filters['detail_sort']===$key && $filters['detail_direction']==='asc' ? 'desc' : 'asc')
                                 <th><a href="{{ request()->fullUrlWithQuery(['detail_sf'=>$row->sfcode,'detail_sort'=>$key,'detail_direction'=>$nextDirection,'sn_page'=>1]) }}">{{ $label }} @if($filters['detail_sort']===$key)<i class="fas fa-arrow-{{ $filters['detail_direction']==='desc'?'down':'up' }}"></i>@endif</a></th>

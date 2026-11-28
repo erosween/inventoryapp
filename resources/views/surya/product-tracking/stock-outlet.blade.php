@@ -41,7 +41,7 @@
     </nav>
     @if($viewMode === 'tap')
     <p class="pt-subtitle">Ringkasan per TAP. Rata-rata durasi dihitung berbobot berdasarkan jumlah SN yang memiliki tanggal lengkap.</p>
-    <div id="stock-outlet-tap-summary" class="pt-table-wrap pt-stock-outlet-scroll">
+    <div id="stock-outlet-tap-summary" class="pt-table-wrap pt-stock-outlet-scroll" role="region" tabindex="0" aria-label="Rekap Stock Outlet per TAP">
         <table class="pt-table detail-table pt-stock-outlet-table pt-stock-outlet-summary">
             <thead><tr>@foreach($tapSummaryColumns as $column => $label)
                 @php($isTapSort = ($stockTableOptions['tap_sort'] ?? '') === $column)
@@ -63,7 +63,7 @@
         </table>
     </div>
     @else
-    <div class="pt-table-wrap pt-stock-outlet-scroll">
+    <div class="pt-table-wrap pt-stock-outlet-scroll" role="region" tabindex="0" aria-label="Detail Stock Outlet per outlet">
         <table class="pt-table detail-table pt-stock-outlet-table pt-stock-outlet-detail">
             <thead><tr>
                 @foreach($filterColumns as $column => $label)
