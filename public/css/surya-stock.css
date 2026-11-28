@@ -24,6 +24,7 @@
 .surya-stock-page .stock-table th:nth-child(2),.surya-stock-page .stock-table td:nth-child(2){position:sticky;left:230px;z-index:3;width:135px;min-width:135px;box-shadow:8px 0 12px -12px #0f172a80}
 .surya-stock-page .stock-table thead th:nth-child(-n+2){z-index:6}
 .surya-stock-page .stock-table th:nth-child(n+5):not(:last-child),.surya-stock-page .stock-table td:nth-child(n+5):not(:last-child){text-align:right}
+.surya-stock-page .numeric{text-align:right;font-variant-numeric:tabular-nums}
 .surya-stock-page .validity-pill{display:inline-block;min-width:64px;padding:5px 8px;border-radius:6px;background:#f2f4f7;color:#475467;font-size:11px;font-weight:650;text-align:center}
 .surya-stock-page .status{display:inline-flex;justify-content:center;min-width:98px;padding:6px 10px;border-radius:999px;font-size:10px;font-weight:700}
 .surya-stock-page .status.safe{background:#ecfdf3;color:#067647}
@@ -56,6 +57,7 @@
 .surya-stock-page .target-inline-form{display:flex;align-items:center;gap:6px}
 .surya-stock-page .target-inline-form input{width:86px;min-height:34px;padding:7px 8px;border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:#344054;font:inherit}
 .surya-stock-page .target-inline-form button{min-height:34px;padding:0 10px}
+.surya-stock-page .target-inline-form button:focus-visible,.surya-stock-page .stock-filter-button:focus-visible{outline:3px solid rgba(200,16,46,.28);outline-offset:2px}
 @media(max-width:1100px){.surya-stock-page .stock-filters{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
 .surya-stock-page .stock-toolbar,.surya-stock-page .target-toolbar{align-items:stretch;flex-direction:column;gap:14px;padding:16px}

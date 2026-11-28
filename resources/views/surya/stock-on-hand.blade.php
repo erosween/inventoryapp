@@ -34,7 +34,7 @@
     </ul>
     <div class="table-wrap stock-table-wrap" tabindex="0" role="region" aria-label="Tabel Stock on Hand">
         <table class="stock-table">
-            <thead><tr><th>Nama SF</th><th>TAP</th><th>Cluster</th><th>Validity</th><th>Target</th><th>Target Daily</th><th>Actual MTD</th><th>Stock on Hand</th><th>Rekomendasi</th><th>Status</th></tr></thead>
+            <thead><tr><th>Nama SF</th><th>TAP</th><th>Cluster</th><th>Validity</th><th class="numeric">Target</th><th class="numeric">Target Daily</th><th class="numeric">Actual MTD</th><th class="numeric">Stock on Hand</th><th class="numeric">Rekomendasi</th><th>Status</th></tr></thead>
             <tbody>
             @forelse($rows as $row)
                 @foreach($row['items'] as $item)
@@ -42,9 +42,9 @@
                     <td><strong>{{ strtoupper($row['namasf']) }}</strong></td>
                     <td>{{ strtoupper($row['idtap']) }}</td><td>{{ strtoupper($row['cluster']) }}</td>
                     <td><span class="validity-pill">{{ strtoupper($item['validity']) }}</span></td>
-                    <td>{{ number_format($item['target']) }}</td><td>{{ number_format($item['daily']) }}</td>
-                    <td>{{ number_format($item['actual']) }}</td><td>{{ number_format($item['stock']) }}</td>
-                    <td>{{ number_format($item['recommendation']) }}</td>
+                    <td class="numeric">{{ number_format($item['target']) }}</td><td class="numeric">{{ number_format($item['daily']) }}</td>
+                    <td class="numeric">{{ number_format($item['actual']) }}</td><td class="numeric">{{ number_format($item['stock']) }}</td>
+                    <td class="numeric">{{ number_format($item['recommendation']) }}</td>
                     <td class="stock-status-cell">
                         <span class="status {{ $item['status_class'] }}">{{ strtoupper($item['status']) }}</span>
                         <small class="stock-status-detail">{{ $item['status_detail'] }}</small>
