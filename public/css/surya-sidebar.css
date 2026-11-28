@@ -37,3 +37,4 @@ html.surya-sidebar-initializing .enterprise-sidebar,html.surya-sidebar-initializ
 
 .enterprise-sidebar .sidebar-user-copy{min-width:0;flex:1}
 .enterprise-sidebar .sidebar-user strong,.enterprise-sidebar .sidebar-user small{overflow-wrap:anywhere;white-space:normal}
+.sidebar-link-child{padding-left:42px}

@@ -29,29 +29,29 @@
         <div class="sidebar-section-label">OPERASIONAL</div>
         <details class="sidebar-taskforce" @if($productTrackingOpen) open @endif>
             <summary class="sidebar-link"><i class="fas fa-barcode"></i><span>PRODUCT TRACKING</span><i class="fas fa-chevron-down taskforce-chevron"></i></summary>
-            <a href="{{ route('surya.product-tracking.tracking') }}" class="sidebar-link {{ $sidebarPage === 'product-tracking-lookup' ? 'active' : '' }}" style="padding-left:42px"><i class="fas fa-magnifying-glass"></i><span>TRACKING SN</span></a>
+            <a href="{{ route('surya.product-tracking.tracking') }}" class="sidebar-link sidebar-link-child {{ $sidebarPage === 'product-tracking-lookup' ? 'active' : '' }}"><i class="fas fa-magnifying-glass"></i><span>TRACKING SN</span></a>
             @if($sidebarAccount?->isSuperAdmin())
-                <a href="{{ route('surya.product-tracking.sf-stock-lookup') }}" class="sidebar-link {{ $sidebarPage === 'product-tracking-sf-stock-lookup' ? 'active' : '' }}" style="padding-left:42px"><i class="fas fa-user-tag"></i><span>ADD LABEL SN</span></a>
+                <a href="{{ route('surya.product-tracking.sf-stock-lookup') }}" class="sidebar-link sidebar-link-child {{ $sidebarPage === 'product-tracking-sf-stock-lookup' ? 'active' : '' }}"><i class="fas fa-user-tag"></i><span>ADD LABEL SN</span></a>
             @endif
             @if(strtolower(trim((string) ($sidebarAccount?->username ?? ''))) === 'admin_super')
-                <a href="{{ route('surya.product-tracking.sf-stock') }}" class="sidebar-link {{ $sidebarPage === 'product-tracking-sf-stock' ? 'active' : '' }}" style="padding-left:42px"><i class="fas fa-boxes-stacked"></i><span>STOCK SF (SN)</span></a>
+                <a href="{{ route('surya.product-tracking.sf-stock') }}" class="sidebar-link sidebar-link-child {{ $sidebarPage === 'product-tracking-sf-stock' ? 'active' : '' }}"><i class="fas fa-boxes-stacked"></i><span>STOCK SF (SN)</span></a>
             @endif
-            <a href="{{ route('surya.product-tracking.sold') }}" class="sidebar-link {{ $sidebarPage === 'product-tracking-sold' ? 'active' : '' }}" style="padding-left:42px"><i class="fas fa-file-circle-check"></i><span>VALIDASI ST</span></a>
-            <a href="{{ route('surya.product-tracking.stock-outlet') }}" class="sidebar-link {{ $sidebarPage === 'product-tracking-stock-outlet' ? 'active' : '' }}" style="padding-left:42px"><i class="fas fa-store"></i><span>STOCK OUTLET</span></a>
+            <a href="{{ route('surya.product-tracking.sold') }}" class="sidebar-link sidebar-link-child {{ $sidebarPage === 'product-tracking-sold' ? 'active' : '' }}"><i class="fas fa-file-circle-check"></i><span>VALIDASI ST</span></a>
+            <a href="{{ route('surya.product-tracking.stock-outlet') }}" class="sidebar-link sidebar-link-child {{ $sidebarPage === 'product-tracking-stock-outlet' ? 'active' : '' }}"><i class="fas fa-store"></i><span>STOCK OUTLET</span></a>
             @if($sidebarAccount?->isSuperAdmin())
-                <a href="{{ route('surya.product-tracking.imports', ['kind'=>'scan']) }}" class="sidebar-link {{ $sidebarPage === 'product-tracking-upload' ? 'active' : '' }}" style="padding-left:42px"><i class="fas fa-file-arrow-up"></i><span>UPLOAD</span></a>
+                <a href="{{ route('surya.product-tracking.imports', ['kind'=>'scan']) }}" class="sidebar-link sidebar-link-child {{ $sidebarPage === 'product-tracking-upload' ? 'active' : '' }}"><i class="fas fa-file-arrow-up"></i><span>UPLOAD</span></a>
             @endif
         </details>
         <details class="sidebar-taskforce" @if(in_array($sidebarPage, ['ngrs','transactions-sa','transactions-pv','transactions-cvm'], true)) open @endif>
             <summary class="sidebar-link"><i class="fas fa-chart-column"></i><span>TRANSAKSI OUTLET</span><i class="fas fa-chevron-down taskforce-chevron"></i></summary>
-            <a href="{{ route('surya.ngrs') }}" class="sidebar-link {{ $sidebarPage === 'ngrs' ? 'active' : '' }}" style="padding-left:42px"><i class="fas fa-signal"></i><span>NGRS</span></a>
+            <a href="{{ route('surya.ngrs') }}" class="sidebar-link sidebar-link-child {{ $sidebarPage === 'ngrs' ? 'active' : '' }}"><i class="fas fa-signal"></i><span>NGRS</span></a>
             @foreach(['cvm'=>'CVM','sa'=>'SA','pv'=>'PV'] as $key=>$label)
-            <a href="{{ $key === 'cvm' ? route('surya.outlet-cvm') : route('surya.outlet-transactions', ['family' => $key]) }}" class="sidebar-link {{ $sidebarPage === 'transactions-'.$key ? 'active' : '' }}" style="padding-left:42px"><i class="fas fa-table-list"></i><span>{{ $label }}</span></a>
+            <a href="{{ $key === 'cvm' ? route('surya.outlet-cvm') : route('surya.outlet-transactions', ['family' => $key]) }}" class="sidebar-link sidebar-link-child {{ $sidebarPage === 'transactions-'.$key ? 'active' : '' }}"><i class="fas fa-table-list"></i><span>{{ $label }}</span></a>
             @endforeach
         </details>
         <details class="sidebar-taskforce" @if($sidebarPage === 'push-so') open @endif>
             <summary class="sidebar-link"><i class="fas fa-people-group"></i><span>TASKFORCE</span><i class="fas fa-chevron-down taskforce-chevron"></i></summary>
-            <a href="{{ route('surya.taskforce.push-so') }}" class="sidebar-link {{ $sidebarPage === 'push-so' ? 'active' : '' }}" style="padding-left:42px"><i class="fas fa-bullseye"></i><span>PUSH SO</span></a>
+            <a href="{{ route('surya.taskforce.push-so') }}" class="sidebar-link sidebar-link-child {{ $sidebarPage === 'push-so' ? 'active' : '' }}"><i class="fas fa-bullseye"></i><span>PUSH SO</span></a>
         </details>
         <div class="sidebar-section-label">PERSEDIAAN</div>
         <a href="{{ $stockUrl }}" class="sidebar-link {{ $sidebarPage === 'stock-gudang' ? 'active' : '' }}"><i class="fas fa-warehouse"></i><span>STOCK GUDANG</span></a>
