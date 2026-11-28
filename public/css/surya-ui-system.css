@@ -76,6 +76,15 @@
     min-height: 40px;
     font-size: 13px;
     font-weight: 700;
+    line-height: 1.2;
+    border-radius: var(--surya-radius-sm);
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease;
+}
+[data-surya-workspace] :where(.btn, .button, .surya-button, .pt-button, .ngrs-button, .svp-primary, .stock-filter-button, .visit-date-submit):not(:disabled) {
+    cursor: pointer;
+}
+[data-surya-workspace] :where(.btn, .button, .surya-button, .pt-button, .ngrs-button, .svp-primary, .stock-filter-button, .visit-date-submit):disabled {
+    cursor: not-allowed;
 }
 [data-surya-workspace] :where(.btn, .button, .surya-button, .pt-button, .ngrs-button, .svp-primary, .stock-filter-button, .visit-date-submit):focus-visible {
     outline: 3px solid var(--surya-focus);
