@@ -25,9 +25,9 @@
 [data-surya-workspace] .enterprise-sidebar .sidebar-section-label:first-child{margin-top:0;padding-top:1px;border-top:0}
 [data-surya-workspace] .enterprise-sidebar .sidebar-link{position:relative;color:#f7e5e8;border:1px solid transparent;border-radius:12px;min-height:43px;padding-right:12px;font-size:11px;font-weight:570;gap:10px;transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
 [data-surya-workspace] .enterprise-sidebar .sidebar-link:hover{color:#fff;background:#ffffff12;border-color:#ffffff18;transform:translateX(2px)}
-[data-surya-workspace] .enterprise-sidebar .sidebar-link i:not(.taskforce-chevron){display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border:1px solid #ffffff20;border-radius:10px;background:linear-gradient(145deg,#ffffff14,#ffffff06);color:#ffd9df;font-size:12px}
+[data-surya-workspace] .enterprise-sidebar .sidebar-link i:not(.taskforce-chevron){display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff0d;color:#ffd9df;font-size:12px}
 [data-surya-workspace] .enterprise-sidebar .sidebar-link.active{background:linear-gradient(115deg,#fff,#fff4f5);border-color:#ffffffc9;color:#8d102b;box-shadow:0 8px 18px #20000c40,inset 0 1px #fff;font-weight:750}
-[data-surya-workspace] .enterprise-sidebar .sidebar-link.active::before{position:absolute;left:-3px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(#ff8799,#ed1738);content:"";box-shadow:0 0 10px #ff526f70}
+[data-surya-workspace] .enterprise-sidebar .sidebar-link.active::before{position:absolute;left:-3px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:#ff8799;content:""}
 [data-surya-workspace] .enterprise-sidebar .sidebar-link.active i:not(.taskforce-chevron){border-color:#f3dbe0;background:#fff;color:#b5092b}
 [data-surya-workspace] .enterprise-sidebar .sidebar-taskforce{position:relative}
 [data-surya-workspace] .enterprise-sidebar .sidebar-taskforce[open]{margin:2px 0;padding:3px;border:1px solid #ffffff13;border-radius:15px;background:#25000a24}
