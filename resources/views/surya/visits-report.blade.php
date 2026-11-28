@@ -99,11 +99,11 @@
                                             @if ($visit->gps_status === 'pending_admin')
                                                 <form method="POST"
                                                     action="{{ route('surya.visits.approve', $visit->id) }}">
-                                                    @csrf<button class="approve-btn">Setujui & Perbarui
+                                                    @csrf<button class="approve-btn" type="submit">Setujui & Perbarui
                                                         Koordinat</button></form>
                                                 <form method="POST" action="{{ route('surya.visits.reject', $visit->id) }}"
                                                     onsubmit="return confirm('Tolak foto visit ini? Sales Force harus mengambil ulang foto depan dan dalam.')">
-                                                    @csrf<button class="approve-btn reject-btn">Tolak Foto</button></form>
+                                                    @csrf<button class="approve-btn reject-btn" type="submit">Tolak Foto</button></form>
                                             @endif
                                         </td>
                                     </tr>
