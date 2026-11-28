@@ -40,7 +40,9 @@
 [data-surya-workspace] :where(.detail-table, .non-digipos-table, .stock-table, .surya-report-table, .pt-table) thead th {
     color: #475467;
     background: var(--surya-table-header);
+    font-size: 12px;
     font-weight: 750;
+    line-height: 1.35;
 }
 [data-surya-workspace] :where(.detail-table, .non-digipos-table, .stock-table, .surya-report-table, .pt-table) tbody tr:hover > td {
     background: var(--surya-table-hover);
@@ -48,6 +50,28 @@
 [data-surya-workspace] :where(.detail-table, .non-digipos-table, .stock-table, .surya-report-table, .pt-table) :where(th, td) {
     border-color: #e8edf2;
 }
+[data-surya-workspace] :where(.pt-muted, .pt-subtitle, .tf-subtext, .outlet-metrics-note, .visit-table-heading p, .surya-navbar-subtitle) {
+    color: #526176;
+}
+[data-surya-workspace] :where(.pt-muted, .pt-subtitle, .tf-subtext, .outlet-metrics-note) {
+    font-size: 12px;
+    line-height: 1.5;
+}
+[data-surya-workspace] :where(.detail-table, .non-digipos-table, .stock-table, .surya-report-table, .pt-table) tbody td {
+    line-height: 1.45;
+}
+[data-surya-workspace] :where(.btn, .button, .surya-button, .pt-button, .ngrs-button, .svp-primary, .stock-filter-button, .visit-date-submit) {
+    min-height: 40px;
+    font-size: 13px;
+    font-weight: 700;
+}
+[data-surya-workspace] :where(.btn, .button, .surya-button, .pt-button, .ngrs-button, .svp-primary, .stock-filter-button, .visit-date-submit):focus-visible {
+    outline: 3px solid var(--surya-focus);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+[data-surya-workspace] :where(.positive, .sales, .status.safe, .tf-status.done) { color: #067647; }
+[data-surya-workspace] :where(.negative, .status.low, .tf-status.pending) { color: #b42318; }
 
 [data-surya-workspace] :where(.status, .status-pill, .validity-pill, .count, .chip, .pt-chip) {
     border-radius: 999px;
