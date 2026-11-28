@@ -38,7 +38,7 @@
                             </article>
                         @empty <p class="empty">Belum ada data visit.</p> @endforelse
                     </div>
-                    <div class="table-wrap visits-approval-scroll">
+                    <div class="table-wrap visits-approval-scroll" role="region" tabindex="0" aria-label="Daftar persetujuan kunjungan">
                         <table class="visit-table">
                             <thead>
                                 <tr>

@@ -59,7 +59,7 @@
                 @if($sfMatches->isEmpty())
                     <div class="pt-empty">Belum ada riwayat dropping atau label SF yang cocok.</div>
                 @else
-                    <div class="pt-table-wrap">
+                    <div class="pt-table-wrap" role="region" tabindex="0" aria-label="Hasil pencarian serial number">
                         <table class="pt-table">
                             <thead><tr><th>SF CODE</th><th>NAMA SALES FORCE</th><th>TAP</th><th>CLUSTER</th><th>DENOM</th><th>SUMBER</th><th>RENTANG TERCATAT</th><th>TANGGAL / WAKTU WIB</th></tr></thead>
                             <tbody>@foreach($sfMatches as $row)
