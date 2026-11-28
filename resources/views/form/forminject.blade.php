@@ -85,7 +85,8 @@
                                                         <tr>
                                                             <th>Denom Inject</th>
                                                             <th width="130">Qty</th>
-                                                            <th>SN</th>
+                                                            <th>SN Awal</th>
+                                                            <th>SN Akhir</th>
                                                             <th width="50"></th>
                                                         </tr>
                                                     </thead>
@@ -161,10 +162,8 @@
                             <input type="number" name="items[${index}][qty]" class="form-control form-control-sm bulk-qty"
                                 min="1" value="${escapeHtml(item.qty || '')}" required>
                         </td>
-                        <td>
-                            <input type="text" name="items[${index}][sn]" class="form-control form-control-sm"
-                                value="${escapeHtml(item.sn || '')}" placeholder="SN Awal - SN Akhir" required>
-                        </td>
+                        <td><input type="text" name="items[${index}][sn_awal]" class="form-control form-control-sm" value="${escapeHtml(item.sn_awal || item.sn || '')}" placeholder="SN awal" required></td>
+                        <td><input type="text" name="items[${index}][sn_akhir]" class="form-control form-control-sm" value="${escapeHtml(item.sn_akhir || item.sn_awal || item.sn || '')}" placeholder="SN akhir" required></td>
                         <td><button type="button" class="btn btn-sm btn-link text-danger remove-bulk-row" aria-label="Hapus denom">×</button></td>
                     </tr>
                 `);

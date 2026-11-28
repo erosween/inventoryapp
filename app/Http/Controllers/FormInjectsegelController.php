@@ -56,6 +56,18 @@ class FormInjectsegelController extends Controller
             'category' => $request->input('category', 'SEGEL'),
             'items' => array_values($items),
         ];
+        $payload['items'] = array_map(function (array $item): array {
+            $start = trim((string) ($item['sn_awal'] ?? ''));
+            $end = trim((string) ($item['sn_akhir'] ?? ''));
+            $legacy = trim((string) ($item['sn'] ?? ''));
+            if ($start === '' && $legacy !== '') {
+                [$start, $end] = array_pad(preg_split('/\s*-\s*/', $legacy, 2), 2, '');
+            }
+            $item['sn_awal'] = $start;
+            $item['sn_akhir'] = $end !== '' ? $end : $start;
+            $item['sn'] = $start !== '' && $item['sn_akhir'] !== $start ? $start.' - '.$item['sn_akhir'] : $start;
+            return $item;
+        }, $payload['items']);
         $config = $this->categoryConfig($payload['category']);
         Validator::make($payload, [
             'idtap' => ['required', 'string', 'exists:kodetap,idtap'],
@@ -63,12 +75,14 @@ class FormInjectsegelController extends Controller
             'items' => ['required', 'array', 'min:1', 'max:100'],
             'items.*.iddenom' => ['required', 'string'],
             'items.*.qty' => ['required', 'integer', 'min:1'],
-            'items.*.sn' => ['required', 'string', 'max:1000'],
+            'items.*.sn_awal' => ['required', 'string', 'max:100'],
+            'items.*.sn_akhir' => ['required', 'string', 'max:100'],
         ], [
             'items.required' => 'Tambahkan minimal satu denom.',
             'items.*.iddenom.required' => 'Denom wajib dipilih.',
             'items.*.qty.min' => 'Quantity minimal 1.',
-            'items.*.sn.required' => 'SN wajib diisi pada setiap denom.',
+            'items.*.sn_awal.required' => 'SN awal wajib diisi pada setiap denom.',
+            'items.*.sn_akhir.required' => 'SN akhir wajib diisi pada setiap denom.',
         ])->validate();
 
         $sessionTap = (string) session('idtap');
