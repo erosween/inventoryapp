@@ -102,7 +102,7 @@
                         @if($canSeeAllClusters)<button type="button" role="tab" aria-selected="{{ $momDefaultCluster === 'all' ? 'true' : 'false' }}" data-mom-cluster-tab="all">All Cluster</button>@endif
                     </div>
                 @endif
-                <div class="table-responsive" id="mom-cluster-table-wrap">
+                <div class="table-responsive" id="mom-cluster-table-wrap" role="region" tabindex="0" aria-label="Tabel MoM per cluster">
                     <table class="table table-hover mb-0">
                         <colgroup>
                             <col class="mom-location-col">
