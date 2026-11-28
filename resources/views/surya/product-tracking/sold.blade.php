@@ -45,11 +45,11 @@
             $worstAreaRate = $worstArea ? round(($worstArea->mismatch_outlets / $worstArea->outlet_count) * 100, 1) : 0;
         @endphp
         <section class="pt-card pt-decision-summary" aria-labelledby="pt-decision-title">
-            <div class="pt-decision-heading"><div><p class="pt-eyebrow">Prioritas tindakan</p><h2 id="pt-decision-title">Tiga hal yang perlu ditindaklanjuti</h2></div><span class="pt-decision-period">{{ $filters['date'] }}</span></div>
+            <div class="pt-decision-heading"><div><p class="pt-eyebrow">Prioritas cek</p><h2 id="pt-decision-title">Mulai dari mismatch terbesar</h2></div><span class="pt-decision-period">{{ $filters['date'] }}</span></div>
             <div class="pt-decision-grid">
-                <article><span class="pt-decision-index">01</span><div><strong>{{ number_format($summary->mismatch_outlets) }} outlet perlu dicek</strong><p>{{ $mismatchRate }}% dari {{ number_format($summary->outlet_count) }} outlet pada filter ini.</p></div></article>
-                @if($topTap)<article><span class="pt-decision-index">02</span><div><strong>{{ $topTap->label }} menyumbang {{ number_format($topTap->mismatch_outlets) }} outlet</strong><p>{{ $topTapShare }}% dari seluruh outlet yang perlu dicek; mulai validasi dari TAP ini.</p></div></article>@endif
-                @if($worstArea)<article><span class="pt-decision-index">03</span><div><strong>{{ $worstArea->label }} memiliki tingkat kesesuaian terendah</strong><p>{{ number_format($worstArea->mismatch_outlets) }} dari {{ number_format($worstArea->outlet_count) }} outlet perlu dicek ({{ $worstAreaRate }}%).</p></div></article>@endif
+                <article><span class="pt-decision-index">01</span><div><strong>{{ number_format($summary->mismatch_qty) }} qty SN belum cocok</strong><p>{{ number_format($summary->mismatch_outlets) }} dari {{ number_format($summary->outlet_count) }} outlet ({{ $mismatchRate }}%). Tindakan: buka daftar outlet perlu dicek.</p></div></article>
+                @if($topTap)<article><span class="pt-decision-index">02</span><div><strong>{{ $topTap->label }} menanggung {{ number_format($topTap->mismatch_outlets) }} outlet mismatch</strong><p>{{ $topTapShare }}% dari mismatch outlet. Tindakan: prioritaskan validasi TAP ini.</p></div></article>@endif
+                @if($worstArea)<article><span class="pt-decision-index">03</span><div><strong>{{ $worstArea->label }} memiliki mismatch {{ $worstAreaRate }}%</strong><p>{{ number_format($worstArea->mismatch_outlets) }} dari {{ number_format($worstArea->outlet_count) }} outlet. Tindakan: cek area ini setelah TAP prioritas.</p></div></article>@endif
             </div>
         </section>
     @endif

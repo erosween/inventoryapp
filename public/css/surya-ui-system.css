@@ -115,6 +115,27 @@
     border-radius: var(--surya-radius-sm);
     transition: background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease;
 }
+[data-surya-workspace] :where(.btn-sm, .surya-button--sm, .pt-button--sm) {
+    min-height: 32px;
+    padding-block: 6px;
+    padding-inline: 10px;
+    font-size: 12px;
+    border-radius: 6px;
+}
+[data-surya-workspace] :where(.btn-lg, .surya-button--lg, .pt-button--lg) {
+    min-height: 44px;
+    padding-block: 10px;
+    padding-inline: 18px;
+}
+[data-surya-workspace] :where(.btn-icon, .surya-button--icon, .pt-button--icon) {
+    width: 40px;
+    min-width: 40px;
+    padding-inline: 0;
+    gap: 0;
+}
+[data-surya-workspace] :where(.btn, .button, .surya-button, .pt-button, .ngrs-button, .svp-primary, .stock-filter-button, .visit-date-submit):not(:disabled):hover {
+    filter: brightness(.97);
+}
 [data-surya-workspace] :where(.btn, .button, .surya-button, .pt-button, .ngrs-button, .svp-primary, .stock-filter-button, .visit-date-submit):not(:disabled) {
     cursor: pointer;
 }
