@@ -22,7 +22,8 @@ class SuryaSidebarStateTest extends TestCase
         $this->assertStringContainsString('html.surya-sidebar-initializing .enterprise-sidebar', $css);
         $this->assertStringContainsString('height:100svh', $css);
         $this->assertStringContainsString('@media(max-width:1100px)', $css);
-        $this->assertStringContainsString('background:linear-gradient(180deg,#3a000a 0%,#970017 52%,#d10b20 100%)', $css);
+        $this->assertStringContainsString("background-image:linear-gradient(180deg,rgba(30,0,5,.48) 0%,rgba(75,0,12,.42) 55%,rgba(145,0,18,.38) 100%),url('/assets/img/surya-sidebar-bg.png')", $css);
+        $this->assertStringNotContainsString('background:linear-gradient(180deg,#3a000a 0%,#970017 52%,#d10b20 100%)', $css);
         $this->assertStringNotContainsString('sidebar-collapsed .enterprise-sidebar:hover', $css);
     }
 }
