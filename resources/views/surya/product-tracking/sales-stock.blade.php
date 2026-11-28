@@ -17,7 +17,7 @@
             <a class="pt-button" href="{{ route('surya.product-tracking.sales-stock.template') }}"><i class="fas fa-download"></i> Unduh Template CSV</a>
         </div>
 
-        <div class="pt-table-wrap pt-sales-stock-template">
+        <div class="pt-table-wrap pt-sales-stock-template" role="region" tabindex="0" aria-label="Template kolom upload stok SN Sales">
             <table class="pt-table"><thead><tr><th>SFCODE</th><th>TAP</th><th>CLUSTER</th><th>IDDENOM</th><th>SN AWAL</th><th>SN AKHIR</th><th>QTY</th></tr></thead>
                 <tbody><tr><td>—</td><td>—</td><td>—</td><td>Isi IDDENOM dari master denom</td><td>SN pertama</td><td>SN terakhir</td><td>Opsional, dihitung otomatis</td></tr></tbody>
             </table>
