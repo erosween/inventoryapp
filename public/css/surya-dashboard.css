@@ -1975,20 +1975,20 @@
         .map-outlet-error { display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:14px 16px;border:1px solid #fecdd3;border-radius:12px;background:#fff7f8;color:#a31230;font-size:13px;line-height:1.5; }
         .map-outlet-error[hidden] { display:none; }
         .map-outlet-error button { flex-shrink:0;padding:8px 14px;border:1px solid #c8102e;border-radius:8px;background:#fff;color:#b30929;font:inherit;font-weight:700;cursor:pointer; }
-        .branding-insight-card { padding: 18px; border: 1px solid rgba(226,232,240,.9); border-radius: 20px; background: linear-gradient(145deg,#fff 0%,#fbfdff 100%); box-shadow: 0 12px 30px rgba(15,23,42,.06); }
+        .branding-insight-card { padding: 18px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(15,23,42,.035); }
         .branding-insight-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
         .branding-insight-card h4 { margin: 0; color: #172033; font-size: 15px; font-weight: 900; }
         .branding-insight-card h4 i { color:#d10000; }
         .branding-insight-subtitle { margin-top:4px; color:#94a3b8; font-size:10px; font-weight:700; }
         .branding-insight-total { color:#d10000; font-size:11px; font-weight:900; white-space:nowrap; }
         .branding-kpi-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-bottom:14px; }
-        .branding-kpi { padding:12px 13px; border:1px solid #edf1f5; border-radius:15px; background:#fff; }
+        .branding-kpi { padding:12px 13px; border:1px solid #edf1f5; border-radius:8px; background:#fff; }
         .branding-kpi small { display:block; color:#94a3b8; font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; }
         .branding-kpi strong { display:block; margin-top:4px; color:#172033; font-size:18px; font-weight:950; }
         .branding-kpi.visit strong { color:#159669; }
         .branding-kpi.pending strong { color:#d97706; }
         .branding-insight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-        .branding-insight-tap { padding: 13px; border:1px solid #edf1f5; border-radius:16px; background: #f8fafc; }
+        .branding-insight-tap { padding: 13px; border:1px solid #edf1f5; border-radius:8px; background: #f8fafc; }
         .branding-insight-tap strong { display: block; margin-bottom: 8px; color: #334155; font-size: 12px; font-weight:900; }
         .branding-insight-line { display: flex; justify-content: space-between; gap: 8px; color: #64748b; font-size: 10px; line-height: 1.8; }
         .branding-insight-line b { color: #1e293b; }
