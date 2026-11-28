@@ -3,6 +3,7 @@
     --surya-control-height: 40px;
     --surya-table-header: #f8fafc;
     --surya-table-hover: #fff8f9;
+    --surya-component-gap: var(--surya-space-3);
 }
 
 [data-surya-workspace] :where(.filters, .stock-filters, .surya-report-filters, .ngrs-toolbar, .tf-toolbar, .approval-filter-bar) {
@@ -59,6 +60,17 @@
 }
 [data-surya-workspace] :where(.detail-table, .non-digipos-table, .stock-table, .surya-report-table, .pt-table) tbody td {
     line-height: 1.45;
+}
+[data-surya-workspace] :where(.detail-table, .non-digipos-table, .stock-table, .surya-report-table, .pt-table) :where(th, td) {
+    min-height: var(--surya-table-row-height);
+    padding-block: var(--surya-table-cell-y);
+    padding-inline: var(--surya-table-cell-x);
+}
+[data-surya-workspace] :where(.detail-table, .non-digipos-table, .stock-table, .surya-report-table, .pt-table) :where(th, td).number,
+[data-surya-workspace] :where(.detail-table, .non-digipos-table, .stock-table, .surya-report-table, .pt-table) :where(th, td).numeric,
+[data-surya-workspace] :where(.detail-table, .non-digipos-table, .stock-table, .surya-report-table, .pt-table) :where(th, td)[data-type="number"] {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
 }
 [data-surya-workspace] :where(.btn, .button, .surya-button, .pt-button, .ngrs-button, .svp-primary, .stock-filter-button, .visit-date-submit) {
     min-height: 40px;

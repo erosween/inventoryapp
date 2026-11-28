@@ -23,6 +23,13 @@
     --surya-space-6: 32px;
     --surya-sidebar-width: 236px;
     --surya-font: "Geist Variable", Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --surya-font-size-sm: 12px;
+    --surya-font-size-body: 13px;
+    --surya-font-size-heading: 17px;
+    --surya-table-row-height: 40px;
+    --surya-table-cell-x: 12px;
+    --surya-table-cell-y: 9px;
+    --surya-shadow-subtle: 0 2px 8px rgba(15,23,42,.035);
 }
 html { color-scheme: light; scrollbar-gutter: stable; overflow-y: scroll; }
 body { margin: 0; background: #edf2f7; color: var(--surya-ink); font-family: var(--surya-font); font-size: 13px; }
