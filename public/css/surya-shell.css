@@ -214,6 +214,120 @@ body.surya-menu-open { overflow: hidden; }
 
 .surya-status-surface { display: none; }
 
+/* SURYA shared component contract: keep repeated business UI predictable. */
+[data-surya-workspace] .surya-content :where(.card, .upload-card, .stock-card, .pt-card, .svp-region, .svp-segment) {
+    min-width: 0;
+    border-color: var(--surya-line);
+    border-radius: var(--surya-radius-lg);
+    box-shadow: 0 6px 20px rgba(15,23,42,.035);
+}
+[data-surya-workspace] .surya-content :where(.btn, .button, .surya-button, .pt-button, button[type="submit"], a[role="button"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--surya-space-2);
+    min-height: var(--surya-control-height);
+    padding: 0 var(--surya-space-4);
+    border: 1px solid var(--surya-line);
+    border-radius: var(--surya-radius-sm);
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+[data-surya-workspace] .surya-content :where(.btn-primary, .button-primary, .surya-button.primary, .pt-button.primary, button[type="submit"]) {
+    border-color: var(--surya-red);
+    background: var(--surya-red);
+    color: #fff;
+}
+[data-surya-workspace] .surya-content :where(.btn-primary, .button-primary, .surya-button.primary, .pt-button.primary, button[type="submit"]):hover {
+    border-color: #ad0c27;
+    background: #ad0c27;
+}
+[data-surya-workspace] .surya-content :where(.btn-secondary, .button-secondary, .surya-button.secondary, .pt-button:not(.primary)) {
+    background: var(--surya-surface);
+    color: var(--surya-ink);
+}
+[data-surya-workspace] .surya-content :where(.btn-secondary, .button-secondary, .surya-button.secondary, .pt-button:not(.primary)):hover {
+    border-color: #b6c3d1;
+    background: var(--surya-surface-subtle);
+}
+[data-surya-workspace] .surya-content :where(.form-control, .form-select, input, select, textarea) {
+    border-color: var(--surya-line);
+    color: var(--surya-ink);
+}
+[data-surya-workspace] .surya-content :where(.form-control, .form-select, input, select, textarea):focus {
+    border-color: var(--surya-red);
+    box-shadow: 0 0 0 3px var(--surya-focus);
+}
+[data-surya-workspace] .surya-content :where(.badge, .chip, .pt-chip, .status-badge) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 3px 9px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.2;
+}
+[data-surya-workspace] .surya-content :where(.table, table) {
+    border-color: var(--surya-line);
+}
+[data-surya-workspace] .surya-content :where(.table, table) thead th {
+    color: #475467;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+[data-surya-workspace] .surya-content :where(.table, table) tbody td,
+[data-surya-workspace] .surya-content :where(.table, table) tbody th {
+    vertical-align: middle;
+}
+[data-surya-workspace] .surya-content :where(.table, table) tbody tr:hover > td,
+[data-surya-workspace] .surya-content :where(.table, table) tbody tr:hover > th {
+    background: #fff8f9;
+}
+[data-surya-workspace] .surya-content :where(.empty-state, .surya-table-empty, .insight-outlet-empty) {
+    display: grid;
+    place-items: center;
+    min-height: 160px;
+    padding: var(--surya-space-6);
+    color: var(--surya-muted);
+    text-align: center;
+}
+[data-surya-workspace] .surya-content :where(.alert, .surya-alert, .upload-alert) {
+    border-radius: var(--surya-radius-md);
+    line-height: 1.5;
+}
+[data-surya-workspace] .surya-content :where(.pagination, .surya-pagination) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--surya-space-2);
+    align-items: center;
+}
+[data-surya-workspace] .surya-content :where(.pagination .page-link, .surya-page-link) {
+    min-width: 36px;
+    min-height: 36px;
+}
+
+@media (max-width: 1100px) {
+    [data-surya-workspace] .surya-content { max-width: 100%; }
+}
+@media (max-width: 640px) {
+    [data-surya-workspace] .surya-content :where(.btn, .button, .surya-button, .pt-button, button[type="submit"], a[role="button"]) {
+        min-height: 42px;
+    }
+    [data-surya-workspace] .surya-content :where(.page-heading-actions, .filters, .filter-actions, .pt-sold-actions) {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    [data-surya-workspace] .surya-content :where(.page-heading-actions > *, .filters > *, .filter-actions > *, .pt-sold-actions > *) {
+        max-width: 100%;
+    }
+}
+
 /* Match the login page's opaque top edge on iOS touch devices. */
 @supports (-webkit-touch-callout: none) {
     @media (pointer: coarse) {
