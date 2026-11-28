@@ -118,6 +118,8 @@ body { margin: 0; background: #edf2f7; color: var(--surya-ink); font-family: var
 .surya-report-table th,.surya-report-table td { padding:14px 16px; border-bottom:1px solid #e8edf2; }
 .surya-report-table tbody tr:hover { background:#f8fafc; }
 .surya-table-empty { padding:48px 20px!important; text-align:center; color:var(--surya-muted); }
+.surya-report-mobile-list{display:none}
+.surya-report-mobile-card{padding:14px;border:1px solid var(--surya-line);border-radius:var(--surya-radius-md);background:#fff}.surya-report-mobile-card header{padding-bottom:9px;border-bottom:1px solid #edf0f4}.surya-report-mobile-card header strong{display:block;color:var(--surya-ink);font-size:14px;line-height:1.35;overflow-wrap:anywhere}.surya-report-mobile-card header span{display:block;margin-top:4px;color:var(--surya-muted);font-size:11px}.surya-report-mobile-card dl{display:grid;gap:0;margin:10px 0 0}.surya-report-mobile-card dl>div{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:8px 0;border-top:1px solid #edf0f4}.surya-report-mobile-card dt{color:var(--surya-muted);font-size:11px}.surya-report-mobile-card dd{max-width:70%;margin:0;color:#344054;font-size:12px;line-height:1.45;text-align:right;overflow-wrap:anywhere}
 [data-surya-workspace] .approval-filter-bar { display:flex; justify-content:flex-end; padding:16px 20px; margin-bottom:20px; border:1px solid var(--surya-line); border-radius:12px; background:#fff; }
 [data-surya-workspace] .approval-filter-bar input { border:1px solid var(--surya-line); background:#fff; color:var(--surya-ink); color-scheme:light; }
 [data-surya-workspace] .approval-filter-bar button { background:var(--surya-red); color:#fff; }
@@ -175,6 +177,8 @@ body.surya-menu-open { overflow: hidden; }
     [data-surya-workspace] .surya-page-heading h1 { font-size: 24px; }
     .surya-page-heading-actions { width: 100%; }
     [data-surya-workspace] .surya-content { overflow-x: clip; }
+    [data-surya-workspace] .surya-report-scroll{display:none}
+    [data-surya-workspace] .surya-report-mobile-list{display:grid;gap:10px}
     [data-surya-workspace] :where(.surya-table-footer, .surya-report-filters) { align-items: stretch; }
     [data-surya-workspace] :where(.surya-report-filters, .surya-table-footer) > * { min-width: 0; }
 }

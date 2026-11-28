@@ -14,6 +14,11 @@
             <option value="network" @selected($type === 'network')>Jaringan</option>
         </select>
     </form>
+    <div class="surya-report-mobile-list" aria-label="Ringkasan laporan lapangan mobile">
+        @forelse($rows as $row)
+            <article class="surya-report-mobile-card"><header><strong>{{ $row->nama_outlet ?? $row->id_outlet }}</strong><span>{{ $row->namasf ?? $row->idsf }} · {{ \Carbon\Carbon::parse($row->reported_at)->format('d M Y H:i') }}</span></header><dl><div><dt>Detail</dt><dd>@if($type === 'consignment'){{ $row->serial_number }} · {{ $row->status }}@elseif($type === 'survey'){{ $row->operator }} · {{ $row->product ?: '—' }} · Rp {{ number_format($row->price ?? 0, 0) }}@else{{ $row->operator }} · Sinyal: {{ $row->signal_status }} · Data: {{ $row->data_status ?: '—' }}@endif</dd></div><div><dt>Catatan</dt><dd>{{ $row->notes ?: '—' }}</dd></div></dl></article>
+        @empty <p class="surya-table-empty">Belum ada data.</p> @endforelse
+    </div>
     <div class="surya-report-scroll"><table class="surya-report-table">
         <thead><tr><th>Waktu</th><th>Outlet</th><th>SF</th><th>Detail</th><th>Catatan</th></tr></thead>
         <tbody>
