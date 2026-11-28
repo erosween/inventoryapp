@@ -42,17 +42,17 @@
                         <table class="visit-table">
                             <thead>
                                 <tr>
-                                    <th>Outlet</th>
-                                    <th>TAP</th>
-                                    <th>Sales Force</th>
-                                    <th>Visit Terakhir</th>
-                                    <th>Status GPS</th>
-                                    <th>Jarak</th>
-                                    <th>Dominasi Branding</th>
-                                    <th>Kelayakan Branding</th>
-                                    <th>Tampak Depan</th>
-                                    <th>Tampak Dalam</th>
-                                    <th>Aksi</th>
+                                    <th scope="col">Outlet</th>
+                                    <th scope="col">TAP</th>
+                                    <th scope="col">Sales Force</th>
+                                    <th scope="col">Visit Terakhir</th>
+                                    <th scope="col">Status GPS</th>
+                                    <th scope="col">Jarak</th>
+                                    <th scope="col">Dominasi Branding</th>
+                                    <th scope="col">Kelayakan Branding</th>
+                                    <th scope="col">Tampak Depan</th>
+                                    <th scope="col">Tampak Dalam</th>
+                                    <th scope="col">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>

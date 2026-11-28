@@ -20,7 +20,7 @@
         @empty <p class="surya-table-empty">Belum ada data.</p> @endforelse
     </div>
     <div class="surya-report-scroll" role="region" tabindex="0" aria-label="Daftar field report"><table class="surya-report-table">
-        <thead><tr><th>Waktu</th><th>Outlet</th><th>SF</th><th>Detail</th><th>Catatan</th></tr></thead>
+        <thead><tr><th scope="col">Waktu</th><th scope="col">Outlet</th><th scope="col">SF</th><th scope="col">Detail</th><th scope="col">Catatan</th></tr></thead>
         <tbody>
         @forelse($rows as $row)
         <tr>
