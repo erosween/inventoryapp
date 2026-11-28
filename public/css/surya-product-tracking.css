@@ -29,6 +29,8 @@
 .pt-qty { display:inline-flex; align-items:center; min-height:40px; padding:0 12px; border-radius:10px; background:#f3f5f9; color:#172033; font-weight:850; }
 .pt-actions { display:flex; justify-content:flex-end; margin-top:18px; }
 .pt-table-wrap { overflow:auto; border:1px solid #e3e8f0; border-radius:12px; }
+.pt-table-wrap:focus-visible { outline:3px solid rgba(200,16,46,.28); outline-offset:2px; }
+.pt-page .pt-number { text-align:right; font-variant-numeric:tabular-nums; }
 .pt-stock-outlet-scroll { max-height:min(72vh,760px); overscroll-behavior:contain; }
 .pt-table { width:100%; border-collapse:collapse; font-size:13px; }
 .pt-table th,.pt-table td { padding:11px 12px; border-bottom:1px solid #edf0f5; text-align:left; vertical-align:top; white-space:nowrap; }

@@ -42,7 +42,7 @@
             <button class="pt-button" type="submit"><i class="fas fa-broom"></i> Hapus semua duplikat</button>
         </form>
     </div>
-        <div class="pt-table-wrap">
+        <div class="pt-table-wrap" role="region" tabindex="0" aria-label="Daftar rentang serial number duplikat">
             <table class="pt-table">
                 <thead><tr><th>SN Duplikat</th><th>Jumlah SN</th><th>File Pertama</th><th>Tanggal</th><th>ID Outlet</th><th>File Duplikat</th><th>Tanggal</th><th>ID Outlet</th><th>Aksi</th></tr></thead>
                 <tbody>
