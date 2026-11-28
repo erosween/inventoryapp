@@ -1,7 +1,7 @@
 {{--
     Fragmen rekap TAP CVM untuk pemuatan terpisah dari halaman utama.
 --}}    <section class="ngrs-card" aria-label="Rekap CVM per TAP">
-        <div class="ngrs-scroll" tabindex="0">
+        <div class="ngrs-scroll" role="region" tabindex="0" aria-label="Rekap transaksi CVM per TAP">
             <table class="ngrs-summary cvm-transactions-table" data-transaction-table="summary" data-report-end-month="{{ $cutoff->month }}" data-report-default-range="12">
                 @include('surya.partials.outlet-cvm-head', ['labels' => ['tap' => 'TAP']])
                 <tbody>
