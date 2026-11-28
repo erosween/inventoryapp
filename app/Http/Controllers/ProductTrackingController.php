@@ -178,11 +178,10 @@ class ProductTrackingController extends MonitaDumaiController
 
         $activeTab = $filters['tab'];
         $validationRowsCacheKey = $this->soldValidationCacheKey($filters);
-        $allOutletRows = Cache::remember(
-            $validationRowsCacheKey,
-            now()->addMinutes(5),
-            fn () => $this->buildSoldValidationOutletRows($filters),
-        );
+        // Jangan persist seluruh dataset detail ke FileStore. Collection ini berisi
+        // object per outlet dan dapat berukuran sangat besar; serialisasi/deserialisasi
+        // ulangnya menyebabkan memory spike pada request Validasi ST berikutnya.
+        $allOutletRows = $this->buildSoldValidationOutletRows($filters);
         $outletRows = $allOutletRows;
         foreach (['columns', 'exclude'] as $mode) {
             $detailTableOptions[$mode] = array_filter($detailTableOptions[$mode] ?? [], fn ($values, $column) => ! in_array($column, ['sf','outlet_count','matched_outlets','mismatch_outlets'], true), ARRAY_FILTER_USE_BOTH);
@@ -575,11 +574,8 @@ class ProductTrackingController extends MonitaDumaiController
             abort_unless(in_array($column, [$summaryTableLevel, 'outlet_count', 'matched_outlets', 'mismatch_outlets', 'qty', 'matched_qty', 'mismatch_qty'], true) || ($summaryTableLevel === 'sf' && $column === 'tap') || ($summaryTableLevel === 'kecamatan' && $column === 'cluster'), 422, 'Kolom ringkasan tidak valid.');
         }
         $validationRowsCacheKey = $this->soldValidationCacheKey($filters);
-        $cachedOutletRows = Cache::remember(
-            $validationRowsCacheKey,
-            now()->addMinutes(5),
-            fn () => $this->buildSoldValidationOutletRows($filters),
-        );
+        // Detail rows dihitung per request agar cache file tidak menjadi blob besar.
+        $cachedOutletRows = $this->buildSoldValidationOutletRows($filters);
         if ($cachedOutletRows instanceof \Illuminate\Support\Collection) {
             $valueSource = $cachedOutletRows;
             $summaryGroupsBuilt = false;
