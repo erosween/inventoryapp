@@ -67,11 +67,11 @@
                                     max="{{ $fairCutoffThisMonth->toDateString() }}">
                                 </div>
                             </form>
-                            <button type="button" class="btn btn-sm export-action-btn d-inline-flex align-items-center justify-content-center" id="mom-copy-btn" title="Copy sebagai gambar" style="gap:6px;">
-                                <i data-feather="copy" style="width:14px;height:14px"></i> Copy
+                            <button type="button" class="btn btn-sm export-action-btn mom-export-btn d-inline-flex align-items-center justify-content-center" id="mom-copy-btn" title="Copy sebagai gambar">
+                                <i data-feather="copy" class="mom-export-icon"></i> Copy
                             </button>
-                            <button type="button" class="btn btn-sm export-action-btn d-inline-flex align-items-center justify-content-center" id="mom-download-btn" title="Download PNG" style="gap:6px;">
-                                <i data-feather="download" style="width:14px;height:14px"></i> PNG
+                            <button type="button" class="btn btn-sm export-action-btn mom-export-btn d-inline-flex align-items-center justify-content-center" id="mom-download-btn" title="Download PNG">
+                                <i data-feather="download" class="mom-export-icon"></i> PNG
                             </button>
                         </div>
                         <small id="mom-export-status" class="mom-export-status text-muted w-100 export-status"></small>
@@ -203,7 +203,7 @@
                             @endforeach
                         </tbody>
 
-                        <tfoot class="bg-light text-dark font-weight-bold" style="border-top: 2px solid #ddd">
+                        <tfoot class="bg-light text-dark font-weight-bold mom-table-footer">
                             @if(in_array(session('idtap'), ['SBP_DUMAI', 'ALL TAP', 'CLUSTER_DUMAI']))
                             <tr data-mom-cluster="dumai_bengkalis">
                                 <td class="border-0"><span class="badge badge-light text-dark mr-2">CLUSTER</span> DUMAI BENGKALIS</td>
@@ -249,7 +249,7 @@
                                 $grandPrevFull = $momProductClusters['dumai_bengkalis']->prev_full_qty + $momProductClusters['rokan_hilir']->prev_full_qty;
                                 $grandMom = $grandPrevPart > 0 ? (($grandCurr - $grandPrevPart) / $grandPrevPart) * 100 : 0;
                             @endphp
-                            <tr data-mom-cluster="all" style="background-color: #e3f2fd;">
+                            <tr data-mom-cluster="all" class="mom-grand-total-row">
                                 <td class="border-0 font-weight-bold">GRAND TOTAL MOM</td>
                                 <td class="text-right border-0 font-weight-bold">{{ number_format($grandCurr) }}</td>
                                 <td class="text-right opacity-75 border-0 font-weight-bold">{{ number_format($grandPrevPart) }}</td>

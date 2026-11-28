@@ -1989,6 +1989,7 @@
         .branding-kpi.pending strong { color:#d97706; }
         .branding-insight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
         .branding-insight-tap { padding: 13px; border:1px solid #edf1f5; border-radius:8px; background: #f8fafc; }
+        .mom-export-btn{gap:6px}.mom-export-icon{width:14px;height:14px}.mom-table-footer{border-top:2px solid #d7dee8}.mom-grand-total-row{background:#eaf3ff}
         .branding-insight-tap strong { display: block; margin-bottom: 8px; color: #334155; font-size: 12px; font-weight:900; }
         .branding-insight-line { display: flex; justify-content: space-between; gap: 8px; color: #64748b; font-size: 10px; line-height: 1.8; }
         .branding-insight-line b { color: #1e293b; }
