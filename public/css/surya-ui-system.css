@@ -6,6 +6,41 @@
     --surya-component-gap: var(--surya-space-3);
 }
 
+/* Figma SURYA contract: shared panel, KPI, and filter primitives. */
+[data-surya-workspace] :where(.surya-panel, .surya-kpi-card, .surya-filter-toolbar) {
+    min-width: 0;
+    border: 1px solid var(--surya-line);
+    border-radius: var(--surya-radius-md);
+    background: var(--surya-surface);
+}
+[data-surya-workspace] :where(.surya-panel, .surya-kpi-card) {
+    box-shadow: var(--surya-shadow-subtle);
+}
+[data-surya-workspace] .surya-kpi-card {
+    display: grid;
+    gap: 7px;
+    padding: 16px;
+}
+[data-surya-workspace] .surya-kpi-card :where(.surya-kpi-label, small) {
+    color: var(--surya-muted);
+    font-size: 12px;
+    font-weight: 650;
+}
+[data-surya-workspace] .surya-kpi-card :where(.surya-kpi-value, strong) {
+    color: var(--surya-ink);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+[data-surya-workspace] .surya-filter-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--surya-space-3);
+    padding: var(--surya-space-4);
+}
+
 [data-surya-workspace] :where(.filters, .stock-filters, .surya-report-filters, .ngrs-toolbar, .tf-toolbar, .approval-filter-bar) {
     display: flex;
     flex-wrap: wrap;

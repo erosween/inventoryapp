@@ -1,14 +1,18 @@
 :root {
     --surya-red: #c8102e;
+    --surya-brand: var(--surya-red);
     --surya-ink: #172033;
     --surya-muted: #667085;
     --surya-line: #dce4eb;
     --surya-surface: #ffffff;
     --surya-surface-subtle: #f8fafc;
     --surya-surface-muted: #edf2f7;
+    --surya-canvas: #f4f6f9;
     --surya-success: #087443;
     --surya-warning: #a15c00;
     --surya-danger: #b42318;
+    --surya-success-surface: #e8f6ee;
+    --surya-danger-surface: #fff1f2;
     --surya-info: #175cd3;
     --surya-focus: rgba(200,16,46,.32);
     --surya-radius-sm: 8px;
