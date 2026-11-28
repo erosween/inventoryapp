@@ -67,7 +67,8 @@ self.addEventListener('fetch', event => {
 
   // Keep Cache Storage limited to the install-time list. Other assets use HTTP caching.
   if (requestUrl.origin === self.location.origin &&
-      !requestUrl.search && PRECACHE_ASSETS.includes(requestUrl.pathname)) {
+      !requestUrl.search &&
+      (PRECACHE_ASSETS.includes(requestUrl.pathname) || requestUrl.pathname.startsWith('/assets/'))) {
     event.respondWith(
       caches.match(request, { cacheName: STATIC_CACHE })
         .catch(() => undefined)
