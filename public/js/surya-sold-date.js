@@ -12,6 +12,7 @@
         ariaDateFormat: 'j F Y',
         maxDate: input.max,
         disableMobile: true,
+        appendTo: document.body,
         animate: true,
         onReady: (_dates, _date, instance) => instance.calendarContainer.classList.add('outlet-date-calendar'),
     });
