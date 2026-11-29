@@ -225,6 +225,8 @@
 :where(.outlet-tabs,.pt-sold-tabs,.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices,.validity-tabs,.mom-cluster-tabs) :where(button,a) {
     transition: color .2s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease, transform .2s ease;
 }
+:where(.outlet-tabs,.pt-sold-tabs,.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices,.validity-tabs,.mom-cluster-tabs) :where(button,a):focus { outline: none; }
+:where(.outlet-tabs,.pt-sold-tabs,.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices,.validity-tabs,.mom-cluster-tabs) :where(button,a):focus-visible { outline: 2px solid #c8102e; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
     :where(.outlet-tabs,.pt-sold-tabs,.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices,.validity-tabs,.mom-cluster-tabs) :where(button,a) { transition: none; }
 }
