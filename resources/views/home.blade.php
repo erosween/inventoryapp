@@ -319,7 +319,7 @@
     .mom-insights { display:flex; flex-wrap:wrap; gap:8px 20px; padding:12px 16px; background:#f7f9fc; border-top:1px solid #e5ebf2; font-size:13px; }
     #mom-cluster-card .mom-cluster-tabs { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px; margin:12px 20px 14px; padding:4px; border:1px solid #e5e9ef; border-radius:12px; background:#f4f6f9; }
     #mom-cluster-card .mom-cluster-tabs [role="tab"] { display:inline-flex; align-items:center; justify-content:center; min-height:36px; border:1px solid transparent; border-radius:8px; padding:0 15px; background:transparent; color:#5d6879; font:inherit; font-size:12px; font-weight:700; line-height:1; white-space:nowrap; cursor:pointer; transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s; }
-    #mom-cluster-card .mom-cluster-tabs [role="tab"][aria-selected="true"] { border-color:#b81232; background:#b81232; color:#fff; box-shadow:0 2px 5px rgba(184,18,50,.18); }
+    #mom-cluster-card .mom-cluster-tabs [role="tab"][aria-selected="true"] { border-color:transparent; background:#fff; color:#c8102e; box-shadow:0 1px 4px rgba(23,32,51,.12); }
     #mom-cluster-card .mom-cluster-tabs [role="tab"]:focus-visible { outline:2px solid #c8102e; outline-offset:2px; }
     #mom-cluster-table-wrap > table > tbody > tr:not(.sf-row) > td:not(.text-success):not(.text-danger),
     #mom-cluster-table-wrap > table > tfoot > tr > td:not(.text-success):not(.text-danger) { color: #171717 !important; }
@@ -337,9 +337,10 @@
     }
     #mom-cluster-card .mom-cluster-tabs [role="tab"][aria-selected="true"],
     #mom-cluster-card .mom-cluster-tabs [role="tab"][aria-selected="true"]:hover {
-        border-color: #a30d27;
-        background: #b81232;
-        color: #fff;
+        border-color: transparent;
+        background: #fff;
+        color: #c8102e;
+        box-shadow: 0 1px 4px rgba(23,32,51,.12);
     }
     #mom-cluster-table-wrap .mom-impact-up { background: #edf8f2; }
     #mom-cluster-table-wrap .mom-impact-down { background: #fff0f2; }

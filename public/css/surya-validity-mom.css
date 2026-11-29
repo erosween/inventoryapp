@@ -144,11 +144,13 @@
     font-size: 12px;
     font-weight: 650;
     cursor: pointer;
+    transition: color .2s ease, background-color .25s ease, box-shadow .25s ease, transform .2s ease;
 }
 
 .validity-tabs button.active {
-    background: #c8102e;
-    color: #fff;
+    background: #fff;
+    color: #c8102e;
+    box-shadow: 0 1px 4px rgba(23, 32, 51, .12);
 }
 
 .validity-filters {
