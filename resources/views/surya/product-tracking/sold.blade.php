@@ -15,9 +15,9 @@
         </div>
         <div class="pt-sold-stats" aria-label="Ringkasan validasi">
             <div><strong>{{ number_format($summary->matched_outlets) }}</strong><span>outlet sesuai</span></div>
-            <div><strong>{{ number_format($summary->mismatch_outlets) }}</strong><span>outlet perlu dicek</span></div>
+            <div><strong>{{ number_format($summary->mismatch_outlets) }}</strong><span>outlet tidak cocok</span></div>
             <div><strong>{{ number_format($summary->matched_qty) }}</strong><span>qty SN cocok</span></div>
-            <div><strong>{{ number_format($summary->mismatch_qty) }}</strong><span>qty SN belum cocok</span></div>
+            <div><strong>{{ number_format($summary->mismatch_qty) }}</strong><span>qty SN tidak cocok</span></div>
         </div>
     </section>
 
@@ -45,11 +45,11 @@
             $worstAreaRate = $worstArea ? round(($worstArea->mismatch_outlets / $worstArea->outlet_count) * 100, 1) : 0;
         @endphp
         <section class="pt-card pt-decision-summary" aria-labelledby="pt-decision-title">
-            <div class="pt-decision-heading"><div><p class="pt-eyebrow">Prioritas cek</p><h2 id="pt-decision-title">Mulai dari mismatch terbesar</h2></div><span class="pt-decision-period">{{ $filters['date'] }}</span></div>
+            <div class="pt-decision-heading"><div><p class="pt-eyebrow">Prioritas cek</p><h2 id="pt-decision-title">Berdasarkan jumlah tidak cocok terbesar</h2></div><span class="pt-decision-period">{{ $filters['date'] }}</span></div>
             <div class="pt-decision-grid">
-                <article><span class="pt-decision-index">01</span><div><strong>{{ number_format($summary->mismatch_qty) }} qty SN belum cocok</strong><p>{{ number_format($summary->mismatch_outlets) }} dari {{ number_format($summary->outlet_count) }} outlet ({{ $mismatchRate }}%). Tindakan: buka daftar outlet perlu dicek.</p></div></article>
-                @if($topTap)<article><span class="pt-decision-index">02</span><div><strong>{{ $topTap->label }} menanggung {{ number_format($topTap->mismatch_outlets) }} outlet mismatch</strong><p>{{ $topTapShare }}% dari mismatch outlet. Tindakan: prioritaskan validasi TAP ini.</p></div></article>@endif
-                @if($worstArea)<article><span class="pt-decision-index">03</span><div><strong>{{ $worstArea->label }} memiliki mismatch {{ $worstAreaRate }}%</strong><p>{{ number_format($worstArea->mismatch_outlets) }} dari {{ number_format($worstArea->outlet_count) }} outlet. Tindakan: cek area ini setelah TAP prioritas.</p></div></article>@endif
+                <article><span class="pt-decision-index">01</span><div><strong>{{ number_format($summary->mismatch_qty) }} qty SN tidak cocok</strong><p>{{ number_format($summary->mismatch_outlets) }} dari {{ number_format($summary->outlet_count) }} outlet ({{ $mismatchRate }}%). Tindakan: buka daftar outlet tidak cocok.</p></div></article>
+                @if($topTap)<article><span class="pt-decision-index">02</span><div><strong>{{ $topTap->label }} memiliki {{ number_format($topTap->mismatch_outlets) }} outlet tidak cocok</strong><p>{{ $topTapShare }}% dari total outlet tidak cocok. Tindakan: prioritaskan validasi TAP ini.</p></div></article>@endif
+                @if($worstArea)<article><span class="pt-decision-index">03</span><div><strong>{{ $worstArea->label }} memiliki {{ $worstAreaRate }}% outlet tidak cocok</strong><p>{{ number_format($worstArea->mismatch_outlets) }} dari {{ number_format($worstArea->outlet_count) }} outlet. Tindakan: cek area ini setelah TAP prioritas.</p></div></article>@endif
             </div>
         </section>
     @endif
@@ -63,7 +63,7 @@
                 @php($summaryColumns = [$summaryLevel => ['tap' => 'TAP', 'sf' => 'Sales Force', 'kecamatan' => 'Kecamatan'][$summaryLevel]])
                 @if($summaryLevel === 'sf') @php($summaryColumns['tap'] = 'TAP') @endif
                 @if($summaryLevel === 'kecamatan') @php($summaryColumns['cluster'] = 'CLUSTER') @endif
-                @php($summaryColumns += ['outlet_count' => 'Total outlet', 'matched_outlets' => 'Outlet sesuai', 'mismatch_outlets' => 'Outlet perlu dicek', 'qty' => 'Total Qty', 'matched_qty' => 'Qty SN cocok', 'mismatch_qty' => 'Qty SN belum cocok'])
+                @php($summaryColumns += ['outlet_count' => 'Total outlet', 'matched_outlets' => 'Outlet sesuai', 'mismatch_outlets' => 'Outlet tidak cocok', 'qty' => 'Total Qty', 'matched_qty' => 'Qty SN cocok', 'mismatch_qty' => 'Qty SN tidak cocok'])
                 <div class="pt-table-wrap" role="region" tabindex="0" aria-label="Ringkasan penjualan product tracking"><table class="pt-table pt-summary-table" data-summary-level="{{ $summaryLevel }}" data-summary-label="{{ $heading }}">
                     <thead><tr>
                         @foreach($summaryColumns as $column => $label)
@@ -78,7 +78,7 @@
                         @php($groupKey = $group->key ?? '__NULL__')
                         @php($matchedUrl = route('surya.product-tracking.sold', array_merge(request()->query(), ['summary_level' => $summaryLevel, 'summary_key' => $groupKey, 'summary_status' => 'matched'])) )
                         @php($mismatchUrl = route('surya.product-tracking.sold', array_merge(request()->query(), ['summary_level' => $summaryLevel, 'summary_key' => $groupKey, 'summary_status' => 'mismatch'])) )
-                        <tr><td>{{ $group->label }}</td>@if($summaryLevel === 'sf')<td>{{ $group->tap ?: 'Tanpa TAP' }}</td>@elseif($summaryLevel === 'kecamatan')<td>{{ $group->cluster }}</td>@endif<td>{{ number_format($group->outlet_count) }}</td><td><a class="pt-summary-link is-good" href="{{ $matchedUrl }}" aria-label="Lihat {{ $group->matched_outlets }} outlet sesuai untuk {{ $group->label }}">{{ number_format($group->matched_outlets) }}</a></td><td><a class="pt-summary-link {{ $group->mismatch_outlets ? 'is-bad' : 'is-good' }}" href="{{ $mismatchUrl }}" aria-label="Lihat {{ $group->mismatch_outlets }} outlet perlu dicek untuk {{ $group->label }}">{{ number_format($group->mismatch_outlets) }}</a></td><td>{{ number_format($group->qty) }}</td><td>{{ number_format($group->matched_qty) }}</td><td><span class="pt-mismatch-total">{{ number_format($group->mismatch_qty) }}</span><span class="pt-mismatch-breakdown"><span>ST: {{ number_format($group->mismatch_digipos_qty) }}</span><span>Non ST: {{ number_format($group->mismatch_non_digipos_qty) }}</span></span></td></tr>
+                        <tr><td>{{ $group->label }}</td>@if($summaryLevel === 'sf')<td>{{ $group->tap ?: 'Tanpa TAP' }}</td>@elseif($summaryLevel === 'kecamatan')<td>{{ $group->cluster }}</td>@endif<td>{{ number_format($group->outlet_count) }}</td><td><a class="pt-summary-link is-good" href="{{ $matchedUrl }}" aria-label="Lihat {{ $group->matched_outlets }} outlet sesuai untuk {{ $group->label }}">{{ number_format($group->matched_outlets) }}</a></td><td><a class="pt-summary-link {{ $group->mismatch_outlets ? 'is-bad' : 'is-good' }}" href="{{ $mismatchUrl }}" aria-label="Lihat {{ $group->mismatch_outlets }} outlet tidak cocok untuk {{ $group->label }}">{{ number_format($group->mismatch_outlets) }}</a></td><td>{{ number_format($group->qty) }}</td><td>{{ number_format($group->matched_qty) }}</td><td><span class="pt-mismatch-total">{{ number_format($group->mismatch_qty) }}</span><span class="pt-mismatch-breakdown"><span>ST: {{ number_format($group->mismatch_digipos_qty) }}</span><span>Non ST: {{ number_format($group->mismatch_non_digipos_qty) }}</span></span></td></tr>
                     @endforeach
                     @if($summaryLevel === 'tap')
                         @foreach($clusterSummaries as $clusterSummary)
@@ -103,17 +103,17 @@
                             @if($summaryLevel === 'kecamatan')<div><span>Cluster</span><strong>{{ $group->cluster }}</strong></div>@endif
                             <div><span>Total outlet</span><strong>{{ number_format($group->outlet_count) }}</strong></div>
                             <div><span>Outlet sesuai</span><a class="pt-chip good pt-summary-link" href="{{ $matchedUrl }}">{{ number_format($group->matched_outlets) }}</a></div>
-                            <div><span>Outlet perlu dicek</span><a class="pt-chip {{ $group->mismatch_outlets ? 'bad' : 'good' }} pt-summary-link" href="{{ $mismatchUrl }}">{{ number_format($group->mismatch_outlets) }}</a></div>
+                            <div><span>Outlet tidak cocok</span><a class="pt-chip {{ $group->mismatch_outlets ? 'bad' : 'good' }} pt-summary-link" href="{{ $mismatchUrl }}">{{ number_format($group->mismatch_outlets) }}</a></div>
                             <div><span>Total Qty</span><strong>{{ number_format($group->qty) }}</strong></div>
                             <div><span>Qty SN cocok</span><strong>{{ number_format($group->matched_qty) }}</strong></div>
-                            <div><span>Qty SN belum cocok</span><strong class="pt-mismatch-mobile"><span>{{ number_format($group->mismatch_qty) }}</span><small>ST: {{ number_format($group->mismatch_digipos_qty) }}<br>Non ST: {{ number_format($group->mismatch_non_digipos_qty) }}</small></strong></div>
+                            <div><span>Qty SN tidak cocok</span><strong class="pt-mismatch-mobile"><span>{{ number_format($group->mismatch_qty) }}</span><small>ST: {{ number_format($group->mismatch_digipos_qty) }}<br>Non ST: {{ number_format($group->mismatch_non_digipos_qty) }}</small></strong></div>
                         </article>
                     @empty
                         <p class="pt-empty mb-0">Tidak ada ringkasan yang cocok dengan filter kolom ini.</p>
                     @endforelse
                     @if($summaryLevel === 'tap')
                         @foreach($clusterSummaries as $clusterSummary)
-                            <article class="pt-summary-mobile-card pt-cluster-summary-row {{ $clusterSummary->label === 'Grand Total' ? 'pt-grand-total-row' : '' }}"><h3>{{ $clusterSummary->label }}</h3><div><span>Total outlet</span><strong>{{ number_format($clusterSummary->outlet_count) }}</strong></div><div><span>Outlet sesuai</span><strong>{{ number_format($clusterSummary->matched_outlets) }}</strong></div><div><span>Outlet perlu dicek</span><strong>{{ number_format($clusterSummary->mismatch_outlets) }}</strong></div><div><span>Total Qty</span><strong>{{ number_format($clusterSummary->qty) }}</strong></div><div><span>Qty SN cocok</span><strong>{{ number_format($clusterSummary->matched_qty) }}</strong></div><div><span>Qty SN belum cocok</span><strong class="pt-mismatch-mobile"><span>{{ number_format($clusterSummary->mismatch_qty) }}</span><small>ST: {{ number_format($clusterSummary->mismatch_digipos_qty) }}<br>Non ST: {{ number_format($clusterSummary->mismatch_non_digipos_qty) }}</small></strong></div></article>
+                            <article class="pt-summary-mobile-card pt-cluster-summary-row {{ $clusterSummary->label === 'Grand Total' ? 'pt-grand-total-row' : '' }}"><h3>{{ $clusterSummary->label }}</h3><div><span>Total outlet</span><strong>{{ number_format($clusterSummary->outlet_count) }}</strong></div><div><span>Outlet sesuai</span><strong>{{ number_format($clusterSummary->matched_outlets) }}</strong></div><div><span>Outlet tidak cocok</span><strong>{{ number_format($clusterSummary->mismatch_outlets) }}</strong></div><div><span>Total Qty</span><strong>{{ number_format($clusterSummary->qty) }}</strong></div><div><span>Qty SN cocok</span><strong>{{ number_format($clusterSummary->matched_qty) }}</strong></div><div><span>Qty SN tidak cocok</span><strong class="pt-mismatch-mobile"><span>{{ number_format($clusterSummary->mismatch_qty) }}</span><small>ST: {{ number_format($clusterSummary->mismatch_digipos_qty) }}<br>Non ST: {{ number_format($clusterSummary->mismatch_non_digipos_qty) }}</small></strong></div></article>
                         @endforeach
                     @endif
                 </div>
@@ -126,7 +126,7 @@
             <div class="pt-table-wrap" role="region" tabindex="0" aria-label="Detail penjualan product tracking"><table class="pt-table detail-table">
                 <thead><tr>
                     <th><div class="tf-column-heading"><span>Waktu Visit (WIB)@if(($tableOptions['sort'] ?? '') === 'visit_at')<i class="fas fa-arrow-{{ ($tableOptions['direction'] ?? 'asc') === 'desc' ? 'down' : 'up' }} tf-sort-indicator"></i>@endif</span><button type="button" class="tf-column-filter {{ array_key_exists('visit_at', $tableOptions['columns'] ?? []) || array_key_exists('visit_at', $tableOptions['exclude'] ?? []) ? 'is-active' : '' }}" data-column="visit_at" data-label="Waktu Visit (WIB)" aria-label="Filter dan urutkan Waktu Visit" aria-expanded="false"><i class="fas fa-filter"></i></button></div></th>
-                    @foreach(['nama_outlet' => 'Outlet', 'id_outlet' => 'ID Outlet', 'kecamatan' => 'Kecamatan', 'tap' => 'TAP', 'namasf' => 'Sales Force', 'kategori_outlet' => 'Kategori Outlet', 'qty' => 'Total Qty', 'matched_qty' => 'Qty SN cocok', 'mismatch_qty' => 'Qty SN belum cocok', 'status' => 'Status'] as $column => $label)
+                    @foreach(['nama_outlet' => 'Outlet', 'id_outlet' => 'ID Outlet', 'kecamatan' => 'Kecamatan', 'tap' => 'TAP', 'namasf' => 'Sales Force', 'kategori_outlet' => 'Kategori Outlet', 'qty' => 'Total Qty', 'matched_qty' => 'Qty SN cocok', 'mismatch_qty' => 'Qty SN tidak cocok', 'status' => 'Status'] as $column => $label)
                             <th><div class="tf-column-heading"><span>{{ $label }}@if(($tableOptions['sort'] ?? '') === $column)<i class="fas fa-arrow-{{ ($tableOptions['direction'] ?? 'asc') === 'desc' ? 'down' : 'up' }} tf-sort-indicator"></i>@endif</span><button type="button" class="tf-column-filter {{ array_key_exists($column, $tableOptions['columns'] ?? []) || array_key_exists($column, $tableOptions['exclude'] ?? []) ? 'is-active' : '' }}" data-column="{{ $column }}" data-label="{{ $label }}" aria-label="Filter dan urutkan {{ $label }}" aria-expanded="false"><i class="fas fa-filter"></i></button></div></th>
                     @endforeach
                     <th>SN</th>
