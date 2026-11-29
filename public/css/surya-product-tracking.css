@@ -260,3 +260,7 @@ body [data-surya-workspace] .surya-content .pt-manual-history-table{min-width:14
 .pt-summary-export-table .pt-summary-table tbody tr:nth-child(odd)>td,
 .pt-summary-export-table table.detail-table tbody tr:nth-child(odd):not(.pt-outlet-sn-row)>td{background:#fff!important;background-image:none!important}
 .pt-summary-export-table .pt-summary-table tbody tr:nth-child(even)>td{background:#f1f3f5!important;background-image:none!important}
+.pt-page #sold-outlet-results table.detail-table tbody tr.pt-row-zebra-even>td,
+.pt-summary-export-table table.detail-table tbody tr.pt-row-zebra-even>td{background:#f1f3f5!important;background-image:none!important}
+.pt-page #sold-outlet-results table.detail-table tbody tr:not(.pt-row-zebra-even):not(.pt-outlet-sn-row)>td,
+.pt-summary-export-table table.detail-table tbody tr:not(.pt-row-zebra-even):not(.pt-outlet-sn-row)>td{background:#fff!important;background-image:none!important}
