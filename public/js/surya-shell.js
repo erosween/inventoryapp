@@ -18,6 +18,29 @@
             if (!wrapper.hasAttribute('aria-label')) wrapper.setAttribute('aria-label', 'Tabel SURYA, geser untuk kolom lainnya');
         });
 
+        // Animate segmented tab changes from the previous active position to the new one.
+        const tabGroups = '.outlet-tabs, .pt-sold-tabs, .monthly-sales-view-toggle, .table-view-toggle, .svp-mode, .ngrs-metrics, .tf-visit-tabs, .report-view-switch, .daily-mode-toggle, .bo-serial-choices, .serial-mode-choices, .validity-tabs, .mom-cluster-tabs';
+        document.addEventListener('click', (event) => {
+            const group = event.target.closest(tabGroups);
+            const clicked = event.target.closest('button, a');
+            if (!group || !clicked || clicked.getAttribute('aria-disabled') === 'true' || clicked.disabled) return;
+            if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+            const before = group.querySelector('[aria-selected="true"], [aria-pressed="true"], .active');
+            if (!before || before === clicked) return;
+            const beforeRect = before.getBoundingClientRect();
+            window.requestAnimationFrame(() => {
+                const after = group.querySelector('[aria-selected="true"], [aria-pressed="true"], .active');
+                if (!after || after === before) return;
+                const afterRect = after.getBoundingClientRect();
+                const dx = beforeRect.left - afterRect.left;
+                const dy = beforeRect.top - afterRect.top;
+                after.animate([
+                    { transform: `translate(${dx}px, ${dy}px)` },
+                    { transform: 'translate(0, 0)' }
+                ], { duration: 280, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+            });
+        }, true);
+
         // Navigation feedback never blocks clicks or adds a delay to navigation.
         const progress = document.createElement('div');
         progress.className = 'surya-navigation-progress';
