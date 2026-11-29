@@ -32,7 +32,7 @@
 [data-surya-workspace] .enterprise-sidebar .sidebar-taskforce{position:relative}
 [data-surya-workspace] .enterprise-sidebar .sidebar-taskforce[open]{margin:2px 0;padding:3px;border:1px solid #ffffff13;border-radius:15px;background:#25000a24}
 [data-surya-workspace] .enterprise-sidebar .sidebar-taskforce[open] > summary{background:#ffffff10;color:#fff;border-color:#ffffff12}
-[data-surya-workspace] .enterprise-sidebar .sidebar-taskforce > a{width:calc(100% - 2px);min-height:39px;margin:2px 0 0 2px;color:#f2cbd3}
+[data-surya-workspace] .enterprise-sidebar .sidebar-taskforce > a{width:calc(100% - 16px);min-height:39px;margin:2px 0 0 16px;padding-left:42px;color:#f2cbd3}
 [data-surya-workspace] .enterprise-sidebar .sidebar-taskforce > a i:not(.taskforce-chevron){width:25px;height:25px;flex-basis:25px;border-radius:9px;font-size:10px}
 [data-surya-workspace] .enterprise-sidebar .sidebar-taskforce > a.active{color:#95142d}
 [data-surya-workspace] .enterprise-sidebar .sidebar-foot{padding:11px 7px 2px;border-color:#ffffff25}
