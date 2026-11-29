@@ -111,6 +111,20 @@
     color: #fff !important;
     box-shadow: 0 9px 19px rgba(168, 9, 41, .25), inset 0 1px 0 rgba(255,255,255,.28);
 }
+
+/* Segmented tabs use the shared sliding indicator; keep active labels above it. */
+[data-surya-workspace] .surya-content .outlet-tabs > .outlet-tab.active,
+[data-surya-workspace] .surya-content .pt-sold-tabs > a.active {
+    position: relative;
+    z-index: 3;
+    background: transparent !important;
+    color: #c8102e !important;
+    -webkit-text-fill-color: #c8102e !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
 [data-surya-workspace] .surya-content :is(
     .btn:not(.btn-link), .pt-button, .pt-page-button, .ngrs-button,
     .svp-primary, .svp-copy-button, .svp-edit-button, .stock-filter-button,
