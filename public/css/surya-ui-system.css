@@ -204,12 +204,26 @@
         animation-duration: .01ms !important;
     }
 }
-:where(.outlet-tabs,.pt-sold-tabs,.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices) {
+:where(.outlet-tabs,.pt-sold-tabs,.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices,.validity-tabs,.mom-cluster-tabs) {
+    position: relative;
     gap: 2px;
     padding: 4px;
     border: 1px solid var(--surya-border, #e3e8ef);
     border-radius: 10px;
     background: var(--surya-surface-subtle, #eef1f5);
+}
+:where(.outlet-tabs,.pt-sold-tabs,.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices,.validity-tabs,.mom-cluster-tabs)::before {
+    content: '';
+    position: absolute;
+    top: var(--surya-tab-top, 4px);
+    left: var(--surya-tab-left, 4px);
+    width: var(--surya-tab-width, 0px);
+    height: var(--surya-tab-height, 0px);
+    border-radius: 7px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(23, 32, 51, .12);
+    pointer-events: none;
+    transition: left .34s cubic-bezier(.22, 1, .36, 1), width .28s ease, top .28s ease;
 }
 :where(.outlet-tabs,.pt-sold-tabs) :where(.outlet-tab,.pt-sold-tabs a),
 :where(.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices) > button,
@@ -227,6 +241,8 @@
 }
 :where(.outlet-tabs,.pt-sold-tabs,.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices,.validity-tabs,.mom-cluster-tabs) :where(button,a):focus { outline: none; }
 :where(.outlet-tabs,.pt-sold-tabs,.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices,.validity-tabs,.mom-cluster-tabs) :where(button,a):focus-visible { outline: 2px solid #c8102e; outline-offset: 2px; }
+:where(.outlet-tabs,.pt-sold-tabs,.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices,.validity-tabs,.mom-cluster-tabs) :where(button,a) { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
+    :where(.outlet-tabs,.pt-sold-tabs,.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices,.validity-tabs,.mom-cluster-tabs)::before { transition: none; }
     :where(.outlet-tabs,.pt-sold-tabs,.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices,.validity-tabs,.mom-cluster-tabs) :where(button,a) { transition: none; }
 }

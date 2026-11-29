@@ -20,24 +20,24 @@
 
         // Animate segmented tab changes from the previous active position to the new one.
         const tabGroups = '.outlet-tabs, .pt-sold-tabs, .monthly-sales-view-toggle, .table-view-toggle, .svp-mode, .ngrs-metrics, .tf-visit-tabs, .report-view-switch, .daily-mode-toggle, .bo-serial-choices, .serial-mode-choices, .validity-tabs, .mom-cluster-tabs';
+        const syncTabIndicator = (group) => {
+            const active = group.querySelector('[aria-selected="true"], [aria-pressed="true"], .active');
+            if (!active) return;
+            const groupRect = group.getBoundingClientRect();
+            const activeRect = active.getBoundingClientRect();
+            group.style.setProperty('--surya-tab-left', `${activeRect.left - groupRect.left}px`);
+            group.style.setProperty('--surya-tab-top', `${activeRect.top - groupRect.top}px`);
+            group.style.setProperty('--surya-tab-width', `${activeRect.width}px`);
+            group.style.setProperty('--surya-tab-height', `${activeRect.height}px`);
+        };
+        document.querySelectorAll(tabGroups).forEach(syncTabIndicator);
         document.addEventListener('click', (event) => {
             const group = event.target.closest(tabGroups);
             const clicked = event.target.closest('button, a');
             if (!group || !clicked || clicked.getAttribute('aria-disabled') === 'true' || clicked.disabled) return;
             if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-            const before = group.querySelector('[aria-selected="true"], [aria-pressed="true"], .active');
-            if (!before || before === clicked) return;
-            const beforeRect = before.getBoundingClientRect();
             window.requestAnimationFrame(() => {
-                const after = group.querySelector('[aria-selected="true"], [aria-pressed="true"], .active');
-                if (!after || after === before) return;
-                const afterRect = after.getBoundingClientRect();
-                const dx = beforeRect.left - afterRect.left;
-                const dy = beforeRect.top - afterRect.top;
-                after.animate([
-                    { transform: `translate(${dx}px, ${dy}px)` },
-                    { transform: 'translate(0, 0)' }
-                ], { duration: 280, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+                syncTabIndicator(group);
             });
         }, true);
 
