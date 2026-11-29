@@ -580,7 +580,7 @@
                                     </select>
                                 </div>
                             </form>
-                            <button type="button" class="btn btn-sm export-action-btn d-inline-flex align-items-center justify-content-center" id="monthly-sales-download-excel-btn" title="Download tabel penjualan ke Excel" style="gap:6px;">
+                            <button type="button" class="btn btn-sm export-action-btn monthly-sales-excel-btn d-inline-flex align-items-center justify-content-center" id="monthly-sales-download-excel-btn" title="Download tabel penjualan ke Excel" aria-label="Download penjualan ke Excel" style="gap:6px;">
                                 <i data-feather="download" style="width:14px;height:14px"></i> Excel
                             </button>
                             <div class="monthly-sales-view-toggle" role="group" aria-label="Pilih tampilan penjualan bulanan">

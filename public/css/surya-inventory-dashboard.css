@@ -139,6 +139,18 @@
 .surya-inventory-dashboard-page .card-header small { font-size: 12px !important; line-height: 1.5; }
 .surya-inventory-dashboard-page .card .export-actions { gap: 8px; }
 .surya-inventory-dashboard-page .card .export-action-btn { min-width: 72px; height: 38px; border: 1px solid #e2e6ed !important; }
+.surya-inventory-dashboard-page .card .monthly-sales-excel-btn {
+    min-width: 82px;
+    padding: 8px 12px !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    color: #344054 !important;
+    box-shadow: 0 1px 3px rgba(23,32,51,.08);
+}
+.surya-inventory-dashboard-page .card .monthly-sales-excel-btn:hover {
+    background: #f8fafc !important;
+    color: #c8102e !important;
+}
 .surya-inventory-dashboard-page #heatmap-sales-card .export-action-btn,
 .surya-inventory-dashboard-page #heatmap-sales-card .export-action-btn:disabled,
 .surya-inventory-dashboard-page #heatmap-sales-card .export-action-btn[disabled],
@@ -150,7 +162,9 @@
     color: #111827 !important;
 }
 .surya-inventory-dashboard-page #heatmap-sales-card .monthly-sales-view-btn.active {
-    color: #fff !important;
+    color: #c8102e !important;
+    background: #fff !important;
+    box-shadow: 0 1px 4px rgba(23,32,51,.12) !important;
 }
 .surya-inventory-dashboard-page #heatmap-sales-card .export-action-btn:disabled,
 .surya-inventory-dashboard-page #heatmap-sales-card .export-action-btn[disabled],
