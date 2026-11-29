@@ -8,6 +8,7 @@ use App\Support\SuryaTapScope;
 use App\Support\SuryaStockStatus;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -32,9 +33,17 @@ class SuryaStockController extends Controller
             ->when($tapScopes !== null, fn ($query) => $query->whereIn('idtap', $tapScopes));
         $taps = (clone $sfQuery)->whereNotNull('idtap')->whereRaw("TRIM(idtap) <> ''")
             ->distinct()->orderBy('idtap')->pluck('idtap');
-        $sfRows = $sfQuery->when($selectedTap !== '', fn ($query) => $query->where('idtap', $selectedTap))
-            ->select('idsf', 'namasf', 'idtap')->orderBy('idtap')->orderBy('namasf')->get();
-        $sfIds = $sfRows->pluck('idsf');
+        $sfQuery->when($selectedTap !== '', fn ($query) => $query->where('idtap', $selectedTap))
+            ->when($search !== '', fn ($query) => $query->where(function ($q) use ($search) {
+                $like = '%'.$search.'%';
+                $q->where('idsf', 'like', $like)->orWhere('namasf', 'like', $like)->orWhere('idtap', 'like', $like);
+            }));
+        $sfRowsQuery = (clone $sfQuery)->select('idsf', 'namasf', 'idtap')->orderBy('idtap')->orderBy('namasf');
+        $sfRows = $request->boolean('download')
+            ? $sfRowsQuery->get()
+            : $sfRowsQuery->paginate((int) $request->query('per_page', 25), ['*'], 'sf_page')->withQueryString();
+        $sfCollection = $sfRows instanceof LengthAwarePaginator ? $sfRows->getCollection() : $sfRows;
+        $sfIds = $sfCollection->pluck('idsf');
         $targets = DB::table('surya_sf_targets')->whereIn('idsf', $sfIds)->where('product_family', $family)->get()->groupBy('idsf');
         $denoms = DB::table('denom')->where(function ($q) use ($family) {
             if ($family === 'SA') $q->where('product', 'SA')->where('stock_form', 'INJECT');
@@ -46,7 +55,7 @@ class SuryaStockController extends Controller
         $mobileSales = \App\Support\SalesSource::mobile()->whereIn(DB::raw('COALESCE(owner_idsf,idsf)'), $sfIds)->where('status', 'approved')->whereBetween('tgl', [$today->copy()->startOfMonth(), $today->copy()->endOfDay()])->whereIn('iddenom', $denoms->pluck('iddenom'))->get([DB::raw('COALESCE(owner_idsf,idsf) AS idsf'), 'iddenom', 'qty']);
         $sales = $sales->concat($mobileSales)->groupBy('idsf');
 
-        $rows = $sfRows->map(function ($sf) use ($targets, $denomKeys, $stock, $sales, $daysLeft, $family) {
+        $rows = $sfCollection->map(function ($sf) use ($targets, $denomKeys, $stock, $sales, $daysLeft, $family) {
             $targetRows = $targets->get($sf->idsf, collect())->keyBy('validity');
             if ($family === 'PV') {
                 $targetRows = $targetRows->sortKeys(SORT_NATURAL);
@@ -80,7 +89,7 @@ class SuryaStockController extends Controller
 
         $stockBufferDays = SuryaStockStatus::BUFFER_DAYS;
 
-        return view('surya.stock-on-hand', compact('family', 'rows', 'daysLeft', 'taps', 'selectedTap', 'search', 'stockBufferDays'));
+        return view('surya.stock-on-hand', compact('family', 'rows', 'daysLeft', 'taps', 'selectedTap', 'search', 'stockBufferDays', 'sfRows'));
     }
 
     public function export(Request $request)
@@ -95,7 +104,7 @@ class SuryaStockController extends Controller
     {
         abort_unless(auth()->user()?->isSuperAdmin(), 403);
         $targets = DB::table('surya_sf_targets')->join('idsf', 'idsf.idsf', '=', 'surya_sf_targets.idsf')->select('surya_sf_targets.*', 'idsf.namasf', 'idsf.idtap')->orderBy('idsf.namasf')->orderBy('product_family')->orderBy('validity')->get();
-        $sfs = DB::table('idsf')->where('idsf', 'like', 'SF%')->select('idsf', 'namasf', 'idtap')->orderBy('idtap')->orderBy('namasf')->get();
+        $sfs = DB::table('idsf')->where('idsf', 'like', 'SF%')->select('idsf', 'namasf', 'idtap')->orderBy('idtap')->orderBy('namasf')->paginate(25)->withQueryString();
         return view('surya.input-target', compact('targets', 'sfs'));
     }
 

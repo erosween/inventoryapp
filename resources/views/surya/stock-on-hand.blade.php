@@ -58,7 +58,7 @@
         </table>
     </div>
     <div id="sf-empty" class="empty-state" hidden>SF tidak ditemukan.</div>
-    <div class="table-footer"><span id="stock-page-info" class="table-info" aria-live="polite"></span><nav class="pagination" id="stock-pagination" aria-label="Halaman stok"></nav></div>
+    <div class="table-footer"><span id="stock-page-info" class="table-info" aria-live="polite"></span>@if($sfRows instanceof \Illuminate\Pagination\LengthAwarePaginator)<nav class="pagination" aria-label="Halaman stok">{{ $sfRows->links('pagination::default') }}</nav>@else<nav class="pagination" id="stock-pagination" aria-label="Halaman stok"></nav>@endif</div>
 </section>
 @endsection
 @push('scripts')
@@ -69,6 +69,7 @@ const allRows = [...document.querySelectorAll('.stock-row')];
 const empty = document.getElementById('sf-empty');
 const pager = document.getElementById('stock-pagination');
 const info = document.getElementById('stock-page-info');
+const serverPaginated = @json($sfRows instanceof \Illuminate\Pagination\LengthAwarePaginator);
 const pageSize = 12;
 let page = 1;
 
@@ -89,6 +90,12 @@ function pageButton(label, disabled, action, options = {}) {
     return button;
 }
 function renderStock() {
+    if (serverPaginated) {
+        allRows.forEach(row => row.hidden = false);
+        empty.hidden = allRows.length > 0;
+        info.textContent = allRows.length ? 'MENAMPILKAN DATA HALAMAN INI' : 'TIDAK ADA DATA';
+        return;
+    }
     const query = search.value.toLocaleLowerCase('id-ID').trim();
     const filtered = allRows.filter(row => !query || row.dataset.search.includes(query));
     const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
