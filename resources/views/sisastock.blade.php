@@ -526,7 +526,7 @@
 
         .daily-mode-toggle { display:flex; gap:4px; padding:4px; border:1px solid #e3e6ef; border-radius:10px; background:#f7f8fc; }
         .daily-mode-toggle button { min-width:48px; padding:8px 11px; border:0; border-radius:7px; background:transparent; color:#697386; font-size:11px; font-weight:700; cursor:pointer; }
-        .daily-mode-toggle button.active { background:#4f46e5; color:#fff; box-shadow:0 5px 12px rgba(79,70,229,.22); }
+        .daily-mode-toggle button.active { background:#fff; color:#c8102e; box-shadow:0 1px 4px rgba(23,32,51,.12); }
         .daily-mode-toggle button:disabled { cursor:wait; opacity:.65; }
 
         /* TABLE */

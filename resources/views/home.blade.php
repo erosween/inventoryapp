@@ -249,9 +249,9 @@
         box-shadow: none !important;
     }
     .monthly-sales-view-btn.active {
-        color: #fff !important;
-        background: #4e73df !important;
-        box-shadow: 0 3px 8px rgba(78, 115, 223, .22) !important;
+        color: #c8102e !important;
+        background: #fff !important;
+        box-shadow: 0 1px 4px rgba(23, 32, 51, .12) !important;
     }
     #monthly-sales-chart-wrap {
         height: 430px;

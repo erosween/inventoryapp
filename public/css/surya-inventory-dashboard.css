@@ -32,8 +32,8 @@
 .surya-inventory-dashboard-page .kpi-card .icon-bg { color: #c8102e; background: #fff1f3; }
 .surya-inventory-dashboard-page .card-header h6 { color: #172033 !important; font-size: 14px; line-height: 1.5; }
 .surya-inventory-dashboard-page .monthly-sales-view-btn.active {
-    background: #c8102e !important; color: #fff !important;
-    box-shadow: 0 3px 8px rgba(200,16,46,.16) !important;
+    background: #fff !important; color: #c8102e !important;
+    box-shadow: 0 1px 4px rgba(23,32,51,.12) !important;
 }
 .surya-inventory-dashboard-page .monthly-sales-filter-form { flex-wrap: wrap; }
 .surya-inventory-dashboard-page .export-actions { min-width: 0; max-width: 100%; }

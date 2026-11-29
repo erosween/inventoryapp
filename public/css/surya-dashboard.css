@@ -752,9 +752,9 @@
         }
 
         .table-view-btn.active {
-            color: #fff;
-            background: #20293a;
-            box-shadow: 0 8px 18px rgba(32, 41, 58, 0.18);
+            color: #c8102e;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(23, 32, 51, .12);
         }
 
         .tap-active-table table {
