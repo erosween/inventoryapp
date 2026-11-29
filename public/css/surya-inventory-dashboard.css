@@ -71,7 +71,11 @@
 .surya-sales-compare-options{position:absolute;top:calc(100% + 5px);right:0;display:grid;gap:2px;width:210px;max-height:250px;overflow:auto;padding:7px;border:1px solid #e3e8ef;border-radius:10px;background:#fff;box-shadow:0 12px 30px #1720331a}
 .surya-sales-compare-options label{display:flex;align-items:center;gap:8px;margin:0;padding:7px;border-radius:6px;color:#475467;font-size:11px;cursor:pointer}
 .surya-sales-compare-options label:hover{background:#f7f8fa}
+.surya-sales-compare-options label.is-disabled{background:#f2f4f7;color:#98a2b3;cursor:not-allowed;opacity:.7}
+.surya-sales-compare-options label.is-disabled:hover{background:#f2f4f7}
+.surya-sales-compare-options label.is-disabled .surya-compare-dot{opacity:.35}
 .surya-sales-compare-options input{accent-color:#c8102e}
+.surya-compare-limit-hint{margin:6px 8px 0;color:#667085;font-size:10px;line-height:1.4}
 .surya-compare-dot{width:8px;height:8px;border-radius:50%;background:var(--compare-color)}
 .surya-sales-ranking-month select{max-width:220px;min-height:36px;padding:6px 9px;border:1px solid #e3e8ef;border-radius:8px;background:#fff;color:#344054;font-size:11px}
 .surya-sales-canvas-wrap{height:320px;position:relative}

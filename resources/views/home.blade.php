@@ -1297,7 +1297,7 @@
                             <section class="surya-sales-trend" aria-labelledby="surya-sales-trend-title">
                                 <div class="surya-sales-trend-heading">
                                     <div><span class="surya-sales-eyebrow">TOTAL SELURUH WILAYAH</span><h3 id="surya-sales-trend-title">Penjualan bulanan <span>{{ $salesYear }}</span></h3><p>Perkembangan penjualan per bulan</p></div>
-                                    <details class="surya-sales-compare"><summary>Bandingkan wilayah</summary><div id="surya-sales-compare-options" class="surya-sales-compare-options" role="group" aria-label="Pilih maksimal tiga wilayah"></div></details>
+                                    <details class="surya-sales-compare"><summary>Bandingkan wilayah</summary><div id="surya-sales-compare-options" class="surya-sales-compare-options" role="group" aria-label="Pilih maksimal tiga wilayah"></div><p class="surya-compare-limit-hint" data-compare-limit-hint hidden role="status">Maksimal 3 wilayah.</p></details>
                                 </div>
                                 <div class="surya-sales-canvas-wrap"><canvas id="monthly-sales-chart"></canvas></div>
                                 <p class="surya-sales-mtd-note" id="surya-sales-mtd-note" hidden></p>
@@ -2951,6 +2951,7 @@
                 if (compareOptions && !compareOptions.dataset.loaded) {
                     compareOptions.innerHTML = tapNames.sort((a, b) => a.localeCompare(b)).map((tap, index) => `<label><input type="checkbox" value="${escapeHtml(tap)}"><span class="surya-compare-dot" style="--compare-color:${monthlySalesCompareColors[index % monthlySalesCompareColors.length]}"></span>${escapeHtml(tap)}</label>`).join('');
                     compareOptions.dataset.loaded = 'true';
+                    updateMonthlySalesCompareState();
                 }
                 const rankingMonth = document.getElementById('surya-sales-ranking-month');
                 if (rankingMonth && !rankingMonth.options.length) {
@@ -2995,14 +2996,31 @@
             return monthlySalesChart;
         }
 
+        function updateMonthlySalesCompareState() {
+            const compareOptions = document.getElementById('surya-sales-compare-options');
+            if (!compareOptions) return;
+            const inputs = [...compareOptions.querySelectorAll('input[type="checkbox"]')];
+            const chosenCount = inputs.filter(input => input.checked).length;
+            const limitReached = chosenCount >= 3;
+            inputs.forEach(input => {
+                const disabled = limitReached && !input.checked;
+                input.disabled = disabled;
+                const label = input.closest('label');
+                label?.classList.toggle('is-disabled', disabled);
+                label?.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+            });
+            const hint = document.querySelector('[data-compare-limit-hint]');
+            if (hint) hint.hidden = !limitReached;
+            const compareSummary = document.querySelector('.surya-sales-compare summary');
+            if (compareSummary) compareSummary.textContent = chosenCount ? `${chosenCount} wilayah dipilih` : 'Bandingkan wilayah';
+        }
+
         document.addEventListener('change', event => {
             const compareInput = event.target.closest('#surya-sales-compare-options input');
             if (compareInput) {
                 const chosen = [...document.querySelectorAll('#surya-sales-compare-options input:checked')];
                 if (chosen.length > 3) compareInput.checked = false;
-                const chosenCount = document.querySelectorAll('#surya-sales-compare-options input:checked').length;
-                const compareSummary = document.querySelector('.surya-sales-compare summary');
-                if (compareSummary) compareSummary.textContent = chosenCount ? `${chosenCount} wilayah dipilih` : 'Bandingkan wilayah';
+                updateMonthlySalesCompareState();
                 const payload = getMonthlySalesPayload();
                 const labels = monthlySalesChart?.data.labels || [];
                 if (monthlySalesChart && payload.period !== 'annual') {
