@@ -386,16 +386,6 @@
             window.setTimeout(() => { button.textContent = button.dataset.originalText; button.classList.remove('is-copied'); button.setAttribute('aria-label', `Salin SN ${sn}`); }, 1400);
         } catch { button.setAttribute('aria-label', `Gagal menyalin SN ${sn}`); }
     });
-    document.addEventListener('click', (event) => {
-        const link = event.target.closest('.pt-page a[href]');
-        if (!link || link.target === '_blank' || link.hasAttribute('download') || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const target = new URL(link.href, location.href);
-        if (target.origin !== location.origin || link.classList.contains('pt-navigating')) return;
-        link.classList.add('pt-navigating');
-        link.setAttribute('aria-busy', 'true');
-        const spinner = document.createElement('span'); spinner.className = 'pt-spinner pt-link-spinner'; spinner.setAttribute('aria-hidden', 'true');
-        link.prepend(spinner);
-    });
     </script>
     <script>
     document.querySelector('.pt-sold-filter')?.addEventListener('submit', (event) => {
