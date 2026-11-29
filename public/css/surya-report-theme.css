@@ -37,6 +37,8 @@
 [data-surya-workspace] .enterprise-sidebar .sidebar-taskforce > a:hover{background:#ffffff22;border-color:#ffffff35;color:#fff;transform:translateX(2px)}
 [data-surya-workspace] .enterprise-sidebar .sidebar-taskforce > a:hover i:not(.taskforce-chevron){color:#fff;border-color:#ffffff45;background:#ffffff18}
 [data-surya-workspace] .enterprise-sidebar .sidebar-taskforce > a.active{color:#95142d}
+[data-surya-workspace] .enterprise-sidebar .sidebar-taskforce > a.active:hover{background:linear-gradient(115deg,#fff,#fff4f5);border-color:#ffffffc9;color:#95142d;box-shadow:0 8px 18px #20000c40,inset 0 1px #fff;transform:none}
+[data-surya-workspace] .enterprise-sidebar .sidebar-taskforce > a.active:hover i:not(.taskforce-chevron){border-color:#f3dbe0;background:#fff;color:#b5092b}
 [data-surya-workspace] .enterprise-sidebar .sidebar-foot{padding:11px 7px 2px;border-color:#ffffff25}
 [data-surya-workspace] .enterprise-sidebar .sidebar-user{padding:10px;border:1px solid #ffffff1e;border-radius:15px;background:linear-gradient(125deg,#ffffff12,#ffffff05);box-shadow:inset 0 1px #ffffff08}
 [data-surya-workspace] .enterprise-sidebar .sidebar-avatar{position:relative;width:37px;height:37px;flex-basis:37px;border:1px solid #ffffff2a;border-radius:12px;background:#ffffff14}
