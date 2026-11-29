@@ -170,6 +170,8 @@ body [data-surya-workspace] .surya-content .pt-manual-history-table{min-width:14
 .pt-sold-tabs{gap:2px;background:#eef1f5}.pt-sold-tabs a.active{background:#fff;color:#c8102e;box-shadow:0 1px 4px rgba(23,32,51,.12)}
 .pt-page .pt-sold-tabs a.active{background:#fff!important;color:#c8102e!important;border:0!important;box-shadow:none!important}
 [data-surya-workspace] .surya-content .pt-sold-tabs a.active{background:#fff!important;color:#c8102e!important;border:0!important;box-shadow:none!important;text-shadow:none!important}
+[data-surya-workspace] .surya-content nav.pt-sold-tabs::before{z-index:0}
+[data-surya-workspace] .surya-content nav.pt-sold-tabs>a.active{position:relative;z-index:3!important;display:inline-flex!important;visibility:visible!important;opacity:1!important;color:#c8102e!important;-webkit-text-fill-color:#c8102e!important;background:transparent!important}
 .pt-sold-actions { display:flex;flex-wrap:wrap;align-items:center;gap:9px;grid-column:1/-1; }
 .pt-sold-actions .pt-loading-status { flex-basis:100%;margin-top:0; }
 .pt-sold-note { grid-column:1/-1;margin:0; }
