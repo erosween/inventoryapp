@@ -9,7 +9,7 @@
     .surya-warehouse-page .warehouse-controls{display:grid!important;grid-template-columns:minmax(0,1fr);padding:0;gap:14px}
     .surya-warehouse-page .daily-mode-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;margin:0!important;gap:4px}
     .surya-warehouse-page .daily-mode-toggle button{min-height:44px;padding:9px 6px;font-size:12px;box-shadow:none}
-    .surya-warehouse-page .daily-mode-toggle button.active{background:#c8102e;box-shadow:none}
+    .surya-warehouse-page .daily-mode-toggle button.active{background:#fff;color:#c8102e;box-shadow:0 1px 4px rgba(23,32,51,.12)}
     .surya-warehouse-page .daily-date-filter{justify-content:space-between;flex-wrap:nowrap;width:100%;max-width:none!important;padding:0 10px;border:1px solid #dce4eb;border-radius:10px;background:#fff}
     .surya-warehouse-page .daily-date-filter input{flex:0 1 160px;min-width:0;padding:8px 0!important;text-align:right}
     .surya-warehouse-page .stock-table-toolbar{padding:14px!important;min-height:0}

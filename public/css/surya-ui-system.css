@@ -231,7 +231,7 @@
     border-radius: 7px;
 }
 :where(.outlet-tabs,.pt-sold-tabs) :where(.outlet-tab.active,.pt-sold-tabs a.active),
-:where(.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices) > :where(button.active,button[aria-pressed="true"],button[aria-selected="true"],a.active) {
+:where(.monthly-sales-view-toggle,.table-view-toggle,.svp-mode,.ngrs-metrics,.tf-visit-tabs,.report-view-switch,.daily-mode-toggle,.bo-serial-choices,.serial-mode-choices,.validity-tabs,.mom-cluster-tabs) > :where(button.active,button[aria-pressed="true"],button[aria-selected="true"],a.active) {
     background: #fff !important;
     color: var(--surya-brand, #c8102e) !important;
     box-shadow: 0 1px 4px rgba(23, 32, 51, .12) !important;

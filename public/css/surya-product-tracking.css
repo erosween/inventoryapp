@@ -168,6 +168,7 @@ body [data-surya-workspace] .surya-content .pt-manual-history-table{min-width:14
 .pt-date-icon { position:absolute;top:50%;right:14px;color:#c8102e;pointer-events:none;transform:translateY(-50%); }
 .pt-sold-tabs{display:flex;gap:8px;margin:0 0 16px;padding:5px;border:1px solid #dce3ed;border-radius:12px;background:#f7f8fb;width:max-content;max-width:100%}.pt-sold-tabs a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:9px;color:#58657b;font-size:13px;font-weight:800;text-decoration:none}.pt-sold-tabs a.active{background:#c8102e;color:#fff;box-shadow:0 3px 8px rgba(200,16,46,.16)}
 .pt-sold-tabs{gap:2px;background:#eef1f5}.pt-sold-tabs a.active{background:#fff;color:#c8102e;box-shadow:0 1px 4px rgba(23,32,51,.12)}
+.pt-page .pt-sold-tabs a.active{background:#fff!important;color:#c8102e!important;border:0!important;box-shadow:none!important}
 .pt-sold-actions { display:flex;flex-wrap:wrap;align-items:center;gap:9px;grid-column:1/-1; }
 .pt-sold-actions .pt-loading-status { flex-basis:100%;margin-top:0; }
 .pt-sold-note { grid-column:1/-1;margin:0; }

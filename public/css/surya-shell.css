@@ -142,7 +142,7 @@ body { margin: 0; background: #edf2f7; color: var(--surya-ink); font-family: var
 .surya-warehouse-page .main-panel > .content,.surya-warehouse-page .page-inner { margin:0; padding:0; }
 .surya-warehouse-page .stock-card { border:1px solid var(--surya-line); border-radius:16px; overflow:hidden; }
 .surya-warehouse-page .card-header { background:#fff; padding:18px 20px; }
-.surya-warehouse-page .daily-mode-toggle button.active { background:var(--surya-red); border-color:var(--surya-red); color:#fff; }
+.surya-warehouse-page .daily-mode-toggle button.active { background:#fff; border-color:transparent; color:#c8102e; box-shadow:0 1px 4px rgba(23,32,51,.12); }
 .surya-warehouse-page .stock-table-footer .bottom,.surya-warehouse-page .stock-table-toolbar .top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:16px 20px; }
 .surya-warehouse-page .stock-table-toolbar .dataTables_filter { margin-left:auto; }
 .surya-warehouse-page .stock-table-footer .dataTables_info { padding:0; color:var(--surya-muted); }
