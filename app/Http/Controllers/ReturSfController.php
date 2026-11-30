@@ -365,8 +365,8 @@ class ReturSfController extends Controller
                     throw \Illuminate\Validation\ValidationException::withMessages(["items.{$index}.broken_qty" => 'Qty SN pecah harus antara 1 dan 2.000.000.']);
                 }
                 $item['qty'] = $qty;
-                $item['sn_start'] = null;
-                $item['sn_end'] = null;
+                $item['sn_start'] = '';
+                $item['sn_end'] = '';
                 $item['sn'] = '';
                 continue;
             }
@@ -423,6 +423,7 @@ class ReturSfController extends Controller
             DB::table('product_tracking_sales_stock_uploads')->whereIn('id', $oldUploads)->delete();
         }
         if ($type !== 'sf' || ! $destinationSf) return;
+        if (($item['serial_mode'] ?? 'range') === 'broken') return;
 
         $sf = DB::table('idsf')->where('idsf', $destinationSf)->first(['idtap']);
         $tap = (string) ($sf->idtap ?? $tap);
