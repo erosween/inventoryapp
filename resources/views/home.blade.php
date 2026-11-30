@@ -1390,10 +1390,12 @@
                                         <th class="border-light">{{ $m }}</th>
                                         <th class="border-light text-muted" style="font-size: 10px;">MoM %</th>
                                     @endforeach
+                                    <th class="border-light font-weight-bold">TOTAL</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach($matrixInject as $tap => $months)
+                                    @php $tapInjectTotal = array_sum($months); @endphp
                                     <tr>
                                         <td class="text-left font-weight-bold bg-white text-dark sticky-tap-col">
                                             <button class="btn btn-sm btn-light border toggle-validity rounded py-0 px-2 mr-2"
@@ -1433,11 +1435,12 @@
                                                 @endif
                                             </td>
                                         @endfor
+                                        <td class="font-weight-bold bg-light">{{ number_format($tapInjectTotal) }}</td>
                                     </tr>
 
                                     {{-- EXPANSION ROW: VALIDITY INJECT --}}
                                     <tr id="val-inject-{{ Str::slug($tap) }}" class="validity-row d-none bg-light">
-                                        <td colspan="25" class="p-0 border-0">
+                                        <td colspan="26" class="p-0 border-0">
                                             <div class="py-2 pr-2 bg-light">
                                                 <table class="table table-sm table-bordered mb-0 bg-white shadow-sm rounded text-center" style="font-size: 11px;">
                                                     <thead class="bg-white">
@@ -1524,6 +1527,7 @@
                                             @else - @endif
                                         </td>
                                     @endfor
+                                    <td class="border-light font-weight-bold bg-light">{{ number_format($clusterDumaiGrand) }}</td>
                                 </tr>
                                                                 <tr id="val-inject-cluster-dumai" class="validity-row d-none bg-light">
                                     <td colspan="25" class="p-0 border-0">
