@@ -612,9 +612,9 @@
     #heatmap-sales-wrap > table > thead > tr > :nth-child({{ 2 * $currentDate->month + 1 }}),
     #heatmap-sales-wrap > table > tbody > tr:not(.validity-row) > :nth-child({{ 2 * $currentDate->month + 1 }}),
     #heatmap-sales-wrap > table > tfoot > tr:not(.validity-row) > :nth-child({{ 2 * $currentDate->month + 1 }}),
-    #heatmap-sales-wrap > table > thead > tr > :nth-child(n+{{ 2 * $currentDate->month + 2 }}),
-    #heatmap-sales-wrap > table > tbody > tr:not(.validity-row) > :nth-child(n+{{ 2 * $currentDate->month + 2 }}),
-    #heatmap-sales-wrap > table > tfoot > tr:not(.validity-row) > :nth-child(n+{{ 2 * $currentDate->month + 2 }}) {
+    #heatmap-sales-wrap > table > thead > tr > :nth-child(n+{{ 2 * $currentDate->month + 2 }}):not(:last-child),
+    #heatmap-sales-wrap > table > tbody > tr:not(.validity-row) > :nth-child(n+{{ 2 * $currentDate->month + 2 }}):not(:last-child),
+    #heatmap-sales-wrap > table > tfoot > tr:not(.validity-row) > :nth-child(n+{{ 2 * $currentDate->month + 2 }}):not(:last-child) {
         display: none !important;
     }
     @endif
@@ -794,10 +794,12 @@
                                         <th class="border-light">{{ $m }}</th>
                                         <th class="border-light text-muted" style="font-size: 10px;">{{ $showPreviousMtdComparison && $monthIndex + 1 === $previousMtdMonthNumber ? $previousMtdMonthLabel.'-MoM Qty' : 'MoM %' }}</th>
                                     @endforeach
+                                    <th class="border-light font-weight-bold">TOTAL</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach($matrixSales as $tap => $months)
+                                    @php $tapSalesTotal = array_sum($months); @endphp
                                     <tr>
                                         <td class="text-left font-weight-bold bg-white text-dark sticky-tap-col">
                                             <button class="btn btn-sm btn-light border toggle-validity rounded py-0 px-2 mr-2"
@@ -852,11 +854,12 @@
                                                 @endif
                                             </td>
                                         @endfor
+                                        <td class="font-weight-bold bg-light">{{ number_format($tapSalesTotal) }}</td>
                                     </tr>
 
                                     {{-- EXPANSION ROW: SF & VALIDITY SALES --}}
                                     <tr id="val-sales-{{ Str::slug($tap) }}" class="validity-row d-none bg-light">
-                                        <td colspan="25" class="p-0 border-0">
+                                        <td colspan="26" class="p-0 border-0">
                                             <div class="py-2 pr-2 bg-light">
                                                 <div class="rincian-tabs" role="group" aria-label="Pilih rincian penjualan">
                                                     <button class="btn btn-xs btn-primary mr-1 btn-toggle-rincian" data-target="sf-sales-{{ Str::slug($tap) }}" data-parent="val-sales-{{ Str::slug($tap) }}">Petugas</button>
@@ -977,6 +980,7 @@
                                 {{-- FOOTER CLUSTER DUMAI BENGKALIS --}}
                                 @if(in_array(session('idtap'), ['SBP_DUMAI', 'ALL TAP', 'CLUSTER_DUMAI']))
                                 <tr>
+                                    @php $clusterDumaiGrand = collect($clusterDumai)->sum(fn($tap) => array_sum($matrixSales[$tap] ?? [])); @endphp
                                     <td class="text-left border-0 sticky-tap-col">
                                         <button class="btn btn-sm btn-light border toggle-validity rounded py-0 px-2 mr-2"
                                             type="button" aria-expanded="false" aria-controls="val-sales-cluster-dumai" aria-label="Tampilkan rincian">+</button>
@@ -1021,6 +1025,7 @@
                                             @else - @endif
                                         </td>
                                     @endfor
+                                    <td class="border-light font-weight-bold bg-light">{{ number_format($clusterDumaiGrand) }}</td>
                                 </tr>
                                                                 <tr id="val-sales-cluster-dumai" class="validity-row d-none bg-light">
                                     <td colspan="25" class="p-0 border-0">
@@ -1083,6 +1088,7 @@
                                 @if(in_array(session('idtap'), ['SBP_DUMAI', 'ALL TAP', 'CLUSTER_ROHIL']))
                                 {{-- FOOTER CLUSTER ROKAN HILIR --}}
                                 <tr>
+                                    @php $clusterRohilGrand = collect($clusterRohil)->sum(fn($tap) => array_sum($matrixSales[$tap] ?? [])); @endphp
                                     <td class="text-left border-0 sticky-tap-col">
                                         <button class="btn btn-sm btn-light border toggle-validity rounded py-0 px-2 mr-2"
                                             type="button" aria-expanded="false" aria-controls="val-sales-cluster-rohil" aria-label="Tampilkan rincian">+</button>
@@ -1127,6 +1133,7 @@
                                             @else - @endif
                                         </td>
                                     @endfor
+                                    <td class="border-light font-weight-bold bg-light">{{ number_format($clusterRohilGrand) }}</td>
                                 </tr>
                                                                 <tr id="val-sales-cluster-rohil" class="validity-row d-none bg-light">
                                     <td colspan="25" class="p-0 border-0">
@@ -1189,6 +1196,7 @@
                                 @if(in_array(session('idtap'), ['SBP_DUMAI', 'ALL TAP']))
                                 {{-- GRAND TOTAL KESELURUHAN --}}
                                 <tr style="background-color: #e3f2fd; color: #0d47a1;">
+                                    @php $grandSalesTotal = collect($matrixSales)->sum(fn($months) => array_sum($months)); @endphp
                                     <td class="text-left border-0 font-weight-bold sticky-tap-col">
                                         <button class="btn btn-sm btn-primary border toggle-validity rounded py-0 px-2 mr-2"
                                             type="button" aria-expanded="false" aria-controls="val-sales-grand-total" aria-label="Tampilkan rincian">+</button>
@@ -1233,6 +1241,7 @@
                                             @else - @endif
                                         </td>
                                     @endfor
+                                    <td class="border-light font-weight-bold">{{ number_format($grandSalesTotal) }}</td>
                                 </tr>
                                                                 <tr id="val-sales-grand-total" class="validity-row d-none" style="background-color: #f8fafc">
                                     <td colspan="25" class="p-0 border-0">
