@@ -70,6 +70,11 @@ class SalesStockSerialConflict
         $rows = DB::table('masuk as do_row')->where('do_row.pengirim', 'DO')
             ->whereRaw("{$normalizedSn} REGEXP '^[0-9]+(-[0-9]+)?$'")
             ->whereRaw('CHAR_LENGTH('.$canonicalExistingStart.') = ? AND CHAR_LENGTH('.$canonicalExistingEnd.') = ?', [strlen($canonicalStart), strlen($canonicalStart)])
+            // Ignore malformed legacy ranges whose stored quantity does not
+            // match the inclusive serial interval.
+            ->whereRaw('do_row.qty BETWEEN 1 AND 2000000')
+            ->whereRaw('CAST('.$canonicalExistingEnd.' AS DECIMAL(24,0)) >= CAST('.$canonicalExistingStart.' AS DECIMAL(24,0))')
+            ->whereRaw('CAST('.$canonicalExistingEnd.' AS DECIMAL(24,0)) - CAST('.$canonicalExistingStart.' AS DECIMAL(24,0)) + 1 = do_row.qty')
             ->whereRaw('CAST('.$canonicalExistingStart.' AS DECIMAL(24,0)) <= ? AND CAST('.$canonicalExistingEnd.' AS DECIMAL(24,0)) >= ?', [$canonicalEnd, $canonicalStart]);
         if ($ignoreDoId !== null) $rows->where('do_row.idmasuk', '!=', $ignoreDoId);
         if ($rows->exists()) $this->conflict('SN sudah tercatat pada Input DO lain.');
