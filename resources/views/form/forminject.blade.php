@@ -85,8 +85,7 @@
                                                         <tr>
                                                             <th>Denom Inject</th>
                                                             <th width="130">Qty</th>
-                                                            <th>SN Awal</th>
-                                                            <th>SN Akhir</th>
+                                                            <th colspan="2">Serial</th>
                                                             <th width="50"></th>
                                                         </tr>
                                                     </thead>
@@ -159,11 +158,14 @@
                             </select>
                         </td>
                         <td>
-                            <input type="number" name="items[${index}][qty]" class="form-control form-control-sm bulk-qty"
-                                min="1" value="${escapeHtml(item.qty || '')}" required>
+                            <span class="bulk-qty-view">—</span>
+                            <input type="hidden" name="items[${index}][qty]" class="bulk-qty" value="${escapeHtml(item.qty || '')}">
+                            <input type="number" name="items[${index}][manual_qty]" class="form-control form-control-sm bulk-manual-qty d-none" min="1" max="2000000" placeholder="Qty pecah" disabled>
                         </td>
-                        <td><input type="text" name="items[${index}][sn_awal]" class="form-control form-control-sm" value="${escapeHtml(item.sn_awal || item.sn || '')}" placeholder="SN awal" required></td>
-                        <td><input type="text" name="items[${index}][sn_akhir]" class="form-control form-control-sm" value="${escapeHtml(item.sn_akhir || item.sn_awal || item.sn || '')}" placeholder="SN akhir" required></td>
+                        <td colspan="2"><input type="hidden" name="items[${index}][serial_mode]" class="bulk-serial-mode" value="range">
+                            <div class="btn-group btn-group-sm mb-1 serial-mode-choices"><button type="button" class="btn btn-outline-primary active" data-mode="range">Massal</button><button type="button" class="btn btn-outline-primary" data-mode="broken">SN Pecah</button></div>
+                            <div class="serial-range d-flex align-items-center"><input type="text" name="items[${index}][sn_awal]" class="form-control form-control-sm bulk-sn-start" value="${escapeHtml(item.sn_awal || item.sn || '')}" placeholder="SN awal"><span class="px-1">–</span><input type="text" name="items[${index}][sn_akhir]" class="form-control form-control-sm bulk-sn-end" value="${escapeHtml(item.sn_akhir || item.sn_awal || item.sn || '')}" placeholder="SN akhir"></div>
+                        </td>
                         <td><button type="button" class="btn btn-sm btn-link text-danger remove-bulk-row" aria-label="Hapus denom">×</button></td>
                     </tr>
                 `);
@@ -177,7 +179,21 @@
                 validateBulkQty();
             }
 
+            function serialQty(start, end) {
+                if (!/^\d+$/.test(start) || !/^\d+$/.test(end) || start.length !== end.length || end < start) return 0;
+                const n = BigInt(end) - BigInt(start) + 1n;
+                return n > 0n && n <= 2000000n ? Number(n) : 0;
+            }
+            function updateSerialQty() {
+                $('#bulk-rows tr').each(function() {
+                    const row = $(this), mode = row.find('.bulk-serial-mode').val();
+                    const qty = mode === 'broken' ? (parseInt(row.find('.bulk-manual-qty').val(), 10) || 0) : serialQty(String(row.find('.bulk-sn-start').val() || '').trim(), String(row.find('.bulk-sn-end').val() || '').trim());
+                    row.find('.bulk-qty').val(qty || '');
+                    row.find('.bulk-qty-view').text(qty ? qty.toLocaleString('id-ID') : '—');
+                });
+            }
             function bulkTotalQty() {
+                updateSerialQty();
                 let total = 0;
                 $('.bulk-qty').each(function() {
                     total += parseInt($(this).val(), 10) || 0;
@@ -233,7 +249,17 @@
 
             $('select[name="idtap"]').on('change', loadSegelStock);
             $('#add-bulk-row').on('click', () => addBulkRow());
-            $('#bulk-rows').on('input change', '.bulk-qty', validateBulkQty)
+            $('#bulk-rows').on('input change', '.bulk-qty, .bulk-sn-start, .bulk-sn-end, .bulk-manual-qty', validateBulkQty)
+                .on('click', '.serial-mode-choices button', function() {
+                    const row = $(this).closest('tr'), mode = $(this).data('mode');
+                    row.find('.bulk-serial-mode').val(mode);
+                    row.find('.serial-mode-choices button').removeClass('active');
+                    $(this).addClass('active');
+                    row.find('.serial-range').toggleClass('d-none', mode === 'broken');
+                    row.find('.bulk-sn-start, .bulk-sn-end').prop('disabled', mode === 'broken').prop('required', mode !== 'broken');
+                    row.find('.bulk-manual-qty').toggleClass('d-none', mode !== 'broken').prop('disabled', mode !== 'broken').prop('required', mode === 'broken');
+                    validateBulkQty();
+                })
                 .on('click', '.remove-bulk-row', function() {
                     if ($('#bulk-rows tr').length > 1) {
                         $(this).closest('tr').remove();

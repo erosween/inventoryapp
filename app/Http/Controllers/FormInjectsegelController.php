@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use App\Support\InjectProductConfig;
 use App\Support\DenomGrouping;
+use App\Support\StockProduct;
 
 class FormInjectsegelController extends Controller
 {
@@ -75,8 +76,9 @@ class FormInjectsegelController extends Controller
             'items' => ['required', 'array', 'min:1', 'max:100'],
             'items.*.iddenom' => ['required', 'string'],
             'items.*.qty' => ['required', 'integer', 'min:1'],
-            'items.*.sn_awal' => ['required', 'string', 'max:100'],
-            'items.*.sn_akhir' => ['required', 'string', 'max:100'],
+            'items.*.serial_mode' => ['nullable', 'in:range,broken'],
+            'items.*.sn_awal' => ['nullable', 'string', 'max:100'],
+            'items.*.sn_akhir' => ['nullable', 'string', 'max:100'],
         ], [
             'items.required' => 'Tambahkan minimal satu denom.',
             'items.*.iddenom.required' => 'Denom wajib dipilih.',
@@ -93,13 +95,30 @@ class FormInjectsegelController extends Controller
         $allowedDenoms = DenomGrouping::destinations(DB::table('denom'), $config['source_id'])
             ->pluck('iddenom')->map(fn ($id) => (string) $id)->flip();
 
-        foreach ($payload['items'] as $item) {
+        $denomMetadata = DB::table('denom')->whereIn('iddenom', collect($payload['items'])->pluck('iddenom')->unique())
+            ->get(['iddenom', 'product', 'product_group', 'kategori_inject', 'group_name'])->keyBy('iddenom');
+        foreach ($payload['items'] as $index => &$item) {
             if (! $allowedDenoms->has((string) $item['iddenom'])) {
                 throw ValidationException::withMessages([
                 'items' => 'Terdapat denom yang tidak valid untuk kategori Inject Product yang dipilih.',
                 ]);
             }
+            $mode = $item['serial_mode'] ?? 'range';
+            if ($mode === 'broken') { $item['sn'] = ''; continue; }
+            $denom = $denomMetadata->get($item['iddenom']);
+            $start = trim((string) ($item['sn_awal'] ?? ''));
+            $end = trim((string) ($item['sn_akhir'] ?? '')) ?: $start;
+            $pattern = $denom && StockProduct::isSa($denom) ? '/^0\d{15}$/' : '/^\d{12}$/';
+            if (! preg_match($pattern, $start) || ! preg_match($pattern, $end)) {
+                throw ValidationException::withMessages(["items.{$index}.sn_awal" => 'Format SN tidak sesuai produk.']);
+            }
+            $rangeQty = (int) ltrim($end, '0') - (int) ltrim($start, '0') + 1;
+            if ($rangeQty !== (int) $item['qty']) {
+                throw ValidationException::withMessages(["items.{$index}.sn_akhir" => 'Qty harus sesuai jumlah SN dalam rentang.']);
+            }
+            $item['sn'] = $start === $end ? $start : "{$start} - {$end}";
         }
+        unset($item);
 
         DB::transaction(function () use ($payload, $config) {
             $idtap = $payload['idtap'];
