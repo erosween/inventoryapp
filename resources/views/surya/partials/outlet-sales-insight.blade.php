@@ -17,18 +17,18 @@
             <table>
                 <thead>
                     <tr>
-                        <th class="insight-area" rowspan="2">{{ $areaLabel }}</th>
-                        <th class="insight-pjp" rowspan="2">PJP</th>
+                        <th class="insight-area" rowspan="2"><button type="button" class="insight-sort" data-sort-key="area">{{ $areaLabel }} <span aria-hidden="true">↕</span></button></th>
+                        <th class="insight-pjp" rowspan="2"><button type="button" class="insight-sort" data-sort-key="pjp">PJP <span aria-hidden="true">↕</span></button></th>
                         @foreach($insight['groups'] as $group)<th colspan="6" class="insight-block">{{ $group['label'] }}</th>@endforeach
                     </tr>
-                    <tr>@foreach($insight['groups'] as $_)<th>FM-1</th><th>M-1</th><th>MTD</th><th>MoM</th><th>%MoM</th><th>Rate</th>@endforeach</tr>
+                    <tr>@foreach($insight['groups'] as $metric=>$_)<th><button type="button" class="insight-sort" data-sort-key="{{ $metric }}_fm1">FM-1 <span aria-hidden="true">↕</span></button></th><th><button type="button" class="insight-sort" data-sort-key="{{ $metric }}_m1">M-1 <span aria-hidden="true">↕</span></button></th><th><button type="button" class="insight-sort" data-sort-key="{{ $metric }}_mtd">MTD <span aria-hidden="true">↕</span></button></th><th><button type="button" class="insight-sort" data-sort-key="{{ $metric }}_mom">MoM <span aria-hidden="true">↕</span></button></th><th><button type="button" class="insight-sort" data-sort-key="{{ $metric }}_mom_pct">%MoM <span aria-hidden="true">↕</span></button></th><th><button type="button" class="insight-sort" data-sort-key="{{ $metric }}_rate">Rate <span aria-hidden="true">↕</span></button></th>@endforeach</tr>
                 </thead>
                 <tbody>
                     @foreach($rows as $row)
                         @php $rowClass = !empty($row['grand']) ? 'insight-grand' : (!empty($row['cluster']) ? 'insight-cluster' : ''); @endphp
                         <tr class="{{ $rowClass }}">
                             <th class="insight-area">@if(!empty($row['cluster']))<small>CLUSTER</small>{{ strtoupper($row['area']) }}@else{{ $row['area'] }}@endif</th>
-                            <td class="insight-pjp">{{ number_format($row['pjp']) }}</td>
+                            <td class="insight-pjp" data-sort-value="{{ $row['pjp'] }}">{{ number_format($row['pjp']) }}</td>
                             @foreach($insight['groups'] as $metric=>$group)
                                 @php
                                     $fm1 = $row['values'][$metric]['fm1'];
@@ -38,10 +38,10 @@
                                     $momPct = $m1 > 0 ? (($mtd / $m1) - 1) * 100 : null;
                                     $rate = $row['pjp'] > 0 ? ($mtd / $row['pjp']) * 100 : null;
                                 @endphp
-                                <td>{{ number_format($fm1) }}</td><td>{{ number_format($m1) }}</td><td>{{ number_format($mtd) }}</td>
-                                <td class="{{ $mom > 0 ? 'positive' : ($mom < 0 ? 'negative' : '') }}">{{ $mom > 0 ? '+' : '' }}{{ number_format($mom) }}</td>
-                                <td class="{{ $momPct !== null ? ($momPct > 0 ? 'positive' : ($momPct < 0 ? 'negative' : '')) : '' }}">{{ $momPct === null ? '–' : (($momPct > 0 ? '+' : '').number_format($momPct, 1).'%') }}</td>
-                                <td>{{ $rate === null ? '–' : number_format($rate, 1).'%' }}</td>
+                                <td data-sort-value="{{ $fm1 }}">{{ number_format($fm1) }}</td><td data-sort-value="{{ $m1 }}">{{ number_format($m1) }}</td><td data-sort-value="{{ $mtd }}">{{ number_format($mtd) }}</td>
+                                <td class="{{ $mom > 0 ? 'positive' : ($mom < 0 ? 'negative' : '') }}" data-sort-value="{{ $mom }}">{{ $mom > 0 ? '+' : '' }}{{ number_format($mom) }}</td>
+                                <td class="{{ $momPct !== null ? ($momPct > 0 ? 'positive' : ($momPct < 0 ? 'negative' : '')) : '' }}" data-sort-value="{{ $momPct ?? '' }}">{{ $momPct === null ? '–' : (($momPct > 0 ? '+' : '').number_format($momPct, 1).'%') }}</td>
+                                <td data-sort-value="{{ $rate ?? '' }}">{{ $rate === null ? '–' : number_format($rate, 1).'%' }}</td>
                             @endforeach
                         </tr>
                     @endforeach
