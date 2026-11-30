@@ -127,6 +127,7 @@ class ReturSfController extends Controller
         if (!is_array($request->input('items'))) {
             $request->merge(['items' => [[
                 'iddenom' => $request->iddenom,
+                'serial_mode' => 'range',
                 'sn_start' => $request->sn_start ?: $request->sn,
                 'sn_end' => $request->sn_end,
                 'tambahket' => $request->tambahket,
@@ -143,8 +144,10 @@ class ReturSfController extends Controller
             'items' => 'required|array|min:1',
             'items.*.iddenom' => 'required|exists:denom,iddenom',
             'items.*.qty' => 'nullable|integer|min:1|max:2000000',
-            'items.*.sn_start' => 'required|string|max:24',
-            'items.*.sn_end' => 'required|string|max:24',
+            'items.*.serial_mode' => 'required|in:range,broken',
+            'items.*.sn_start' => 'nullable|string|max:24',
+            'items.*.sn_end' => 'nullable|string|max:24',
+            'items.*.broken_qty' => 'nullable|integer|min:1|max:2000000',
             'items.*.tambahket' => 'required|string|max:500',
         ]);
         $validated['items'] = $this->normalizeSerialRanges($validated['items']);
@@ -171,6 +174,7 @@ class ReturSfController extends Controller
 
         $ownership = app(\App\Services\SalesStockOwnership::class);
         foreach ($validated['items'] as $index => $item) {
+            if (($item['serial_mode'] ?? 'range') === 'broken') continue;
             if (! $ownership->ownsRange((string) $validated['idsf'], (string) $item['iddenom'], (string) $item['sn_start'], (string) $item['sn_end'])) {
                 throw \Illuminate\Validation\ValidationException::withMessages([
                     "items.{$index}.sn_start" => "SN/rentang {$item['sn_start']}–{$item['sn_end']} tidak seluruhnya tercatat sebagai stok SF ini di Stock SF (SN).",
@@ -205,8 +209,8 @@ class ReturSfController extends Controller
                     'iddenom' => $item['iddenom'],
                     'qty' => $item['qty'],
                     'sn' => $item['sn'],
-                    'sn_awal' => $item['sn_start'],
-                    'sn_akhir' => $item['sn_end'],
+                    'sn_awal' => $item['sn_start'] ?: null,
+                    'sn_akhir' => $item['sn_end'] ?: null,
                     'ketvf' => $validated['ketvf'],
                     'tambahket' => $item['tambahket'],
                 ]);
@@ -343,6 +347,17 @@ class ReturSfController extends Controller
         $denoms = DB::table('denom')->whereIn('iddenom', collect($items)->pluck('iddenom')->unique())
             ->get(['iddenom', 'product', 'product_group', 'kategori_inject', 'group_name'])->keyBy('iddenom');
         foreach ($items as $index => &$item) {
+            if (($item['serial_mode'] ?? 'range') === 'broken') {
+                $qty = (int) ($item['broken_qty'] ?? $item['qty'] ?? 0);
+                if ($qty < 1 || $qty > 2_000_000) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(["items.{$index}.broken_qty" => 'Qty SN pecah harus antara 1 dan 2.000.000.']);
+                }
+                $item['qty'] = $qty;
+                $item['sn_start'] = null;
+                $item['sn_end'] = null;
+                $item['sn'] = '';
+                continue;
+            }
             $denom = $denoms->get($item['iddenom']);
             $id = strtoupper(trim((string) ($denom->iddenom ?? '')));
             $product = strtoupper(trim((string) ($denom->product ?? '')));
@@ -364,6 +379,7 @@ class ReturSfController extends Controller
         }
         unset($item);
         for ($i = 0; $i < count($items); $i++) for ($j = $i + 1; $j < count($items); $j++) {
+            if (($items[$i]['serial_mode'] ?? 'range') !== 'range' || ($items[$j]['serial_mode'] ?? 'range') !== 'range') continue;
             if (strlen($items[$i]['sn_start']) === strlen($items[$j]['sn_start']) && $items[$i]['sn_start'] <= $items[$j]['sn_end'] && $items[$i]['sn_end'] >= $items[$j]['sn_start']) {
                 throw \Illuminate\Validation\ValidationException::withMessages(['items' => 'Rentang SN antar baris tidak boleh tumpang tindih.']);
             }

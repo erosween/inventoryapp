@@ -148,7 +148,7 @@
                                                             <th>Denom</th>
                                                             <th width="115">Stok SF</th>
                                                             <th width="110">Qty</th>
-                                                            <th colspan="2">Rentang Serial Number (wajib)</th>
+                                                            <th colspan="2">Serial Number</th>
                                                             <th>Keterangan</th>
                                                             <th width="50"></th>
                                                         </tr>
@@ -337,9 +337,10 @@
                     $('#bulk-rows tr').each(function() {
                         const denom = $(this).find('.bulk-denom').val();
                         const qty = parseInt($(this).find('.bulk-qty').val()) || 0;
+                        const mode = $(this).find('.serial-mode').val() || 'range';
                         const start = ($(this).find('.retur-sn-start').val() || '').trim();
                         const end = ($(this).find('.retur-sn-end').val() || '').trim();
-                        if (!denom || qty < 1 || qty > 2000000 || !start || !end) {
+                        if (!denom || qty < 1 || qty > 2000000 || (mode === 'range' && (!start || !end))) {
                             valid = false;
                             return;
                         }
@@ -400,7 +401,7 @@
                     <td><select name="items[${index}][iddenom]" class="form-control form-control-sm bulk-denom" required ${disabled}><option value="">Pilih / cari denom</option>${denomOptions()}</select></td>
                     <td class="bulk-stock text-right align-middle">-</td>
                     <td><span class="bulk-qty-view text-muted">—</span><input type="hidden" name="items[${index}][qty]" class="bulk-qty"></td>
-                    <td colspan="2"><div class="serial-range d-flex align-items-center"><input type="text" name="items[${index}][sn_start]" class="form-control form-control-sm retur-sn-start" inputmode="numeric" placeholder="SN awal" required><span class="px-1">–</span><input type="text" name="items[${index}][sn_end]" class="form-control form-control-sm retur-sn-end" inputmode="numeric" placeholder="SN akhir" required></div><small class="text-muted">Isi kedua batas SN. Qty dihitung otomatis dari rentang.</small></td>
+                    <td colspan="2"><input type="hidden" name="items[${index}][serial_mode]" value="range" class="serial-mode"><div class="btn-group btn-group-sm mb-1 serial-mode-buttons" role="group"><button type="button" class="btn btn-primary serial-mode-btn" data-mode="range">Massal</button><button type="button" class="btn btn-outline-primary serial-mode-btn" data-mode="broken">SN Pecah</button></div><div class="serial-range d-flex align-items-center"><input type="text" name="items[${index}][sn_start]" class="form-control form-control-sm retur-sn-start" inputmode="numeric" placeholder="SN awal" required><span class="px-1">–</span><input type="text" name="items[${index}][sn_end]" class="form-control form-control-sm retur-sn-end" inputmode="numeric" placeholder="SN akhir" required></div><input type="number" min="1" max="2000000" name="items[${index}][broken_qty]" class="form-control form-control-sm broken-qty d-none" placeholder="Qty SN pecah"><small class="text-muted serial-help">Isi kedua batas SN. Qty dihitung otomatis dari rentang.</small></td>
                     <td><input type="text" name="items[${index}][tambahket]" class="form-control form-control-sm" required></td>
                     <td><button type="button" class="btn btn-sm btn-link text-danger remove-bulk-row">×</button></td>
                 </tr>`);
@@ -416,10 +417,31 @@
             $('#add-bulk-row').on('click', addBulkRow);
             $('#bulk-rows').on('click', '.remove-bulk-row', function() {
                 if ($('#bulk-rows tr').length > 1) $(this).closest('tr').remove();
+            }).on('click', '.serial-mode-btn', function() {
+                const $row = $(this).closest('tr');
+                const mode = $(this).data('mode');
+                $row.find('.serial-mode').val(mode);
+                $row.find('.serial-mode-btn').removeClass('btn-primary').addClass('btn-outline-primary');
+                $(this).removeClass('btn-outline-primary').addClass('btn-primary');
+                const broken = mode === 'broken';
+                $row.find('.serial-range').toggleClass('d-none', broken);
+                $row.find('.broken-qty').toggleClass('d-none', !broken).prop('required', broken);
+                $row.find('.retur-sn-start, .retur-sn-end').prop('required', !broken);
+                $row.find('.serial-help').text(broken ? 'Masukkan qty serial yang tidak berurutan.' : 'Isi kedua batas SN. Qty dihitung otomatis dari rentang.');
+                if (broken) {
+                    $row.find('.bulk-qty').val('');
+                    $row.find('.bulk-qty-view').text('—');
+                } else updateRangeQty($row);
+            }).on('input', '.broken-qty', function() {
+                const $row = $(this).closest('tr');
+                const qty = parseInt($(this).val()) || 0;
+                $row.find('.bulk-qty').val(qty > 0 ? qty : '');
+                $row.find('.bulk-qty-view').text(qty > 0 ? qty.toLocaleString('id-ID') : '—');
             }).on('change', '.bulk-denom', function() {
                 const stock = parseInt(sfStockData[$(this).val()]) || 0;
                 $(this).closest('tr').find('.bulk-stock').text(stock.toLocaleString('id-ID'));
-                updateRangeQty($(this).closest('tr'));
+                const $row = $(this).closest('tr');
+                if ($row.find('.serial-mode').val() !== 'broken') updateRangeQty($row);
             }).on('input', '.retur-sn-start, .retur-sn-end', function() {
                 updateRangeQty($(this).closest('tr'));
             });
