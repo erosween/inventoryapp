@@ -75,7 +75,7 @@
                                                 <label class="retur-destination-card">
                                                     <input type="radio" name="return_type" value="sf" @checked(old('return_type') === 'sf')>
                                                     <span class="retur-destination-indicator"></span><span class="retur-destination-icon"><i class="fas fa-people-arrows"></i></span>
-                                                    <span class="retur-destination-copy"><strong>Retur ke SF</strong></span>
+                                                    <span class="retur-destination-copy"><strong>Retur ke SF / Asman</strong></span>
                                                 </label>
                                             </div>
                                         </div>
@@ -109,7 +109,7 @@
 
                                         <div class="col-md-6 d-none" id="destination-sf-wrap">
                                             <div class="form-group mb-1">
-                                                <label>SF Tujuan</label>
+                                                <label>Tujuan SF / Asman</label>
                                                 <select name="destination_idsf" id="destination_idsf" class="form-control select2" disabled>
                                                     <option></option>
                                                     @foreach($salesForces as $target)

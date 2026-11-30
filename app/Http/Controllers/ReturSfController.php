@@ -112,7 +112,10 @@ class ReturSfController extends Controller
 
         $denom = DB::table('denom')->get();
         $salesForces = \App\Support\SfVisibility::visible(DB::table('idsf'))
-            ->whereRaw("UPPER(idsf) LIKE 'SF%'")
+            ->where(function ($q) {
+                $q->whereRaw("UPPER(idsf) LIKE 'SF%'")
+                    ->orWhereRaw("UPPER(TRIM(namasf)) LIKE 'ASMAN%'");
+            })
             ->whereRaw("UPPER(TRIM(namasf)) NOT LIKE 'N/A%'")
             ->orderBy('namasf')->get(['idsf', 'namasf', 'idtap']);
 
@@ -164,7 +167,10 @@ class ReturSfController extends Controller
         if ($validated['return_type'] === 'sf') {
             abort_unless(\App\Support\SfVisibility::visible(DB::table('idsf'))
                 ->where('idsf', $validated['destination_idsf'])
-                ->whereRaw("UPPER(idsf) LIKE 'SF%'")
+                ->where(function ($q) {
+                    $q->whereRaw("UPPER(idsf) LIKE 'SF%'")
+                        ->orWhereRaw("UPPER(TRIM(namasf)) LIKE 'ASMAN%'");
+                })
                 ->whereRaw("UPPER(TRIM(namasf)) NOT LIKE 'N/A%'")
                 ->whereRaw('UPPER(TRIM(idtap)) = ?', [mb_strtoupper(trim($validated['idtap']))])
                 ->where('idsf', '!=', $validated['idsf'])->exists(), 422, 'Sales Force tujuan tidak valid.');
@@ -267,7 +273,10 @@ class ReturSfController extends Controller
             ->whereRaw('UPPER(TRIM(idtap)) = ?', [mb_strtoupper(trim((string) $edit->idtap))])
             ->orderBy('namasf')->get();
         $salesForces = \App\Support\SfVisibility::visible(DB::table('idsf'))
-            ->whereRaw("UPPER(idsf) LIKE 'SF%'")->whereRaw("UPPER(TRIM(namasf)) NOT LIKE 'N/A%'")
+            ->where(function ($q) {
+                $q->whereRaw("UPPER(idsf) LIKE 'SF%'")
+                    ->orWhereRaw("UPPER(TRIM(namasf)) LIKE 'ASMAN%'");
+            })->whereRaw("UPPER(TRIM(namasf)) NOT LIKE 'N/A%'")
             ->orderBy('namasf')->get(['idsf', 'namasf', 'idtap']);
         $denom = DB::table('denom')->get();
 
@@ -305,7 +314,10 @@ class ReturSfController extends Controller
         if ($validated['return_type'] === 'sf') {
             abort_unless(\App\Support\SfVisibility::visible(DB::table('idsf'))
                 ->where('idsf', $validated['destination_idsf'])->where('idsf', '!=', $validated['idsf'])
-                ->whereRaw("UPPER(idsf) LIKE 'SF%'")->whereRaw("UPPER(TRIM(namasf)) NOT LIKE 'N/A%'")
+                ->where(function ($q) {
+                    $q->whereRaw("UPPER(idsf) LIKE 'SF%'")
+                        ->orWhereRaw("UPPER(TRIM(namasf)) LIKE 'ASMAN%'");
+                })->whereRaw("UPPER(TRIM(namasf)) NOT LIKE 'N/A%'")
                 ->whereRaw('UPPER(TRIM(idtap)) = ?', [mb_strtoupper(trim($validated['idtap']))])->exists(),
                 422, 'Sales Force tujuan tidak valid.');
         } else $validated['destination_idsf'] = null;
