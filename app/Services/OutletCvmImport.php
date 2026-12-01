@@ -118,8 +118,11 @@ class OutletCvmImport
             while ($header !== [] && end($header) === '') {
                 array_pop($header);
             }
-            if (count($header) === count($expected) && !array_diff($expected, $header)) {
-                return [$header, $delimiter];
+            // Upload template is positional: date, outlet ID, then metrics in
+            // the expected order. Header labels may come from Excel exports
+            // (for example event_date / outlet_id / 03. CVM (BTL)).
+            if (count($header) === count($expected)) {
+                return [$expected, $delimiter];
             }
         }
 
