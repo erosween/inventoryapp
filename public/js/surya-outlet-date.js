@@ -2,19 +2,30 @@
     'use strict';
     const input = document.getElementById('sales-cutoff');
     if (!input) return;
-    const parse = value => { const [y,m,d] = value.split('-').map(Number); return new Date(y,m-1,d,12); };
-    const iso = date => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+    const parse = value => { const [y,m,d = 1] = value.split('-').map(Number); return new Date(y,m-1,d,12); };
+    const iso = date => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0')].join('-');
     const caption = document.querySelector('[data-period-caption]');
     const updateCaption = date => {
         if (!date || !caption) return;
         const today = parse(input.max);
         const lastDay = new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
-        const closed = date.getDate() === lastDay && date < new Date(today.getFullYear(),today.getMonth(),1);
+        const closed = input.type === 'month' ? date < new Date(today.getFullYear(),today.getMonth(),1) : date.getDate() === lastDay && date < new Date(today.getFullYear(),today.getMonth(),1);
         caption.textContent = closed
             ? 'Bulan penuh · ' + new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(date)
             : 'MTD 1–' + new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric'}).format(date);
     };
     let picker;
+    if (input.type === 'month') {
+        document.querySelector('[data-open-outlet-date]')?.addEventListener('click', () => input.showPicker ? input.showPicker() : input.focus());
+        document.querySelectorAll('[data-period-preset]').forEach(button => button.addEventListener('click', () => {
+            const today = parse(input.max);
+            const date = button.dataset.periodPreset === 'latest' ? today : new Date(today.getFullYear(),today.getMonth()-1,1,12);
+            input.value = iso(date);
+            updateCaption(date);
+        }));
+        input.addEventListener('change', () => { if (input.value) updateCaption(parse(input.value)); });
+        return;
+    }
     if (typeof window.flatpickr === 'function') {
         picker = window.flatpickr(input, {
             locale: window.flatpickr.l10ns.id,
