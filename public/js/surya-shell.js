@@ -1,6 +1,71 @@
 (() => {
     'use strict';
 
+    function enablePullToRefresh(shell) {
+        if (!window.matchMedia('(pointer: coarse)').matches) return;
+        const threshold = 80;
+        const indicator = document.createElement('div');
+        indicator.className = 'surya-pull-refresh';
+        indicator.hidden = true;
+        indicator.innerHTML = '<span class="surya-pull-refresh-icon" aria-hidden="true"></span><span role="status"></span>';
+        shell.append(indicator);
+        document.documentElement.classList.add('surya-pull-refresh-enabled');
+
+        const label = indicator.lastElementChild;
+        let start, distance = 0, refreshing = false;
+        function reset() {
+            start = null;
+            distance = 0;
+            refreshing = false;
+            indicator.hidden = true;
+            indicator.removeAttribute('data-refreshing');
+        }
+
+        shell.addEventListener('touchstart', event => {
+            if (refreshing) return;
+            reset();
+            if (window.scrollY > 0 || event.touches.length !== 1 ||
+                document.body.matches('.surya-menu-open, .map-fullscreen-open') ||
+                event.target.closest('button, a, input, select, textarea, [contenteditable], [role="dialog"], .enterprise-sidebar, #map')) return;
+            for (let node = event.target; node && node !== shell; node = node.parentElement) {
+                if (node.scrollHeight > node.clientHeight && /auto|scroll/.test(getComputedStyle(node).overflowY)) return;
+            }
+            start = event.touches[0];
+        }, {passive: true});
+        shell.addEventListener('touchmove', event => {
+            if (!start || refreshing) return;
+            if (event.touches.length !== 1 || window.scrollY > 0 || !event.cancelable) {
+                reset();
+                return;
+            }
+            const touch = event.touches[0];
+            const dy = touch.clientY - start.clientY;
+            if (dy <= 0 || Math.abs(touch.clientX - start.clientX) > dy) {
+                reset();
+                return;
+            }
+            event.preventDefault();
+            distance = dy;
+            indicator.hidden = false;
+            const nextLabel = dy >= threshold ? 'Lepas untuk muat ulang' : 'Tarik untuk muat ulang';
+            if (label.textContent !== nextLabel) label.textContent = nextLabel;
+            indicator.style.setProperty('--surya-pull-offset', Math.min(48, dy / 2) + 'px');
+        }, {passive: false});
+        shell.addEventListener('touchend', () => {
+            if (refreshing) return;
+            if (distance < threshold) {
+                reset();
+                return;
+            }
+            refreshing = true;
+            indicator.dataset.refreshing = 'true';
+            label.textContent = 'Memuat ulang…';
+            requestAnimationFrame(() => requestAnimationFrame(() => window.location.reload()));
+        }, {passive: true});
+        shell.addEventListener('touchcancel', reset, {passive: true});
+        window.addEventListener('pageshow', reset);
+    }
+
     const start = () => {
         const shell = document.querySelector('[data-surya-workspace]');
         const sidebar = document.getElementById('surya-sidebar');
@@ -8,6 +73,7 @@
         const navbar = toggle?.closest('.surya-navbar');
         if (!shell || !sidebar || !toggle || shell.dataset.sidebarReady) return;
         shell.dataset.sidebarReady = 'true';
+        enablePullToRefresh(shell);
         sidebar.querySelectorAll('.sidebar-link.active').forEach(link => link.setAttribute('aria-current', 'page'));
 
         // Legacy table wrappers are still rendered by a few one-line Blade views.
