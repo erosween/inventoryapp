@@ -65,7 +65,7 @@ body { margin: 0; background: #edf2f7; color: var(--surya-ink); font-family: var
 [data-surya-workspace] .surya-navbar {
     position: sticky; top: 0; z-index: 100;
     display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 12px;
-    min-height: 76px; margin: 0; padding: 12px 28px;
+    min-height: 76px; margin: 0; padding: calc(12px + var(--surya-safe-top, 0px)) 28px 12px;
     border: 0; border-bottom: 1px solid var(--surya-line); border-radius: 0;
     background: var(--surya-surface); color: var(--surya-ink);
 }
@@ -163,7 +163,7 @@ body.surya-menu-open { overflow: hidden; }
     [data-surya-workspace] > .surya-workspace-main,
     [data-surya-workspace].sidebar-collapsed > .surya-workspace-main { width: 100% !important; margin-left: 0 !important; }
     [data-surya-workspace] .surya-content { padding: 24px 20px 48px; }
-    [data-surya-workspace] .surya-navbar { padding: 12px 20px; }
+    [data-surya-workspace] .surya-navbar { padding-inline: 20px; }
     [data-surya-workspace].sidebar-open > .surya-sidebar-overlay {
         position: fixed; inset: 0; z-index: 1050; display: block; width: 100%; height: 100%;
         border: 0; border-radius: 0; background: rgba(15,23,42,.48); cursor: pointer;
@@ -171,7 +171,8 @@ body.surya-menu-open { overflow: hidden; }
 }
 @media (max-width: 640px) {
     [data-surya-workspace] .surya-navbar {
-        min-height: 72px; gap: 8px; grid-template-columns: 36px minmax(0,1fr) 36px; padding: 10px 16px;
+        min-height: 72px; gap: 8px; grid-template-columns: 36px minmax(0,1fr) 36px;
+        padding: calc(10px + var(--surya-safe-top, 0px)) 16px 10px;
     }
     [data-surya-workspace] .surya-menu-button { width: 36px; height: 36px; }
     [data-surya-workspace] .surya-navbar-title { font-size: 14px; }
@@ -186,8 +187,6 @@ body.surya-menu-open { overflow: hidden; }
     [data-surya-workspace] :where(.surya-table-footer, .surya-report-filters) { align-items: stretch; }
     [data-surya-workspace] :where(.surya-report-filters, .surya-table-footer) > * { min-width: 0; }
 }
-
-.surya-status-surface { display: none; }
 
 /* SURYA shared component contract: keep repeated business UI predictable. */
 [data-surya-workspace] .surya-content :where(.card, .upload-card, .stock-card, .pt-card, .svp-region, .svp-segment) {
@@ -303,26 +302,15 @@ body.surya-menu-open { overflow: hidden; }
     }
 }
 
-/* Match the login page's opaque top edge on iOS touch devices. */
+/* Paint any safe-area spacing inside the sticky header. */
 @supports (-webkit-touch-callout: none) {
     @media (pointer: coarse) {
-        html:has(.surya-status-surface) {
-            --surya-status-height: max(12px, env(safe-area-inset-top, 0px));
+        html:has([data-surya-workspace]) {
+            --surya-safe-top: env(safe-area-inset-top, 0px);
             background: #8e0925;
         }
-        body:has(.surya-status-surface) { padding-top: var(--surya-status-height); }
-        .surya-status-surface {
-            display: block;
-            position: fixed;
-            inset: 0 0 auto;
-            height: var(--surya-status-height);
-            z-index: 1101;
-            background: #8e0925;
-            pointer-events: none;
-        }
-        [data-surya-workspace] .surya-navbar { top: var(--surya-status-height); }
         [data-surya-workspace] .enterprise-sidebar {
-            top: var(--surya-status-height);
+            top: var(--surya-safe-top, 0px);
             height: auto;
         }
     }
