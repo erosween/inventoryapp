@@ -102,6 +102,27 @@ const canEditOutlet=@json($canEditOutlet);if(canEditOutlet){const modal=document
 </script>
 <script>
 (() => {
+    const scrollKey = 'surya-rs-fundamental-scroll';
+    const saveScroll = () => {
+        sessionStorage.setItem(scrollKey, JSON.stringify({ x: window.scrollX, y: window.scrollY }));
+    };
+    const restoreScroll = () => {
+        try {
+            const state = JSON.parse(sessionStorage.getItem(scrollKey) || 'null');
+            if (!state) return;
+            sessionStorage.removeItem(scrollKey);
+            requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ left: state.x || 0, top: state.y || 0, behavior: 'instant' })));
+        } catch (_) { sessionStorage.removeItem(scrollKey); }
+    };
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.addEventListener('pageshow', restoreScroll, { once: true });
+    document.addEventListener('click', (event) => {
+        const link = event.target.closest('.insight-mode-switch a, .outlet-filter-form a, .pagination a, .page-size a');
+        if (link && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) saveScroll();
+    }, true);
+    document.addEventListener('submit', (event) => {
+        if (event.target.matches('.outlet-filter-form, .page-size')) saveScroll();
+    }, true);
     const content = document.querySelector('.surya-content');
     if (!content) return;
     const loadOutletTab = async (link) => {
