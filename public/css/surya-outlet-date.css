@@ -19,3 +19,11 @@
 @media(max-width:620px){.filters.outlet-filter-form:not(.non-digipos){grid-template-columns:minmax(0,1fr);padding:16px}.outlet-period{gap:14px}.outlet-period-controls,.outlet-date-control{width:100%}.outlet-date-control .input{font-size:16px}.outlet-period-presets button{min-height:38px}.outlet-period-presets{width:100%}.outlet-period-presets button{flex:1}}
 @media(max-height:480px){.flatpickr-calendar.outlet-date-calendar.open{position:fixed!important;top:50%!important;left:50%!important;right:auto!important;transform:translate(-50%,-50%)!important}.outlet-date-calendar:before,.outlet-date-calendar:after{display:none}}
 @media(max-height:480px){.flatpickr-calendar.outlet-date-calendar{max-height:calc(100svh - 24px);overflow:auto}}
+
+/* RS Fundamental now has only the period control and two actions. Keep them
+   in one compact row instead of inheriting the old multi-filter grid. */
+.filters.outlet-filter-form:not(.non-digipos){display:flex;align-items:center;gap:14px;padding:18px 20px}
+.outlet-filter-form .outlet-period{flex:1;min-width:0;grid-column:auto;margin:0;padding:0;border:0}
+.outlet-filter-form>.btn{flex:0 0 auto}
+@media(max-width:900px){.filters.outlet-filter-form:not(.non-digipos){flex-wrap:wrap}.outlet-filter-form .outlet-period{width:100%;flex-basis:100%;padding-bottom:14px;border-bottom:1px solid #e8edf3}.outlet-filter-form>.btn{flex:1}}
+@media(max-width:620px){.filters.outlet-filter-form:not(.non-digipos){display:grid;grid-template-columns:1fr;padding:16px}.outlet-filter-form .outlet-period{width:auto;grid-column:auto}.outlet-filter-form>.btn{width:100%}}
