@@ -1,7 +1,8 @@
 {{-- Outlet aktif per wilayah. Rate memakai jumlah outlet terjadwal PJP sebagai penyebut. --}}
 <div class="outlet-insight-meta">
     <strong>Outlet Aktif</strong>
-    <span>FM-1 bulan penuh · M-1 dan MTD sampai tanggal {{ $insight['cutoff']->format('d') }}</span>
+    <span>ST: FM-1 bulan penuh · M-1 dan MTD sampai tanggal {{ $insight['cutoff']->format('d') }}</span>
+    <span>CVM/Sub-CVM: M-1 dan MTD sampai tanggal upload {{ $insight['cvmCutoff']->format('d M Y') }}</span>
     <span>Ambang aktif: PV 40 · SA 5 · CVM 11 · Sub-CVM 5 · Biometrik 1</span>
     <span>{{ number_format($insight['outletCount']) }} outlet sesuai filter</span>
 </div>

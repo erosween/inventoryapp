@@ -47,8 +47,9 @@ class OutletSalesInsight
             }
         }
 
+        $cvmCutoff = app(OutletCvmReport::class)->latestTransactionDate() ?? $cutoff;
         $cvmRows = app(OutletCvmReport::class)
-            ->outletPeriodsQuery($cutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'byu'])
+            ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'byu'])
             ->whereIn('sales.id_outlet', $ids)
             ->get();
         foreach ($cvmRows as $row) {
@@ -93,7 +94,7 @@ class OutletSalesInsight
             if ($rows !== []) $clusters[] = $this->sumRows($rows, $name) + ['cluster' => true];
         }
 
-        return compact('cutoff', 'previousEnd', 'tapRows', 'districtRows', 'grand', 'clusters')
+        return compact('cutoff', 'cvmCutoff', 'previousEnd', 'tapRows', 'districtRows', 'grand', 'clusters')
             + ['outletCount' => $outlets->count(), 'groups' => self::GROUPS];
     }
 
