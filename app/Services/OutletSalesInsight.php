@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Support\OutletReportPeriod;
 use App\Support\SuryaTransactions;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class OutletSalesInsight
 {
@@ -62,23 +63,19 @@ class OutletSalesInsight
         }
 
         if ($ids !== []) {
-            $biometrikRows = SuryaTransactions::query()
+            $biometrikRows = DB::table('surya_biometrik')
                 ->whereIn('id_outlet', $ids)
-                // Keep the latest snapshot available at cutoff so FM-1/M-1
-                // remain visible; MTD is only valid for the cutoff month.
-                ->where('metric_date', '<=', $cutoff->toDateString())
-                ->orderByDesc('metric_date')->orderByDesc('id')->get()
-                ->groupBy(fn ($row) => (string) $row->id_outlet);
-            foreach ($biometrikRows as $id => $rows) {
-                $bio = $rows->first(function ($row) {
-                    $uploaded = array_filter(explode(',', (string) ($row->uploaded_metrics ?? '')));
-                    return $uploaded === [] || in_array('bio', $uploaded, true);
-                });
-                if ($bio === null) continue;
+                ->whereBetween('metric_date', [$previousStart->toDateString(), $cutoff->toDateString()])
+                ->select('id_outlet')
+                ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_fm1', [$previousStart->toDateString(), $previousFullEnd->toDateString()])
+                ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_m1', [$previousStart->toDateString(), $previousEnd->toDateString()])
+                ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_m', [$monthStart->toDateString(), $cutoff->toDateString()])
+                ->groupBy('id_outlet')->get()->keyBy(fn ($row) => (string) $row->id_outlet);
+            foreach ($biometrikRows as $id => $bio) {
                 $activity[(string) $id]['biometrik'] = [
                     'fm1' => (int) ($bio->bio_fm1 ?? 0),
                     'm1' => (int) ($bio->bio_m1 ?? 0),
-                    'mtd' => $bio->metric_date >= $monthStart->toDateString() ? (int) ($bio->bio_m ?? 0) : 0,
+                    'mtd' => (int) ($bio->bio_m ?? 0),
                 ];
             }
         }

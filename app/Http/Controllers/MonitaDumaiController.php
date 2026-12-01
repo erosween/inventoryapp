@@ -390,11 +390,15 @@ class MonitaDumaiController extends Controller
                 ->get()
                 ->keyBy(fn ($row) => (string) $row->id_outlet);
         });
-        $uploadedMetrics = $this->safeOutletDetailSource('surya_daily_metrics', function () use ($pageIds, $cutoff) {
-            return \App\Support\SuryaTransactions::query()->whereIn('id_outlet', $pageIds)
-                ->where('metric_date', '<=', $cutoff->toDateString())
-                ->orderByDesc('metric_date')->orderByDesc('id')->get()
-                ->groupBy(fn ($row) => (string) $row->id_outlet);
+        $uploadedMetrics = $this->safeOutletDetailSource('surya_daily_metrics', function () use ($pageIds, $cutoff, $monthStart, $previousMonthStart, $previousMonthEnd, $previousComparableEnd) {
+            return \Illuminate\Support\Facades\DB::table('surya_biometrik')
+                ->whereIn('id_outlet', $pageIds)
+                ->whereBetween('metric_date', [$previousMonthStart->toDateString(), $cutoff->toDateString()])
+                ->select('id_outlet')
+                ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_fm1', [$previousMonthStart->toDateString(), $previousMonthEnd->toDateString()])
+                ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_m1', [$previousMonthStart->toDateString(), $previousComparableEnd->toDateString()])
+                ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_m', [$monthStart->toDateString(), $cutoff->toDateString()])
+                ->groupBy('id_outlet')->get()->keyBy(fn ($row) => (string) $row->id_outlet);
         });
 
         $consignmentQuery = $pageIds->isNotEmpty() ? app(\App\Services\OutletConsignmentQuantities::class)->query() : null;
@@ -406,7 +410,7 @@ class MonitaDumaiController extends Controller
             $full = $fullPrevious->get($id);
             $partial = $partialPrevious->get($id);
             $cvm = $cvmMetrics->get($id);
-            $outletMetrics = $uploadedMetrics->get($id, collect());
+            $bioMetric = $uploadedMetrics->get($id);
             $consignment = $consignments->get($id);
             foreach (array_keys(\App\Services\OutletConsignmentQuantities::COLUMNS) as $column) {
                 $row->{$column} = (int) ($consignment->{$column} ?? 0);
@@ -431,18 +435,13 @@ class MonitaDumaiController extends Controller
                 $row->{$alias . '_gap'} = $mtd === null || $m1 === null ? null : $mtd - $m1;
                 $row->{$alias . '_mom_pct'} = $m1 === null || $m1 === 0 || $mtd === null ? null : (($mtd / $m1) - 1) * 100;
             }
-            $bioMetric = $outletMetrics->first(function ($candidate) {
-                $uploaded = array_filter(explode(',', (string) ($candidate->uploaded_metrics ?? '')));
-
-                return $uploaded === [] || in_array('bio', $uploaded, true);
-            });
             if ($bioMetric === null) {
                 foreach (['fm1','m1','mtd','gap'] as $period) $row->{'biometrik_'.$period} = 0;
                 $row->biometrik_mom_pct = null;
             } else {
                 $fm1 = (int) ($bioMetric->bio_fm1 ?? 0);
                 $m1 = (int) ($bioMetric->bio_m1 ?? 0);
-                $mtd = $bioMetric->metric_date >= $monthStart->toDateString() ? (int) ($bioMetric->bio_m ?? 0) : 0;
+                $mtd = (int) ($bioMetric->bio_m ?? 0);
                 $row->biometrik_fm1 = $fm1;
                 $row->biometrik_m1 = $m1;
                 $row->biometrik_mtd = $mtd;
