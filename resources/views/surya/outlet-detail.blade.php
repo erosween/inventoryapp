@@ -39,11 +39,11 @@
         <section id="outlet-sales-summary" class="outlet-insight" data-summary-owner="{{ auth()->id() }}" data-summary-url="{{ route('surya.outlet-detail.sales-summary') }}" data-summary-download-url="{{ route('surya.outlet-detail.sales-summary.download') }}">
             @php $summaryMode = request('mode') === 'transactions' ? 'transactions' : 'active'; @endphp
             <header class="outlet-insight-heading"><div><h2>Ringkasan RS Fundamental</h2><p>Rekap per TAP dan kecamatan berdasarkan periode bulan yang dipilih.</p></div><div class="outlet-insight-actions"><div class="insight-mode-switch" role="tablist" aria-label="Mode ringkasan"><a class="{{ $summaryMode === 'active' ? 'active' : '' }}" role="tab" aria-selected="{{ $summaryMode === 'active' ? 'true' : 'false' }}" href="{{ route('surya.outlet-detail', array_merge(request()->query(), ['mode'=>'active'])) }}">Outlet Aktif</a><a class="{{ $summaryMode === 'transactions' ? 'active' : '' }}" role="tab" aria-selected="{{ $summaryMode === 'transactions' ? 'true' : 'false' }}" href="{{ route('surya.outlet-detail', array_merge(request()->query(), ['mode'=>'transactions'])) }}">Transaksi</a></div><a class="insight-download" data-summary-download href="{{ route('surya.outlet-detail.sales-summary.download', request()->query()) }}"><i class="fas fa-download" aria-hidden="true"></i> Download Excel</a></div></header>
-            <p data-summary-status role="status" aria-live="polite">Memuat ringkasan outlet aktif…</p><div data-summary-content></div>
+            <p data-summary-status role="status" aria-live="polite">Memuat ringkasan {{ $summaryMode === 'transactions' ? 'transaksi' : 'outlet aktif' }}…</p><div data-summary-content></div>
         </section>
+        @endif
         <link rel="stylesheet" href="{{ asset('css/surya-outlet-insight.css') }}?v={{ filemtime(public_path('css/surya-outlet-insight.css')) }}">
         <script src="{{ asset('js/surya-outlet-insight.js') }}?v={{ filemtime(public_path('js/surya-outlet-insight.js')) }}" defer></script>
-        @endif
         @php
             $groups = ['st_sa' => ['label' => 'ST SA', 'class' => 'sales'], 'st_pv' => ['label' => 'ST PV', 'class' => 'sales'], 'cvm' => ['label' => 'CVM', 'class' => 'upload'], 'super_seru' => ['label' => 'Super Seru', 'class' => 'upload'], 'comsak' => ['label' => 'Comsak', 'class' => 'upload'], 'hot_promo' => ['label' => 'Hot Promo', 'class' => 'upload'], 'renewal_byu' => ['label' => 'RENEWAL BYU', 'class' => 'upload'], 'biometrik' => ['label' => 'Biometrik', 'class' => 'upload']];
             $consignmentColumns = \App\Services\OutletConsignmentQuantities::COLUMNS;
