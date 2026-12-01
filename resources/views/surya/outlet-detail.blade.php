@@ -4,7 +4,7 @@
 --}}<!doctype html>
 <html lang="id">
 <head>
-    <meta charset="utf-8"><title>Detail Outlet · SURYA</title>
+    <meta charset="utf-8"><title>RS Fundamental · SURYA</title>
 
 <link rel="stylesheet" href="{{ asset('css/surya-outlet.css') }}?v={{ filemtime(public_path('css/surya-outlet.css')) }}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
@@ -22,7 +22,7 @@
 <div class="main surya-workspace-main">
     @include('surya.partials.header')
     <main class="content surya-content">
-        @include('surya.partials.page-heading', ['title' => 'Detail Outlet', 'description' => $activeTab === 'digipos' ? 'Penjualan dan transaksi outlet Digipos.' : 'Visit dan transaksi outlet non-Digipos.'])
+        @include('surya.partials.page-heading', ['title' => 'RS Fundamental', 'description' => $activeTab === 'digipos' ? 'Penjualan dan transaksi outlet Digipos.' : 'Visit dan transaksi outlet non-Digipos.'])
         <div class="outlet-summary"><span class="count">{{ number_format($activeTab === 'digipos' ? $outletCount : $nonDigiposCount) }} outlet</span>@if($activeTab === 'digipos')<span>Cutoff ST SA/PV: <strong>{{ $salesCutoffDate }}</strong></span>@endif</div>
         <nav class="outlet-tabs" aria-label="Jenis outlet"><a class="outlet-tab {{ $activeTab === 'digipos' ? 'active' : '' }}" href="{{ route('surya.outlet-detail', ['tab' => 'digipos']) }}"><i class="fas fa-store"></i> Outlet Digipos <span>{{ number_format($outletCount) }}</span></a><a class="outlet-tab {{ $activeTab === 'non-digipos' ? 'active' : '' }}" href="{{ route('surya.outlet-detail', ['tab' => 'non-digipos']) }}"><i class="fas fa-shop"></i> Outlet Non-Digipos <span>{{ number_format($nonDigiposCount) }}</span></a></nav>
         <form class="filters outlet-filter-form {{ $activeTab === 'non-digipos' ? 'non-digipos' : '' }}" method="get" action="{{ route('surya.outlet-detail') }}">
@@ -38,7 +38,7 @@
             <button class="btn" type="submit"><i class="fas fa-magnifying-glass"></i>&nbsp; Tampilkan</button>
             <a class="btn" href="{{ route('surya.outlet-detail.export', ['q' => $search, 'tap' => $selectedTap, 'sf' => $selectedSf, 'pjp' => $selectedPjp, 'sales_cutoff' => $salesCutoffValue, 'columns'=>request('columns',[]), 'exclude'=>request('exclude',[]), 'sort'=>request('sort'), 'direction'=>request('direction')]) }}"><i class="fas fa-file-excel"></i>&nbsp; Export Excel</a>
         </form>
-        @if($activeTab === 'digipos')<p class="outlet-metrics-note">CVM–RENEWAL BYU–Biometrik: data terbaru bulan terpilih · —: belum tersedia.</p>@endif
+        @if($activeTab === 'digipos')<p class="outlet-metrics-note">CVM–Sub-CVM mengikuti tanggal transaksi terakhir pada upload: <strong>{{ $cvmCutoffDate ?? '–' }}</strong> · ST SA/PV mengikuti cutoff: <strong>{{ $salesCutoffDate }}</strong> · —: belum tersedia.</p>@endif
         @if($activeTab === 'digipos')
         <section id="outlet-sales-summary" class="outlet-insight" data-summary-owner="{{ auth()->id() }}" data-summary-url="{{ route('surya.outlet-detail.sales-summary') }}" data-summary-download-url="{{ route('surya.outlet-detail.sales-summary.download') }}">
             <header class="outlet-insight-heading"><div><h2>Outlet Aktif</h2><p>Rekap RS aktif tiap metrik dan total outlet PJP per TAP dan kecamatan.</p></div><div class="outlet-insight-actions"><a class="insight-download" data-summary-download href="{{ route('surya.outlet-detail.sales-summary.download', request()->query()) }}"><i class="fas fa-download" aria-hidden="true"></i> Download Excel</a></div></header>

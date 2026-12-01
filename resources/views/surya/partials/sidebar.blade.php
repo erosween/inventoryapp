@@ -25,7 +25,7 @@
         <a href="{{ route('surya.kpi-svp') }}" class="sidebar-link {{ $sidebarPage === 'kpi-svp' ? 'active' : '' }}" @if($sidebarPage === 'kpi-svp') aria-current="page" @endif><i class="fas fa-gauge-high"></i><span>KPI SVP</span></a>
         <a href="{{ route('surya.dashboard', ['panel' => 'outlet']) }}#outlet" class="sidebar-link {{ $sidebarPage === 'dashboard' && $dashboardPanel === 'outlet' ? 'active' : '' }}" @if($sidebarPage === 'dashboard') data-dashboard-tab="outlet" @endif><i class="fas fa-map-location-dot"></i><span>PETA OUTLET</span></a>
         <a href="{{ route('surya.dashboard', ['panel' => 'visit-detail']) }}#visit-detail" class="sidebar-link {{ in_array($sidebarPage, ['dashboard', 'visit-detail', 'visit-report', 'field-reports'], true) && $dashboardPanel === 'visit-detail' ? 'active' : '' }}" @if($sidebarPage === 'dashboard') data-dashboard-tab="visit-detail" @endif><i class="fas fa-clipboard-check"></i><span>DETAIL VISIT</span></a>
-        <a href="{{ route('surya.outlet-detail') }}" class="sidebar-link {{ $sidebarPage === 'outlet-detail' ? 'active' : '' }}"><i class="fas fa-table-list"></i><span>DETAIL OUTLET</span></a>
+        <a href="{{ route('surya.outlet-detail') }}" class="sidebar-link {{ $sidebarPage === 'outlet-detail' ? 'active' : '' }}"><i class="fas fa-table-list"></i><span>RS FUNDAMENTAL</span></a>
         <div class="sidebar-section-label">OPERASIONAL</div>
         <details class="sidebar-taskforce" @if($productTrackingOpen) open @endif>
             <summary class="sidebar-link"><i class="fas fa-barcode"></i><span>PRODUCT TRACKING</span><i class="fas fa-chevron-down taskforce-chevron"></i></summary>

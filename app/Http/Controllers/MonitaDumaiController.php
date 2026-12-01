@@ -158,6 +158,8 @@ class MonitaDumaiController extends Controller
         $canEditOutlet = $this->isSuryaAdminSuper();
         $salesCutoff = $this->outletSalesCutoff($request);
         $salesCutoffDate = $salesCutoff->translatedFormat('d M Y');
+        $cvmCutoff = app(\App\Services\OutletCvmReport::class)->latestTransactionDate($salesCutoff);
+        $cvmCutoffDate = $cvmCutoff?->translatedFormat('d M Y');
         $salesCutoffValue = $salesCutoff->toDateString();
         $salesCutoffMax = now('Asia/Jakarta')->toDateString();
         $outlets = null;
@@ -175,7 +177,7 @@ class MonitaDumaiController extends Controller
         }
 
         return response()->view('surya.outlet-detail', compact(
-            'taps', 'outletCount', 'canEditOutlet', 'salesCutoffDate', 'salesCutoffValue',
+            'taps', 'outletCount', 'canEditOutlet', 'salesCutoffDate', 'cvmCutoffDate', 'salesCutoffValue',
             'salesCutoffMax', 'outlets', 'nonDigiposOutlets', 'selectedTap', 'search', 'perPage',
             'activeTab', 'nonDigiposCount', 'pjpDays', 'sfs', 'selectedPjp', 'selectedSf'
         ))
@@ -379,9 +381,10 @@ class MonitaDumaiController extends Controller
         $current = $nota->totals($monthStart, $cutoff, $ids)->get()->keyBy(fn ($row) => (string)$row->id_outlet);
         $fullPrevious = $nota->totals($previousMonthStart, $previousMonthEnd, $ids, true)->get()->keyBy(fn ($row) => (string)$row->id_outlet);
         $partialPrevious = $nota->totals($previousMonthStart, $previousComparableEnd, $ids, true)->get()->keyBy(fn ($row) => (string)$row->id_outlet);
-        $cvmMetrics = $this->safeOutletDetailSource('surya_outlet_cvm', function () use ($pageIds, $cutoff) {
+        $cvmCutoff = app(\App\Services\OutletCvmReport::class)->latestTransactionDate($cutoff) ?? $cutoff;
+        $cvmMetrics = $this->safeOutletDetailSource('surya_outlet_cvm', function () use ($pageIds, $cvmCutoff) {
             return app(\App\Services\OutletCvmReport::class)
-                ->outletPeriodsQuery($cutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'byu'])
+                ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'byu'])
                 ->whereIn('sales.id_outlet', $pageIds)
                 ->get()
                 ->keyBy(fn ($row) => (string) $row->id_outlet);

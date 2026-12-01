@@ -11,6 +11,21 @@ use Illuminate\Support\Facades\Cache;
 
 class OutletCvmReport
 {
+    public function latestTransactionDate(?Carbon $notAfter = null): ?Carbon
+    {
+        $query = DB::table('surya_outlet_cvm')->max('transaction_date');
+        if ($query === null) {
+            return null;
+        }
+
+        $latest = Carbon::parse($query, 'Asia/Jakarta')->startOfDay();
+        if ($notAfter !== null && $latest->greaterThan($notAfter)) {
+            return $notAfter->copy()->startOfDay();
+        }
+
+        return $latest;
+    }
+
     // Rekap TAP memakai profil outlet yang sudah dibatasi oleh controller. Cache mengikuti kueri
     // profil, cutoff, dan revisi upload.
     public function summary(Builder $profiles, Carbon $cutoff, ?array $metrics = null): array
