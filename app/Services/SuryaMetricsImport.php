@@ -82,6 +82,7 @@ class SuryaMetricsImport
         }
         }
         $batch = [];
+        $datedBiometric = $meta['type'] === 'bio' && count($meta['headers']) === 3;
         $imported = $skipped = 0;
         $now = now();
         foreach ($rows as $row) {
@@ -113,21 +114,19 @@ class SuryaMetricsImport
                 continue;
             }
             $dateColumn = $meta['type'] === 'sales' ? 'transaction_date' : 'metric_date';
-            $batch[isset($meta['snapshot_id']) ? $id : $date.'|'.$id] = array_merge($values, [
+            $rowKey = !isset($meta['snapshot_id']) || $datedBiometric ? $date.'|'.$id : $id;
+            $batch[$rowKey] = array_merge($values, [
                 'id_outlet' => $id, $dateColumn => $date, 'created_at' => $now, 'updated_at' => $now,
             ]);
             $imported++;
         }
         if (isset($meta['snapshot_id'])) {
             $staged = [];
-            foreach ($batch as $values) {
+            foreach ($batch as $rowKey => $values) {
                 $values['created_at'] = $now->toDateTimeString();
                 $values['updated_at'] = $now->toDateTimeString();
                 $values['source_updated_at'] = $values['metric_date'];
                 $values['uploaded_metrics'] = $meta['type'] === 'bio' ? 'bio' : implode(',', self::METRICS);
-                $rowKey = $meta['type'] === 'bio' && count($meta['headers']) === 3
-                    ? $values['metric_date'].'|'.$values['id_outlet']
-                    : $values['id_outlet'];
                 $staged[$rowKey] = ['upload_id'=>$meta['snapshot_id'], 'row_key'=>$rowKey, 'id_outlet'=>$values['id_outlet'], 'data'=>json_encode($values, JSON_THROW_ON_ERROR)];
             }
             foreach (array_chunk(array_values($staged), 100) as $chunk) DB::table('surya_transaction_staging')->upsert($chunk, ['upload_id','row_key'], ['data','id_outlet']);
