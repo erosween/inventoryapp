@@ -158,7 +158,7 @@ class MonitaDumaiController extends Controller
         $canEditOutlet = $this->isSuryaAdminSuper();
         $salesCutoff = $this->outletSalesCutoff($request);
         $salesCutoffDate = $salesCutoff->translatedFormat('d M Y');
-        $cvmCutoffDate = $salesCutoffDate;
+        $cvmCutoffDate = (app(\App\Services\OutletCvmReport::class)->latestTransactionDate($salesCutoff) ?? $salesCutoff)->translatedFormat('d M Y');
         $salesCutoffValue = $salesCutoff->toDateString();
         $salesCutoffMax = now('Asia/Jakarta')->toDateString();
         $outlets = null;
