@@ -1,8 +1,9 @@
 {{-- Outlet aktif per wilayah. Rate memakai jumlah outlet terjadwal PJP sebagai penyebut. --}}
 <div class="outlet-insight-meta">
-    <strong>Outlet Aktif</strong>
+    <strong>{{ $insight['mode'] === 'transactions' ? 'Transaksi' : 'Outlet Aktif' }}</strong>
     <span>Semua metrik: FM-1 bulan penuh · M-1 dan MTD mengikuti cutoff {{ $insight['cutoff']->format('d M Y') }}</span>
-    <span>Ambang aktif: PV 40 · SA 5 · CVM 11 · Sub-CVM 5 · Biometrik 1</span>
+    @if($insight['mode'] === 'active')<span>Ambang aktif: PV 40 · SA 5 · CVM 11 · Sub-CVM 5 · Biometrik 1</span>@else<span>Nilai = total transaksi pada periode.</span>@endif
+    @foreach($insight['updates'] as $label => $date)<span>{{ $label }} update: {{ $date ? \Carbon\Carbon::parse($date)->translatedFormat('d M Y') : '—' }}</span>@endforeach
     <span>{{ number_format($insight['outletCount']) }} outlet sesuai filter</span>
 </div>
 @foreach(['tap'=>'Summary per TAP','district'=>'Summary per Kecamatan'] as $type=>$title)

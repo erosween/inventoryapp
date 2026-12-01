@@ -25,7 +25,7 @@ class OutletSalesInsight
         'BAGAN BATU', 'BAGAN SIAPI-API', 'UJUNG TANJUNG',
     ];
 
-    public function data($outlets, Carbon $cutoff): array
+    public function data($outlets, Carbon $cutoff, string $mode = 'active'): array
     {
         $outlets = $outlets->keyBy(fn ($outlet) => (string) $outlet->id_outlet);
         $monthStart = $cutoff->copy()->startOfMonth();
@@ -80,8 +80,8 @@ class OutletSalesInsight
             }
         }
 
-        $tapRows = $this->aggregate($outlets, $activity, 'tap');
-        $districtRows = $this->aggregate($outlets, $activity, 'kecamatan');
+        $tapRows = $this->aggregate($outlets, $activity, 'tap', $mode);
+        $districtRows = $this->aggregate($outlets, $activity, 'kecamatan', $mode);
         $grand = $this->sumRows($tapRows, 'Grand Total');
         $clusters = [];
         foreach ([
@@ -92,11 +92,16 @@ class OutletSalesInsight
             if ($rows !== []) $clusters[] = $this->sumRows($rows, $name) + ['cluster' => true];
         }
 
-        return compact('cutoff', 'cvmCutoff', 'previousEnd', 'tapRows', 'districtRows', 'grand', 'clusters')
+        $updates = [
+            'ST SA / PV' => DB::table('surya_outlet_sales_history')->max('transaction_date'),
+            'CVM / Sub-CVM' => DB::table('surya_outlet_cvm')->max('transaction_date'),
+            'Biometrik' => DB::table('surya_biometrik')->max('metric_date'),
+        ];
+        return compact('cutoff', 'cvmCutoff', 'previousEnd', 'tapRows', 'districtRows', 'grand', 'clusters', 'mode', 'updates')
             + ['outletCount' => $outlets->count(), 'groups' => self::GROUPS];
     }
 
-    private function aggregate($outlets, array $activity, string $areaColumn): array
+    private function aggregate($outlets, array $activity, string $areaColumn, string $mode = 'active'): array
     {
         $groups = [];
         foreach ($outlets as $id => $outlet) {
@@ -112,7 +117,9 @@ class OutletSalesInsight
             foreach (self::GROUPS as $metric => $config) {
                 foreach (['fm1', 'm1', 'mtd'] as $period) {
                     $amount = (int) ($activity[(string) $id][$metric][$period] ?? 0);
-                    if ($amount >= $config['threshold']) $groups[$key]['values'][$metric][$period]++;
+                    $groups[$key]['values'][$metric][$period] += $mode === 'transactions'
+                        ? $amount
+                        : (int) ($amount >= $config['threshold']);
                 }
             }
         }

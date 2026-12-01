@@ -244,8 +244,9 @@ class MonitaDumaiController extends Controller
         $options=$service->options($request);unset($options['sort'],$options['direction']);
         $base=$this->outletDetailBaseQuery($this->suryaTapScopes(),trim((string)$request->input('tap')),trim((string)$request->input('q')),trim((string)$request->input('pjp')),trim((string)$request->input('sf')));
         $cutoff=$this->outletSalesCutoff($request);
+        $mode = $request->input('mode') === 'transactions' ? 'transactions' : 'active';
         $outlets=$service->query($base,$cutoff,$options)->select('id_outlet','tap','kecamatan','pjp')->get();
-        $insight=app(\App\Services\OutletSalesInsight::class)->data($outlets,$cutoff);
+        $insight=app(\App\Services\OutletSalesInsight::class)->data($outlets,$cutoff,$mode);
         if ($request->routeIs('surya.outlet-detail.sales-summary.download')) {
             return \Maatwebsite\Excel\Facades\Excel::download(
                 new \App\Exports\OutletSalesInsightExport($insight),
@@ -469,6 +470,16 @@ class MonitaDumaiController extends Controller
 
     protected function outletSalesCutoff(Request $request): Carbon
     {
+        $month = trim((string) $request->input('period_month'));
+        if ($month !== '') {
+            try {
+                $selected = Carbon::createFromFormat('!Y-m', $month, 'Asia/Jakarta')->endOfMonth();
+                $today = now('Asia/Jakarta')->startOfDay();
+                return $selected->greaterThan($today) ? $today : $selected;
+            } catch (\Throwable $e) {
+                // Fall through to legacy daily cutoff handling.
+            }
+        }
         $value = trim((string) $request->input('sales_cutoff'));
         if ($value === '') {
             return \App\Support\OutletSalesCutoff::latest();
