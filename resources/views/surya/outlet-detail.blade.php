@@ -117,7 +117,7 @@ const canEditOutlet=@json($canEditOutlet);if(canEditOutlet){const modal=document
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     window.addEventListener('pageshow', restoreScroll, { once: true });
     document.addEventListener('click', (event) => {
-        const link = event.target.closest('.insight-mode-switch a, .outlet-filter-form a, .pagination a, .page-size a');
+        const link = event.target.closest('.outlet-filter-form a, .pagination a, .page-size a');
         if (link && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) saveScroll();
     }, true);
     document.addEventListener('submit', (event) => {
@@ -147,7 +147,7 @@ const canEditOutlet=@json($canEditOutlet);if(canEditOutlet){const modal=document
         } finally { delete link.dataset.loading; }
     };
     document.addEventListener('click', (event) => {
-        const link = event.target.closest('.outlet-tabs .outlet-tab');
+        const link = event.target.closest('.outlet-tabs .outlet-tab, .insight-mode-switch a');
         if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         loadOutletTab(link);
