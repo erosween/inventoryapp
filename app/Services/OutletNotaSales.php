@@ -37,7 +37,7 @@ class OutletNotaSales
     public function totals(Carbon $start, Carbon $end, ?array $ids = null, bool $historical = false)
     {
         if (in_array($start->format('Y-m'), $this->historyMonths(), true)
-            || ($historical && $start->format('Y-m') !== '2026-10')) {
+            || ($historical && $start->format('Y-m') === '2026-10')) {
             return DB::query()->fromSub($this->historyRows($start, $end, $ids), 'history')
                 ->select('id_outlet')->selectRaw('SUM(sa) AS sa, SUM(pv) AS pv')->groupBy('id_outlet');
         }
