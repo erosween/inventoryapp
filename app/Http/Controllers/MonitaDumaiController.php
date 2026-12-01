@@ -391,15 +391,8 @@ class MonitaDumaiController extends Controller
                 ->get()
                 ->keyBy(fn ($row) => (string) $row->id_outlet);
         });
-        $uploadedMetrics = $this->safeOutletDetailSource('surya_daily_metrics', function () use ($pageIds, $cutoff, $monthStart, $previousMonthStart, $previousMonthEnd, $previousComparableEnd) {
-            return \Illuminate\Support\Facades\DB::table('surya_biometrik')
-                ->whereIn('id_outlet', $pageIds)
-                ->whereBetween('metric_date', [$previousMonthStart->toDateString(), $cutoff->toDateString()])
-                ->select('id_outlet')
-                ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_fm1', [$previousMonthStart->toDateString(), $previousMonthEnd->toDateString()])
-                ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_m1', [$previousMonthStart->toDateString(), $previousComparableEnd->toDateString()])
-                ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_m', [$monthStart->toDateString(), $cutoff->toDateString()])
-                ->groupBy('id_outlet')->get()->keyBy(fn ($row) => (string) $row->id_outlet);
+        $uploadedMetrics = $this->safeOutletDetailSource('surya_biometrik', function () use ($pageIds, $cutoff) {
+            return app(\App\Services\SuryaBiometricReport::class)->periods($cutoff, $pageIds->all());
         });
 
         $consignmentQuery = $pageIds->isNotEmpty() ? app(\App\Services\OutletConsignmentQuantities::class)->query() : null;
@@ -442,7 +435,7 @@ class MonitaDumaiController extends Controller
             } else {
                 $fm1 = (int) ($bioMetric->bio_fm1 ?? 0);
                 $m1 = (int) ($bioMetric->bio_m1 ?? 0);
-                $mtd = (int) ($bioMetric->bio_m ?? 0);
+                $mtd = (int) ($bioMetric->bio_mtd ?? 0);
                 $row->biometrik_fm1 = $fm1;
                 $row->biometrik_m1 = $m1;
                 $row->biometrik_mtd = $mtd;
@@ -2189,7 +2182,8 @@ class MonitaDumaiController extends Controller
             ->orderByDesc('metric_date')
             ->get()
             ->groupBy(fn ($row) => (string) $row->id_outlet);
-        $data = $data->map(function ($row) use ($currentByOutlet, $fullPreviousByOutlet, $partialPreviousByOutlet, $cvmMetricsByOutlet, $metricRowsByOutlet, $salesCutoff, $currentStart) {
+        $biometricByOutlet = app(\App\Services\SuryaBiometricReport::class)->periods($salesCutoff, $outletIds);
+        $data = $data->map(function ($row) use ($currentByOutlet, $fullPreviousByOutlet, $partialPreviousByOutlet, $cvmMetricsByOutlet, $metricRowsByOutlet, $biometricByOutlet, $salesCutoff, $currentStart) {
                 $metricRows = $metricRowsByOutlet->get((string) $row->id_outlet, collect());
                 $cvmTransactions = $cvmMetricsByOutlet->get((string) $row->id_outlet);
                 $metric = function (string $name) use ($metricRows) {
@@ -2199,14 +2193,14 @@ class MonitaDumaiController extends Controller
                         return $uploaded === [] || in_array($name, $uploaded, true);
                     });
                 };
-                $bio = $metric('bio');
+                $bio = $biometricByOutlet->get((string) $row->id_outlet);
                 // Map detail follows the same CVM transaction rows as Transaksi Outlet.
                 $row->fm1_digipos = (int) ($cvmTransactions->cvm_fm1 ?? 0); $row->m1_digipos = (int) ($cvmTransactions->cvm_m1 ?? 0); $row->m_digipos = (int) ($cvmTransactions->cvm_mtd ?? 0);
                 $row->m_cvm = $row->m_digipos;
                 $row->fm1_super = (int) ($cvmTransactions->super_seru_fm1 ?? 0); $row->m1_super = (int) ($cvmTransactions->super_seru_m1 ?? 0); $row->m_super = (int) ($cvmTransactions->super_seru_mtd ?? 0);
                 $row->fm1_hot = (int) ($cvmTransactions->hot_promo_fm1 ?? 0); $row->m1_hot = (int) ($cvmTransactions->hot_promo_m1 ?? 0); $row->m_hot = (int) ($cvmTransactions->hot_promo_mtd ?? 0);
                 $row->fm1_comsak = (int) ($cvmTransactions->comsak_fm1 ?? 0); $row->m1_comsak = (int) ($cvmTransactions->comsak_m1 ?? 0); $row->m_comsak = (int) ($cvmTransactions->comsak_mtd ?? 0);
-                $row->fm1_bio = (int) ($bio->bio_fm1 ?? 0); $row->m1_bio = (int) ($bio->bio_m1 ?? 0); $row->m_bio = $bio && $bio->metric_date >= $currentStart->toDateString() ? (int) ($bio->bio_m ?? 0) : 0;
+                $row->fm1_bio = (int) ($bio->bio_fm1 ?? 0); $row->m1_bio = (int) ($bio->bio_m1 ?? 0); $row->m_bio = (int) ($bio->bio_mtd ?? 0);
                 $row->fm1_digital = (int) ($cvmTransactions->digital_fm1 ?? 0); $row->m1_digital = (int) ($cvmTransactions->digital_m1 ?? 0); $row->m_digital = (int) ($cvmTransactions->digital_mtd ?? 0);
                 $row->mom_digipos = $this->metricMom($row->m_digipos, $row->m1_digipos);
                 $row->mom_super = $this->metricMom($row->m_super, $row->m1_super);
@@ -2214,7 +2208,7 @@ class MonitaDumaiController extends Controller
                 $row->mom_comsak = $this->metricMom($row->m_comsak, $row->m1_comsak);
                 $row->mom_bio = $this->metricMom($row->m_bio, $row->m1_bio);
                 $row->tgl_pack = $cvmTransactions->source_updated_at ?? null;
-                $row->tgl_bio = $bio->source_updated_at ?? $bio->metric_date ?? null;
+                $row->tgl_bio = DB::table('surya_biometrik')->where('metric_date', '<=', $salesCutoff->toDateString())->max('metric_date');
                 $sales = $currentByOutlet->get((string) $row->id_outlet);
                 $salesFm1 = $fullPreviousByOutlet->get((string) $row->id_outlet);
                 $salesM1 = $partialPreviousByOutlet->get((string) $row->id_outlet);

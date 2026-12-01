@@ -35,10 +35,7 @@ class OutletColumnFilters {
     if(array_intersect($needed,$groupKeys)===[])continue;
     if(str_starts_with($g,'st_')){$p=substr($g,3);$fm="COALESCE(hf.{$p},0)";$m1="COALESCE(hp.{$p},0)";$m="COALESCE(k.$p,0)";}
     elseif($g==='biometrik'){
-     $bioPeriods=DB::table('surya_biometrik')->whereBetween('metric_date',[$prev->toDateString(),$cutoff->toDateString()])->select('id_outlet')
-      ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_fm1',[$prev->toDateString(),$end->toDateString()])
-      ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_m1',[$prev->toDateString(),$compare->toDateString()])
-      ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_mtd',[$start->toDateString(),$cutoff->toDateString()])->groupBy('id_outlet');
+     $bioPeriods=app(\App\Services\SuryaBiometricReport::class)->periodsQuery($cutoff);
      $q->leftJoinSub($bioPeriods,'b',fn($j)=>$j->on('b.id_outlet','=',$outletId));
      $fm='COALESCE(b.bio_fm1,0)';$m1='COALESCE(b.bio_m1,0)';$m='COALESCE(b.bio_mtd,0)';
     }else{

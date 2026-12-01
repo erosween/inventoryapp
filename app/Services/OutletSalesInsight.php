@@ -66,19 +66,12 @@ class OutletSalesInsight
         }
 
         if ($ids !== []) {
-            $biometrikRows = DB::table('surya_biometrik')
-                ->whereIn('id_outlet', $ids)
-                ->whereBetween('metric_date', [$previousStart->toDateString(), $cutoff->toDateString()])
-                ->select('id_outlet')
-                ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_fm1', [$previousStart->toDateString(), $previousFullEnd->toDateString()])
-                ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_m1', [$previousStart->toDateString(), $previousEnd->toDateString()])
-                ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_m', [$monthStart->toDateString(), $cutoff->toDateString()])
-                ->groupBy('id_outlet')->get()->keyBy(fn ($row) => (string) $row->id_outlet);
+            $biometrikRows = app(SuryaBiometricReport::class)->periods($cutoff, $ids);
             foreach ($biometrikRows as $id => $bio) {
                 $activity[(string) $id]['biometrik'] = [
                     'fm1' => (int) ($bio->bio_fm1 ?? 0),
                     'm1' => (int) ($bio->bio_m1 ?? 0),
-                    'mtd' => (int) ($bio->bio_m ?? 0),
+                    'mtd' => (int) ($bio->bio_mtd ?? 0),
                 ];
             }
         }
