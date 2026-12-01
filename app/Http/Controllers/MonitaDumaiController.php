@@ -400,7 +400,7 @@ class MonitaDumaiController extends Controller
         $consignmentQuery = $pageIds->isNotEmpty() ? app(\App\Services\OutletConsignmentQuantities::class)->query() : null;
         $consignments = $consignmentQuery?->whereIn('consignment.id_outlet', $pageIds)->get()->keyBy('id_outlet') ?? collect();
 
-        return $rows->transform(function ($row) use ($current, $fullPrevious, $partialPrevious, $cvmMetrics, $uploadedMetrics, $consignments) {
+        return $rows->transform(function ($row) use ($current, $fullPrevious, $partialPrevious, $cvmMetrics, $uploadedMetrics, $consignments, $monthStart) {
             $id = (string) $row->id_outlet;
             $sale = $current->get($id);
             $full = $fullPrevious->get($id);
