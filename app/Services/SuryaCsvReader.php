@@ -23,7 +23,7 @@ class SuryaCsvReader
    $columns=array_values(array_intersect($headers,$allowed));$offset=ftell($h);$count=1;$first=null;
    while(($row=fgetcsv($h,0,$delimiter,'"',''))!==false){$count++;if($count>500001)$this->error('Maksimal 500.000 baris data per file.');if(count($row)>count($raw))$this->error('Jumlah kolom melebihi header pada baris '.$count.'.');if($first===null&&array_filter($row,fn($v)=>trim((string)$v)!==''))$first=$row;}
    if($first===null)$this->error('Tidak ada baris data di CSV. Data aktif tidak diganti.');
-   $type=in_array('id_outlet',$headers,true)&&$columns!==[]?'metrics':(count($raw)===4?($kind==='biometrik'?'bio':($this->looksLikeDate($first[0]??'')?'sales':'bio')):null);
+   $type=in_array('id_outlet',$headers,true)&&$columns!==[]?'metrics':(in_array(count($raw),[3,4],true)?($kind==='biometrik'?'bio':($this->looksLikeDate($first[0]??'')?'sales':'bio')):null);
    if($type===null)$this->error('Header tidak dikenali. Gunakan header TRX CVM atau empat kolom Biometrik.');
    if(($type==='bio'?'biometrik':'cvm')!==$kind)$this->error('Nama file tidak sesuai isi. Gunakan cvm untuk TRX CVM dan biometrik untuk Biometrik.');
    if($type==='metrics'&&array_filter($headers,fn($c)=>str_starts_with($c,'bio_')))$this->error('Biometrik harus diupload melalui file biometrik terpisah.');
@@ -41,9 +41,9 @@ class SuryaCsvReader
     if(count($raw)>count($meta['headers']))$this->error('Jumlah kolom tidak sesuai pada baris '.$i.'.');
     $row=[];foreach($meta['headers']as$letter=>$header){$v=(string)($raw[count($row)]??'');if(!mb_check_encoding($v,'UTF-8'))$v=mb_convert_encoding($v,'UTF-8','Windows-1252');$row[$letter]=trim($v);}
     if(!array_filter($row,fn($v)=>$v!=='')){$rows[$i]=$row;continue;}
-    $idColumn=$meta['type']==='sales'?'B':($meta['type']==='bio'?'A':array_search('id_outlet',$meta['headers'],true));
+    $idColumn=$meta['type']==='sales'?'B':($meta['type']==='bio'?(count($meta['headers'])===3?'B':'A'):array_search('id_outlet',$meta['headers'],true));
     $id=$row[$idColumn]??'';if(!preg_match('/^[a-zA-Z0-9_-]{1,255}$/D',$id)||preg_match('/^\d+(?:\.\d+)?[eE][+-]?\d+$/D',$id))$this->error('ID outlet tidak valid pada baris '.$i.'. Simpan ID sebagai teks, bukan notasi ilmiah.');
-    foreach($row as$letter=>&$v){$header=$meta['headers'][$letter];$quantity=$meta['type']==='bio'?in_array($letter,['B','C','D'],true):($meta['type']==='sales'?in_array($letter,['C','D'],true):in_array($header,$meta['columns'],true));if($quantity)$v=$this->quantity($v,$i);if(($meta['type']==='metrics'&&$header==='update'&&$v!=='')||($meta['type']==='sales'&&$letter==='A'))$v=$this->date($v,$i);}
+    foreach($row as$letter=>&$v){$header=$meta['headers'][$letter];$quantity=$meta['type']==='bio'?(count($meta['headers'])===3?in_array($letter,['C'],true):in_array($letter,['B','C','D'],true)):($meta['type']==='sales'?in_array($letter,['C','D'],true):in_array($header,$meta['columns'],true));if($quantity)$v=$this->quantity($v,$i);if(($meta['type']==='bio'&&$letter==='A'&&count($meta['headers'])===3)||($meta['type']==='metrics'&&$header==='update'&&$v!=='')||($meta['type']==='sales'&&$letter==='A'))$v=$this->date($v,$i);}
     unset($v);$rows[$i]=$row;
    }
    return [$rows,ftell($h)];

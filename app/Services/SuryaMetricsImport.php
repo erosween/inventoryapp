@@ -90,9 +90,12 @@ class SuryaMetricsImport
                 $id = trim((string) ($row['B'] ?? ''));
                 $values = ['sa' => max(0, (int) ($row['C'] ?? 0)), 'pv' => max(0, (int) ($row['D'] ?? 0))];
             } elseif ($meta['type'] === 'bio') {
-                $date = $meta['import_date'];
-                $id = trim((string) ($row['A'] ?? ''));
-                $values = ['bio_fm1' => max(0, (int) ($row['B'] ?? 0)), 'bio_m1' => max(0, (int) ($row['C'] ?? 0)), 'bio_m' => max(0, (int) ($row['D'] ?? 0))];
+                $dated = count($meta['headers']) === 3;
+                $date = $dated ? ($row['A'] ?? null) : $meta['import_date'];
+                $id = trim((string) ($row[$dated ? 'B' : 'A'] ?? ''));
+                $values = $dated
+                    ? ['bio_fm1' => 0, 'bio_m1' => 0, 'bio_m' => max(0, (int) ($row['C'] ?? 0))]
+                    : ['bio_fm1' => max(0, (int) ($row['B'] ?? 0)), 'bio_m1' => max(0, (int) ($row['C'] ?? 0)), 'bio_m' => max(0, (int) ($row['D'] ?? 0))];
             } else {
                 $data = [];
                 foreach ($meta['headers'] as $letter => $name) {
