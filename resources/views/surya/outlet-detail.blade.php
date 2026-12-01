@@ -28,6 +28,7 @@
         @if($activeTab === 'digipos')
         <form class="filters outlet-filter-form" method="get" action="{{ route('surya.outlet-detail') }}">
             <input type="hidden" name="tab" value="{{ $activeTab }}">
+            <input type="hidden" name="mode" value="{{ request('mode') === 'transactions' ? 'transactions' : 'active' }}">
             @include('surya.partials.outlet-date-filter')
             <button class="btn" type="submit"><i class="fas fa-magnifying-glass"></i>&nbsp; Tampilkan</button>
             <a class="btn" href="{{ route('surya.outlet-detail.export', ['sales_cutoff' => $salesCutoffValue]) }}"><i class="fas fa-file-excel"></i>&nbsp; Export Excel</a>
