@@ -45,7 +45,7 @@
         <link rel="stylesheet" href="{{ asset('css/surya-outlet-insight.css') }}?v={{ filemtime(public_path('css/surya-outlet-insight.css')) }}">
         <script src="{{ asset('js/surya-outlet-insight.js') }}?v={{ filemtime(public_path('js/surya-outlet-insight.js')) }}" defer></script>
         @php
-            $groups = ['st_sa' => ['label' => 'ST SA', 'class' => 'sales'], 'st_pv' => ['label' => 'ST PV', 'class' => 'sales'], 'cvm' => ['label' => 'CVM', 'class' => 'upload'], 'super_seru' => ['label' => 'Super Seru', 'class' => 'upload'], 'comsak' => ['label' => 'Comsak', 'class' => 'upload'], 'hot_promo' => ['label' => 'Hot Promo', 'class' => 'upload'], 'renewal_byu' => ['label' => 'RENEWAL BYU', 'class' => 'upload'], 'biometrik' => ['label' => 'Biometrik', 'class' => 'upload']];
+            $groups = ['st_sa' => ['label' => 'ST SA', 'class' => 'sales'], 'st_pv' => ['label' => 'ST PV', 'class' => 'sales'], 'cvm' => ['label' => 'CVM', 'class' => 'upload'], 'super_seru' => ['label' => 'Super Seru', 'class' => 'upload'], 'comsak' => ['label' => 'Comsak', 'class' => 'upload'], 'hot_promo' => ['label' => 'Hot Promo', 'class' => 'upload'], 'insak' => ['label' => 'Insak', 'class' => 'upload'], 'renewal_byu' => ['label' => 'RENEWAL BYU', 'class' => 'upload'], 'biometrik' => ['label' => 'Biometrik', 'class' => 'upload']];
             $consignmentColumns = \App\Services\OutletConsignmentQuantities::COLUMNS;
             $periods = ['fm1' => 'FM1', 'm1' => 'M1', 'mtd' => 'MTD', 'gap' => 'Gap MoM', 'mom_pct' => '%MoM'];
             $paginator = $activeTab === 'digipos' ? $outlets : $nonDigiposOutlets;

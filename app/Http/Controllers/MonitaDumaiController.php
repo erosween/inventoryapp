@@ -253,7 +253,7 @@ class MonitaDumaiController extends Controller
                 'Outlet_Aktif_PV_'.$cutoff->format('Y-m-d').'.xlsx'
             );
         }
-        $cacheKey='surya:outlet-sales-summary:v4:'.hash('sha256',json_encode([
+        $cacheKey='surya:outlet-sales-summary:v5:'.hash('sha256',json_encode([
             'user'=>(int) $request->user()->id,
             'scope'=>$this->suryaTapScopes(),
             'query'=>$request->query(),
@@ -398,7 +398,7 @@ class MonitaDumaiController extends Controller
         $cvmCutoff = app(\App\Services\OutletCvmReport::class)->outletPeriodCutoff($cutoff);
         $cvmMetrics = $this->safeOutletDetailSource('surya_outlet_cvm', function () use ($pageIds, $cvmCutoff) {
             return app(\App\Services\OutletCvmReport::class)
-                ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'byu'])
+                ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'insak', 'byu'])
                 ->whereIn('sales.id_outlet', $pageIds)
                 ->get()
                 ->keyBy(fn ($row) => (string) $row->id_outlet);
@@ -431,7 +431,7 @@ class MonitaDumaiController extends Controller
                 $row->{$stock . '_gap'} = $mtd - $m1;
                 $row->{$stock . '_mom_pct'} = $m1 === 0 ? null : (($mtd / $m1) - 1) * 100;
             }
-            foreach (['cvm' => 'cvm', 'super_seru' => 'super_seru', 'comsak' => 'comsak', 'hot_promo' => 'hot_promo', 'renewal_byu' => 'byu'] as $alias => $column) {
+            foreach (['cvm' => 'cvm', 'super_seru' => 'super_seru', 'comsak' => 'comsak', 'hot_promo' => 'hot_promo', 'insak' => 'insak', 'renewal_byu' => 'byu'] as $alias => $column) {
                 $fm1 = $cvm?->{$column.'_fm1'} === null ? null : (int) $cvm->{$column.'_fm1'};
                 $m1 = $cvm?->{$column.'_m1'} === null ? null : (int) $cvm->{$column.'_m1'};
                 $mtd = $cvm?->{$column.'_mtd'} === null ? null : (int) $cvm->{$column.'_mtd'};

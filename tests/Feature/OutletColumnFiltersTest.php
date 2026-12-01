@@ -25,7 +25,7 @@ class OutletColumnFiltersTest extends TestCase {
  private function query(array$o,?string$facet=null){$s=app(OutletColumnFilters::class);return $s->query(DB::table('appsdumais as outlet')->where('outlet.tap','DUMAI'),Carbon::parse('2026-10-26'),$o,$facet);}
  public function test_all_cvm_mtd_filters_use_the_selected_month_and_tap_scope():void
  {
-  $metrics=['cvm','super_seru','comsak','hot_promo','byu'];
+  $metrics=['cvm','super_seru','comsak','hot_promo','insak','byu'];
   Schema::create('surya_outlet_cvm',function(Blueprint $table) use ($metrics){
    $table->string('id_outlet');$table->date('transaction_date');
    foreach($metrics as $metric)$table->integer($metric);
@@ -36,7 +36,7 @@ class OutletColumnFiltersTest extends TestCase {
   $report=app(\App\Services\OutletCvmReport::class);
   $this->assertSame('2026-10-24',$report->outletPeriodCutoff(Carbon::parse('2026-10-26'))->toDateString());
   $this->assertSame('2026-12-15',$report->outletPeriodCutoff(Carbon::parse('2026-12-15'))->toDateString());
-  foreach(['cvm','super_seru','comsak','hot_promo','renewal_byu'] as $group){
+  foreach(['cvm','super_seru','comsak','hot_promo','insak','renewal_byu'] as $group){
    $key=$group.'_mtd';$options=['sort'=>$key,'direction'=>'desc'];
    $this->assertSame(['A','B'],app(OutletColumnFilters::class)->order($this->query($options),$options)->pluck('id_outlet')->all());
    $this->assertSame(['A'],$this->query(['columns'=>[$key=>['7']]])->pluck('id_outlet')->all());

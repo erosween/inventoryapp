@@ -36,7 +36,7 @@ class SuryaOutletDetailExport implements FromCollection, WithHeadings, WithMappi
             $row->kategori_outlet ?? 'Reguler',
         ];
 
-        foreach (['st_sa', 'st_pv', 'cvm', 'super_seru', 'comsak', 'hot_promo', 'byu', 'biometrik'] as $metric) {
+        foreach (['st_sa', 'st_pv', 'cvm', 'super_seru', 'comsak', 'hot_promo', 'insak', 'renewal_byu', 'biometrik'] as $metric) {
             foreach (['fm1', 'm1', 'mtd', 'gap', 'mom_pct'] as $period) {
                 $values[] = $row->{$metric.'_'.$period} ?? 0;
             }
@@ -52,7 +52,7 @@ class SuryaOutletDetailExport implements FromCollection, WithHeadings, WithMappi
     public function headings(): array
     {
         $headings = ['ID Outlet', 'Nama Outlet', 'Kecamatan', 'SF', 'TAP', 'Hari PJP', 'Kategori Outlet'];
-        foreach (['ST SA', 'ST PV', 'CVM', 'Super Seru', 'Comsak', 'Hot Promo', 'Renewal BYU', 'Biometrik'] as $metric) {
+        foreach (['ST SA', 'ST PV', 'CVM', 'Super Seru', 'Comsak', 'Hot Promo', 'Insak', 'Renewal BYU', 'Biometrik'] as $metric) {
             foreach (['FM1', 'M1', 'MTD', 'Gap MoM', '%MoM'] as $period) {
                 $headings[] = "{$metric} {$period}";
             }
@@ -82,7 +82,7 @@ class SuryaOutletDetailExport implements FromCollection, WithHeadings, WithMappi
             'alignment' => ['horizontal' => 'center', 'vertical' => 'center'],
         ]);
         $sheet->getRowDimension(1)->setRowHeight(24);
-        foreach (['L', 'Q', 'V', 'AA', 'AF', 'AK', 'AP', 'AU'] as $column) {
+        foreach (['L', 'Q', 'V', 'AA', 'AF', 'AK', 'AP', 'AU', 'AZ'] as $column) {
             $sheet->getStyle("{$column}2:{$column}{$lastRow}")->getNumberFormat()->setFormatCode('0.0"%"');
         }
         $sheet->getColumnDimension('A')->setWidth(16);

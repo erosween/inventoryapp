@@ -42,7 +42,7 @@ class SuryaOutletStreamingWorkbook
         $writer->addRow(Row::fromValues($this->detailHeadings(), $this->headerStyle()));
         $percentageStyle = (new Style())->setFormat('0.0"%"');
         $percentageColumns = [];
-        for ($column = 11; $column <= 46; $column += 5) {
+        for ($column = 11; $column <= 51; $column += 5) {
             $percentageColumns[$column] = $percentageStyle;
         }
 
@@ -58,7 +58,7 @@ class SuryaOutletStreamingWorkbook
                 $row->kategori_outlet ?? 'Reguler',
             ];
 
-            foreach (['st_sa', 'st_pv', 'cvm', 'super_seru', 'comsak', 'hot_promo', 'byu', 'biometrik'] as $metric) {
+            foreach (['st_sa', 'st_pv', 'cvm', 'super_seru', 'comsak', 'hot_promo', 'insak', 'renewal_byu', 'biometrik'] as $metric) {
                 foreach (['fm1', 'm1', 'mtd', 'gap', 'mom_pct'] as $period) {
                     $values[] = $row->{$metric.'_'.$period} ?? 0;
                 }
@@ -103,7 +103,7 @@ class SuryaOutletStreamingWorkbook
     private function detailHeadings(): array
     {
         $headings = ['ID Outlet', 'Nama Outlet', 'Kecamatan', 'SF', 'TAP', 'Hari PJP', 'Kategori Outlet'];
-        foreach (['ST SA', 'ST PV', 'CVM', 'Super Seru', 'Comsak', 'Hot Promo', 'Renewal BYU', 'Biometrik'] as $metric) {
+        foreach (['ST SA', 'ST PV', 'CVM', 'Super Seru', 'Comsak', 'Hot Promo', 'Insak', 'Renewal BYU', 'Biometrik'] as $metric) {
             foreach (['FM1', 'M1', 'MTD', 'Gap MoM', '%MoM'] as $period) {
                 $headings[] = "{$metric} {$period}";
             }

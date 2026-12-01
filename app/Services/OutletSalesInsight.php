@@ -16,6 +16,7 @@ class OutletSalesInsight
         'super_seru' => ['label' => 'Super Seru', 'threshold' => 5],
         'comsak' => ['label' => 'Comsak', 'threshold' => 5],
         'hot_promo' => ['label' => 'Hot Promo', 'threshold' => 5],
+        'insak' => ['label' => 'Insak', 'threshold' => 5],
         'renewal_byu' => ['label' => 'Renewal BYU', 'threshold' => 5],
         'biometrik' => ['label' => 'Biometrik', 'threshold' => 1],
     ];
@@ -53,12 +54,12 @@ class OutletSalesInsight
         // update (e.g. 29 Nov => M-1 through 29 Oct), while FM-1 remains full.
         $cvmCutoff = app(OutletCvmReport::class)->outletPeriodCutoff($cutoff);
         $cvmRows = app(OutletCvmReport::class)
-            ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'byu'])
+            ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'insak', 'byu'])
             ->whereIn('sales.id_outlet', $ids)
             ->get();
         foreach ($cvmRows as $row) {
             foreach (['fm1', 'm1', 'mtd'] as $period) {
-                foreach (['cvm', 'super_seru', 'comsak', 'hot_promo'] as $metric) {
+                foreach (['cvm', 'super_seru', 'comsak', 'hot_promo', 'insak'] as $metric) {
                     $activity[(string) $row->id_outlet][$metric][$period] = (int) ($row->{$metric.'_'.$period} ?? 0);
                 }
                 $activity[(string) $row->id_outlet]['renewal_byu'][$period] = (int) ($row->{'byu_'.$period} ?? 0);
