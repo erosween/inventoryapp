@@ -49,9 +49,12 @@ class OutletCvmImport
                     if (!array_filter($values, fn ($value) => $value !== '')) {
                         continue;
                     }
-                    if (count($values) !== count($header)) {
+                    if (count($values) > count($header)) {
                         $this->fail("Jumlah kolom salah pada baris {$line}.");
                     }
+                    // CSV dengan nilai kosong di kolom paling belakang boleh
+                    // terbaca tanpa field terakhir oleh sebagian reader.
+                    $values = array_pad($values, count($header), '');
 
                     $row = array_combine($header, $values);
                     $date = $this->parseDate($row['tanggal'], $today, $line);
