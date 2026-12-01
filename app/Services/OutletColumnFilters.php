@@ -35,11 +35,12 @@ class OutletColumnFilters {
     if(array_intersect($needed,$groupKeys)===[])continue;
     if(str_starts_with($g,'st_')){$p=substr($g,3);$fm="COALESCE(hf.{$p},0)";$m1="COALESCE(hp.{$p},0)";$m="COALESCE(k.$p,0)";}
     elseif($g==='biometrik'){
-     $alias='b';
-     $q->leftJoin('surya_biometrik as b',fn($j)=>$j->on('b.id_outlet','=',$outletId)->whereBetween('b.metric_date',$metricMonth));
-     $column='bio';$marker = DB::getDriverName()==='sqlite' ? "(',' || COALESCE($alias.uploaded_metrics,'') || ',')" : "CONCAT(',',COALESCE($alias.uploaded_metrics,''),',')";
-     $available="($alias.id_outlet IS NOT NULL AND ($alias.uploaded_metrics IS NULL OR $alias.uploaded_metrics='' OR $marker LIKE '%,$column,%'))";
-     $fm="CASE WHEN $available THEN COALESCE($alias.{$column}_fm1,0) ELSE NULL END";$m1="CASE WHEN $available THEN COALESCE($alias.{$column}_m1,0) ELSE NULL END";$m="CASE WHEN $available THEN COALESCE($alias.{$column}_m,0) ELSE NULL END";
+     $bioPeriods=DB::table('surya_biometrik')->whereBetween('metric_date',[$prev->toDateString(),$cutoff->toDateString()])->select('id_outlet')
+      ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_fm1',[$prev->toDateString(),$end->toDateString()])
+      ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_m1',[$prev->toDateString(),$compare->toDateString()])
+      ->selectRaw('SUM(CASE WHEN metric_date BETWEEN ? AND ? THEN bio_m ELSE 0 END) AS bio_mtd',[$start->toDateString(),$cutoff->toDateString()])->groupBy('id_outlet');
+     $q->leftJoinSub($bioPeriods,'b',fn($j)=>$j->on('b.id_outlet','=',$outletId));
+     $fm='COALESCE(b.bio_fm1,0)';$m1='COALESCE(b.bio_m1,0)';$m='COALESCE(b.bio_mtd,0)';
     }else{
      $column=['super_seru'=>'super_seru','renewal_byu'=>'byu'][$g]??$g;
      if(!isset($cvmPeriods)){
