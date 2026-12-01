@@ -1048,7 +1048,7 @@ class MonitaDumaiController extends Controller
                     'pjp_total' => $pjpTotal,
                     'actual_call' => $actualCall,
                     'pjp_actual_call' => $pjpActualCall,
-                    'visit_percentage' => $pjpTotal > 0 ? round(($pjpActualCall / $pjpTotal) * 100, 1) : 0,
+                    'visit_percentage' => $pjpTotal > 0 ? round(($actualCall / $pjpTotal) * 100, 1) : 0,
                     'effective_call' => $effectiveOutlets->count(),
                     'non_pjp' => $nonPjp,
                     'non_buying' => $nonBuying,
