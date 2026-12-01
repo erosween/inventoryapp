@@ -8,6 +8,11 @@ class OutletSalesInsightExport implements WithMultipleSheets
     public function __construct(private readonly array $insight) {}
     public function sheets(): array
     {
-        return [new OutletSalesInsightSheet($this->insight,'tap'),new OutletSalesInsightSheet($this->insight,'district')];
+        $sheets = [new OutletSalesInsightSheet($this->insight, 'tap')];
+        if (!($this->insight['nonPjp'] ?? false)) {
+            $sheets[] = new OutletSalesInsightSheet($this->insight, 'sf');
+        }
+        $sheets[] = new OutletSalesInsightSheet($this->insight, 'district');
+        return $sheets;
     }
 }

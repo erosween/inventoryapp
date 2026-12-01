@@ -15,20 +15,29 @@ class OutletSalesInsightSheet implements FromArray, WithHeadings, WithTitle, Wit
 
     public function __construct(private readonly array $insight, private readonly string $type)
     {
-        $this->rows = $type === 'tap'
-            ? array_merge($insight['tapRows'], $insight['clusters'])
-            : $insight['districtRows'];
+        $rows = match ($type) {
+            'tap' => array_merge($insight['tapRows'], $insight['clusters']),
+            'sf' => $insight['sfRows'],
+            default => $insight['districtRows'],
+        };
+        $this->rows = [];
+        foreach (collect($rows)->groupBy('partition') as $partition => $items) {
+            if ($partition !== '') {
+                $this->rows[] = ['divider' => ($type === 'sf' ? 'TAP · ' : 'Cluster · ').$partition];
+            }
+            array_push($this->rows, ...$items->all());
+        }
         $this->rows[] = $insight['grand'] + ['grand' => true];
     }
 
     public function title(): string
     {
-        return $this->type === 'tap' ? 'Summary TAP' : 'Summary Kecamatan';
+        return match ($this->type) {'tap' => 'Summary TAP', 'sf' => 'Summary Sales Force', default => 'Summary Kecamatan'};
     }
 
     public function headings(): array
     {
-        $area = $this->type === 'tap' ? 'TAP' : 'Kecamatan';
+        $area = match ($this->type) {'tap' => 'TAP', 'sf' => 'Sales Force', default => 'Kecamatan'};
         $nonPjp = $this->insight['nonPjp'] ?? false;
         $groups = [$area, $nonPjp ? 'Outlet' : 'PJP'];
         $periods = ['', ''];
@@ -48,6 +57,7 @@ class OutletSalesInsightSheet implements FromArray, WithHeadings, WithTitle, Wit
     public function array(): array
     {
         return array_map(function (array $row): array {
+            if (isset($row['divider'])) return [$row['divider']];
             $values = [$row['area'], $row['pjp']];
             foreach ($this->insight['groups'] as $metric => $_) {
                 $fm1 = $row['values'][$metric]['fm1'];
@@ -102,6 +112,15 @@ class OutletSalesInsightSheet implements FromArray, WithHeadings, WithTitle, Wit
             'font' => ['bold' => true, 'color' => ['rgb' => '174E95']],
             'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => 'EAF3FF']],
         ]);
+        foreach ($this->rows as $index => $row) {
+            if (isset($row['divider'])) {
+                $line = 5 + $index;
+                $sheet->getStyle("A{$line}:{$lastColumn}{$line}")->applyFromArray([
+                    'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+                    'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '344054']],
+                ]);
+            }
+        }
         return [];
     }
 }

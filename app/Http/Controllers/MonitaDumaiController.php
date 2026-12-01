@@ -258,14 +258,14 @@ class MonitaDumaiController extends Controller
         $base=$this->outletDetailBaseQuery($this->suryaTapScopes(),trim((string)$request->input('tap')),trim((string)$request->input('q')),trim((string)$request->input('pjp')),trim((string)$request->input('sf')), $nonPjp ? $cutoff : null);
         $mode = $request->input('mode') === 'transactions' ? 'transactions' : 'active';
         if ($request->routeIs('surya.outlet-detail.sales-summary.download')) {
-            $outlets=$service->query($base,$cutoff,$options,null,$nonPjp)->select('id_outlet','tap','kecamatan','pjp')->get();
+            $outlets=$service->query($base,$cutoff,$options,null,$nonPjp)->select('id_outlet','tap','kecamatan','pjp','sf')->get();
             $insight=app(\App\Services\OutletSalesInsight::class)->data($outlets,$cutoff,$mode,$nonPjp);
             return \Maatwebsite\Excel\Facades\Excel::download(
                 new \App\Exports\OutletSalesInsightExport($insight),
                 ($nonPjp ? 'Digipos_Non_PJP_' : 'Outlet_Aktif_PV_').$cutoff->format('Y-m-d').'.xlsx'
             );
         }
-        $cacheKey='surya:outlet-sales-summary:v5:'.hash('sha256',json_encode([
+        $cacheKey='surya:outlet-sales-summary:v6:'.hash('sha256',json_encode([
             'user'=>(int) $request->user()->id,
             'scope'=>$this->suryaTapScopes(),
             'query'=>$request->query(),
@@ -273,7 +273,7 @@ class MonitaDumaiController extends Controller
             'cutoff'=>$cutoff->toDateString(),
         ],JSON_THROW_ON_ERROR));
         $html=Cache::remember($cacheKey,now()->addSeconds(60),function () use ($service,$base,$cutoff,$options,$mode,$nonPjp) {
-            $outlets=$service->query($base,$cutoff,$options,null,$nonPjp)->select('id_outlet','tap','kecamatan','pjp')->get();
+            $outlets=$service->query($base,$cutoff,$options,null,$nonPjp)->select('id_outlet','tap','kecamatan','pjp','sf')->get();
             $insight=app(\App\Services\OutletSalesInsight::class)->data($outlets,$cutoff,$mode,$nonPjp);
             return view('surya.partials.outlet-sales-insight',compact('insight'))->render();
         });

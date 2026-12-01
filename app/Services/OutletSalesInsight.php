@@ -25,6 +25,10 @@ class OutletSalesInsight
         'DUMAI', 'DURI', 'BENGKALIS', 'RUPAT', 'SEI PAKNING',
         'BAGAN BATU', 'BAGAN SIAPI-API', 'UJUNG TANJUNG',
     ];
+    private const CLUSTERS = [
+        'Dumai Bengkalis' => ['DUMAI', 'BENGKALIS', 'DURI', 'RUPAT', 'SEI PAKNING'],
+        'Rokan Hilir' => ['BAGAN BATU', 'BAGAN SIAPI-API', 'UJUNG TANJUNG'],
+    ];
 
     public function data($outlets, Carbon $cutoff, string $mode = 'active', bool $nonPjp = false): array
     {
@@ -81,12 +85,10 @@ class OutletSalesInsight
 
         $tapRows = $this->aggregate($outlets, $activity, 'tap', $mode, $nonPjp);
         $districtRows = $this->aggregate($outlets, $activity, 'kecamatan', $mode, $nonPjp);
+        $sfRows = $nonPjp ? [] : $this->aggregate($outlets, $activity, 'sf', $mode, false);
         $grand = $this->sumRows($tapRows, 'Grand Total');
         $clusters = [];
-        foreach ([
-            'Dumai Bengkalis' => ['DUMAI', 'BENGKALIS', 'DURI', 'RUPAT', 'SEI PAKNING'],
-            'Rokan Hilir' => ['BAGAN BATU', 'BAGAN SIAPI-API', 'UJUNG TANJUNG'],
-        ] as $name => $members) {
+        foreach (self::CLUSTERS as $name => $members) {
             $rows = array_values(array_filter($tapRows, fn ($row) => in_array(mb_strtoupper($row['area']), $members, true)));
             if ($rows !== []) $clusters[] = $this->sumRows($rows, $name) + ['cluster' => true];
         }
@@ -104,18 +106,29 @@ class OutletSalesInsight
         if ($nonPjp) {
             unset($groups['st_sa'], $groups['st_pv'], $updates['ST SA / PV']);
         }
-        return compact('cutoff', 'cvmCutoff', 'previousEnd', 'tapRows', 'districtRows', 'grand', 'clusters', 'mode', 'updates', 'groups', 'nonPjp')
+        return compact('cutoff', 'cvmCutoff', 'previousEnd', 'tapRows', 'sfRows', 'districtRows', 'grand', 'clusters', 'mode', 'updates', 'groups', 'nonPjp')
             + ['outletCount' => $outlets->count()];
     }
 
     private function aggregate($outlets, array $activity, string $areaColumn, string $mode, bool $nonPjp): array
     {
         $groups = [];
+        $clusterByTap = [];
+        foreach (self::CLUSTERS as $cluster => $taps) {
+            $clusterByTap += array_fill_keys($taps, $cluster);
+        }
         foreach ($outlets as $id => $outlet) {
             $area = trim((string) ($outlet->{$areaColumn} ?? '')) ?: 'Belum dipetakan';
-            $key = mb_strtoupper($area);
+            $tap = mb_strtoupper(trim((string) $outlet->tap));
+            $partition = match ($areaColumn) {
+                'sf' => $tap ?: 'TAP belum dipetakan',
+                'kecamatan' => $clusterByTap[$tap] ?? 'Cluster belum dipetakan',
+                default => '',
+            };
+            $key = $partition.'|'.mb_strtoupper($area);
             $groups[$key] ??= [
                 'area' => $area,
+                'partition' => $partition,
                 'pjp' => 0,
                 'values' => array_fill_keys(array_keys(self::GROUPS), ['fm1' => 0, 'm1' => 0, 'mtd' => 0]),
             ];
@@ -135,7 +148,9 @@ class OutletSalesInsight
         if ($areaColumn === 'tap') {
             usort($rows, fn ($a, $b) => $this->tapRank($a['area']) <=> $this->tapRank($b['area']) ?: strnatcasecmp($a['area'], $b['area']));
         } else {
-            usort($rows, fn ($a, $b) => strnatcasecmp($a['area'], $b['area']));
+            usort($rows, fn ($a, $b) =>
+                ($areaColumn === 'sf' ? $this->tapRank($a['partition']) <=> $this->tapRank($b['partition']) : 0)
+                ?: strnatcasecmp($a['partition'], $b['partition']) ?: strnatcasecmp($a['area'], $b['area']));
         }
         return $rows;
     }

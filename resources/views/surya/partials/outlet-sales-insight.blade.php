@@ -7,14 +7,19 @@
     @foreach($insight['updates'] as $label => $date)<span>{{ $label }} update: {{ $date ? \Carbon\Carbon::parse($date)->translatedFormat('d M Y') : '—' }}</span>@endforeach
     <span>{{ number_format($insight['outletCount']) }} outlet sesuai filter</span>
 </div>
-@foreach(['tap'=>'Summary per TAP','district'=>'Summary per Kecamatan'] as $type=>$title)
+@foreach(array_filter(['tap'=>'Summary per TAP','sf'=>($insight['nonPjp'] ?? false) ? null : 'Ringkasan Sales Force','district'=>'Summary per Kecamatan']) as $type=>$title)
     @php
-        $rows = $type === 'tap' ? array_merge($insight['tapRows'], $insight['clusters']) : $insight['districtRows'];
-        $rows[] = $insight['grand'] + ['grand' => true];
-        $areaLabel = $type === 'tap' ? 'TAP' : 'Kecamatan';
+        $rows = match ($type) {
+            'tap' => array_merge($insight['tapRows'], $insight['clusters']),
+            'sf' => $insight['sfRows'],
+            default => $insight['districtRows'],
+        };
+        $partitions = collect($rows)->groupBy('partition');
+        $partitions->push([$insight['grand'] + ['grand' => true]]);
+        $areaLabel = match ($type) {'tap' => 'TAP', 'sf' => 'Sales Force', default => 'Kecamatan'};
     @endphp
     <details class="outlet-insight-panel" data-summary-section="{{ $type }}">
-        <summary>{{ $title }}<span>{{ count($type === 'tap' ? $insight['tapRows'] : $insight['districtRows']) }} wilayah</span></summary>
+        <summary>{{ $title }}<span>{{ $type === 'tap' ? count($insight['tapRows']) : count($rows) }} {{ $type === 'sf' ? 'baris SF' : 'wilayah' }}</span></summary>
         <div class="outlet-insight-scroll {{ $type === 'district' ? 'district' : '' }}" tabindex="0" aria-label="{{ $title }}">
             <table>
                 <thead>
@@ -25,8 +30,12 @@
                     </tr>
                     <tr>@foreach($insight['groups'] as $metric=>$_)<th><button type="button" class="insight-sort" style="all:unset!important;display:inline-flex!important;align-items:center;gap:5px;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font:inherit!important;cursor:pointer" data-sort-key="{{ $metric }}_fm1">FM-1 <span aria-hidden="true">↕</span></button></th><th><button type="button" class="insight-sort" style="all:unset!important;display:inline-flex!important;align-items:center;gap:5px;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font:inherit!important;cursor:pointer" data-sort-key="{{ $metric }}_m1">M-1 <span aria-hidden="true">↕</span></button></th><th><button type="button" class="insight-sort" style="all:unset!important;display:inline-flex!important;align-items:center;gap:5px;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font:inherit!important;cursor:pointer" data-sort-key="{{ $metric }}_mtd">MTD <span aria-hidden="true">↕</span></button></th><th><button type="button" class="insight-sort" style="all:unset!important;display:inline-flex!important;align-items:center;gap:5px;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font:inherit!important;cursor:pointer" data-sort-key="{{ $metric }}_mom">MoM <span aria-hidden="true">↕</span></button></th><th><button type="button" class="insight-sort" style="all:unset!important;display:inline-flex!important;align-items:center;gap:5px;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font:inherit!important;cursor:pointer" data-sort-key="{{ $metric }}_mom_pct">%MoM <span aria-hidden="true">↕</span></button></th><th><button type="button" class="insight-sort" style="all:unset!important;display:inline-flex!important;align-items:center;gap:5px;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font:inherit!important;cursor:pointer" data-sort-key="{{ $metric }}_rate">Rate <span aria-hidden="true">↕</span></button></th>@endforeach</tr>
                 </thead>
+                @foreach($partitions as $partition => $partitionRows)
                 <tbody>
-                    @foreach($rows as $row)
+                    @if($partition)
+                        <tr class="insight-divider"><th class="insight-area" scope="rowgroup">{{ $type === 'sf' ? 'TAP · ' : 'Cluster · ' }}{{ $partition }}</th><td colspan="{{ 1 + 6 * count($insight['groups']) }}"></td></tr>
+                    @endif
+                    @foreach($partitionRows as $row)
                         @php $rowClass = !empty($row['grand']) ? 'insight-grand' : (!empty($row['cluster']) ? 'insight-cluster' : ''); @endphp
                         <tr class="{{ $rowClass }}">
                             <th class="insight-area" data-sort-value="{{ $row['area'] }}">@if(!empty($row['cluster']))<small>CLUSTER</small>{{ strtoupper($row['area']) }}@else{{ $row['area'] }}@endif</th>
@@ -48,6 +57,7 @@
                         </tr>
                     @endforeach
                 </tbody>
+                @endforeach
             </table>
         </div>
     </details>
