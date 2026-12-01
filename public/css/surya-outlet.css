@@ -37,3 +37,13 @@ html,body{max-width:100%;overflow-x:hidden!important}
 }
 .detail-table.outlet-table-v2 .freeze-name{box-shadow:none}
 .detail-table.outlet-table-v2 td.group-start{border-left:0}
+#profile-modal .btn-secondary:hover,
+#profile-modal .btn-secondary:focus-visible {
+    background: #dce4eb;
+    color: #344054;
+}
+
+#profile-modal .btn-secondary:focus-visible {
+    outline: 2px solid #c8102e;
+    outline-offset: 2px;
+}
