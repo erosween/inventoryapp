@@ -1,7 +1,18 @@
 (() => {
     'use strict';
+    let currentInput, dispose;
+    function init() {
     const input = document.getElementById('sales-cutoff');
+    if (input === currentInput) return;
+    dispose?.();
+    currentInput = input;
     if (!input) return;
+    const events = new AbortController();
+    let picker;
+    dispose = () => {
+        events.abort();
+        picker?.destroy();
+    };
     const parse = value => { const [y,m,d = 1] = value.split('-').map(Number); return new Date(y,m-1,d,12); };
     const iso = date => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0')].join('-');
     const caption = document.querySelector('[data-period-caption]');
@@ -14,7 +25,6 @@
             ? 'Bulan penuh · ' + new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(date)
             : 'MTD 1–' + new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric'}).format(date);
     };
-    let picker;
     if (input.type === 'month') {
         const submitPeriod = () => input.form?.requestSubmit ? input.form.requestSubmit() : input.form?.submit();
         document.querySelector('[data-open-outlet-date]')?.addEventListener('click', () => input.showPicker ? input.showPicker() : input.focus());
@@ -50,10 +60,39 @@
             monthPicker.querySelector('[data-month-prev]').addEventListener('click',()=>{year--;render();});
             monthPicker.querySelector('[data-month-next]').addEventListener('click',()=>{if(`${year+1}-01`<=max){year++;render();}});
         };
-        const open = () => { year=Number(input.value.slice(0,4)); render(); monthPicker.hidden=false; };
-        document.querySelector('[data-open-outlet-date]')?.addEventListener('click', open);
+        const toggle = input.form.querySelector('[data-open-outlet-date]');
+        const close = () => {
+            monthPicker.hidden = true;
+            toggle?.setAttribute('aria-expanded', 'false');
+        };
+        const open = () => {
+            year = Number(input.value.slice(0,4));
+            render();
+            monthPicker.hidden = false;
+            toggle?.setAttribute('aria-expanded', 'true');
+            monthPicker.querySelector('.selected')?.focus({preventScroll:true});
+        };
+        toggle?.addEventListener('click', () => monthPicker.hidden ? open() : close());
         display.addEventListener('click', open);
-        document.addEventListener('click', event => { if (!monthPicker.contains(event.target) && !display.contains(event.target) && !event.target.closest('[data-open-outlet-date]')) monthPicker.hidden=true; });
+        input.form.querySelectorAll('[data-period-preset]').forEach(button => {
+            button.addEventListener('click', () => {
+                const latest = parse(max);
+                input.value = button.dataset.periodPreset === 'latest'
+                    ? max
+                    : iso(new Date(latest.getFullYear(), latest.getMonth() - 1, 1, 12));
+                close();
+                submitPeriod();
+            });
+        });
+        document.addEventListener('click', event => {
+            if (!event.target.closest('.outlet-date-control')) close();
+        }, {signal: events.signal});
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !monthPicker.hidden) {
+                close();
+                toggle?.focus();
+            }
+        }, {signal: events.signal});
         return;
     }
     if (typeof window.flatpickr === 'function') {
@@ -88,5 +127,8 @@
     input.addEventListener('change', () => { if (input.value) updateCaption(parse(input.value)); });
     window.addEventListener('scroll', event => {
         if (picker?.isOpen && !picker.calendarContainer.contains(event.target)) picker.close();
-    }, {passive:true,capture:true});
+    }, {passive:true,capture:true,signal:events.signal});
+    }
+    window.addEventListener('surya:outlet-tab-loaded', init);
+    init();
 })();
