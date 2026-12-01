@@ -26,7 +26,7 @@ class OutletSalesInsight
         'BAGAN BATU', 'BAGAN SIAPI-API', 'UJUNG TANJUNG',
     ];
 
-    public function data($outlets, Carbon $cutoff, string $mode = 'active'): array
+    public function data($outlets, Carbon $cutoff, string $mode = 'active', bool $nonPjp = false): array
     {
         $outlets = $outlets->keyBy(fn ($outlet) => (string) $outlet->id_outlet);
         $monthStart = $cutoff->copy()->startOfMonth();
@@ -36,16 +36,18 @@ class OutletSalesInsight
         $ids = $outlets->keys()->all();
         $activity = [];
 
-        $nota = app(OutletNotaSales::class);
-        $salesPeriods = [
-            'fm1' => $nota->totals($previousStart, $previousFullEnd, $ids, true)->get()->keyBy(fn ($row) => (string) $row->id_outlet),
-            'm1' => $nota->totals($previousStart, $previousEnd, $ids, true)->get()->keyBy(fn ($row) => (string) $row->id_outlet),
-            'mtd' => $nota->totals($monthStart, $cutoff, $ids)->get()->keyBy(fn ($row) => (string) $row->id_outlet),
-        ];
-        foreach ($salesPeriods as $period => $rows) {
-            foreach ($rows as $id => $row) {
-                $activity[(string) $id]['st_sa'][$period] = (int) $row->sa;
-                $activity[(string) $id]['st_pv'][$period] = (int) $row->pv;
+        if (!$nonPjp) {
+            $nota = app(OutletNotaSales::class);
+            $salesPeriods = [
+                'fm1' => $nota->totals($previousStart, $previousFullEnd, $ids, true)->get()->keyBy(fn ($row) => (string) $row->id_outlet),
+                'm1' => $nota->totals($previousStart, $previousEnd, $ids, true)->get()->keyBy(fn ($row) => (string) $row->id_outlet),
+                'mtd' => $nota->totals($monthStart, $cutoff, $ids)->get()->keyBy(fn ($row) => (string) $row->id_outlet),
+            ];
+            foreach ($salesPeriods as $period => $rows) {
+                foreach ($rows as $id => $row) {
+                    $activity[(string) $id]['st_sa'][$period] = (int) $row->sa;
+                    $activity[(string) $id]['st_pv'][$period] = (int) $row->pv;
+                }
             }
         }
 
@@ -54,7 +56,7 @@ class OutletSalesInsight
         // update (e.g. 29 Nov => M-1 through 29 Oct), while FM-1 remains full.
         $cvmCutoff = app(OutletCvmReport::class)->outletPeriodCutoff($cutoff);
         $cvmRows = app(OutletCvmReport::class)
-            ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'insak', 'byu'])
+            ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'insak', 'byu'], $nonPjp)
             ->whereIn('sales.id_outlet', $ids)
             ->get();
         foreach ($cvmRows as $row) {
@@ -77,8 +79,8 @@ class OutletSalesInsight
             }
         }
 
-        $tapRows = $this->aggregate($outlets, $activity, 'tap', $mode);
-        $districtRows = $this->aggregate($outlets, $activity, 'kecamatan', $mode);
+        $tapRows = $this->aggregate($outlets, $activity, 'tap', $mode, $nonPjp);
+        $districtRows = $this->aggregate($outlets, $activity, 'kecamatan', $mode, $nonPjp);
         $grand = $this->sumRows($tapRows, 'Grand Total');
         $clusters = [];
         foreach ([
@@ -98,11 +100,15 @@ class OutletSalesInsight
             'CVM / Sub-CVM' => DB::table('surya_outlet_cvm')->where('transaction_date', '<=', $cutoff->toDateString())->max('transaction_date'),
             'Biometrik' => DB::table('surya_biometrik')->where('metric_date', '<=', $cutoff->toDateString())->max('metric_date'),
         ];
-        return compact('cutoff', 'cvmCutoff', 'previousEnd', 'tapRows', 'districtRows', 'grand', 'clusters', 'mode', 'updates')
-            + ['outletCount' => $outlets->count(), 'groups' => self::GROUPS];
+        $groups = self::GROUPS;
+        if ($nonPjp) {
+            unset($groups['st_sa'], $groups['st_pv'], $updates['ST SA / PV']);
+        }
+        return compact('cutoff', 'cvmCutoff', 'previousEnd', 'tapRows', 'districtRows', 'grand', 'clusters', 'mode', 'updates', 'groups', 'nonPjp')
+            + ['outletCount' => $outlets->count()];
     }
 
-    private function aggregate($outlets, array $activity, string $areaColumn, string $mode = 'active'): array
+    private function aggregate($outlets, array $activity, string $areaColumn, string $mode, bool $nonPjp): array
     {
         $groups = [];
         foreach ($outlets as $id => $outlet) {
@@ -114,7 +120,7 @@ class OutletSalesInsight
                 'values' => array_fill_keys(array_keys(self::GROUPS), ['fm1' => 0, 'm1' => 0, 'mtd' => 0]),
             ];
             $pjp = trim((string) ($outlet->pjp ?? ''));
-            if ($pjp !== '' && mb_strtoupper($pjp) !== 'UNMAPPING') $groups[$key]['pjp']++;
+            if ($nonPjp || ($pjp !== '' && mb_strtoupper($pjp) !== 'UNMAPPING')) $groups[$key]['pjp']++;
             foreach (self::GROUPS as $metric => $config) {
                 foreach (['fm1', 'm1', 'mtd'] as $period) {
                     $amount = (int) ($activity[(string) $id][$metric][$period] ?? 0);

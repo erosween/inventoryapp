@@ -103,7 +103,7 @@ class OutletCvmReport
      * Shared per-outlet FM-1/M-1/MTD values for Detail Outlet filters and display.
      * These are calculated from the same daily CVM transaction rows as this report.
      */
-    public function outletPeriodsQuery(Carbon $cutoff, array $metrics): Builder
+    public function outletPeriodsQuery(Carbon $cutoff, array $metrics, bool $includePreviousYear = false): Builder
     {
         $allowed = array_keys(OutletCvmImport::METRICS);
         $metrics = array_values(array_intersect($metrics, $allowed));
@@ -121,7 +121,7 @@ class OutletCvmReport
             ->groupBy('sales.id_outlet');
 
         foreach ($metrics as $metric) {
-            if ($cutoff->month === 1) {
+            if ($cutoff->month === 1 && !$includePreviousYear) {
                 $query->selectRaw("NULL AS {$metric}_fm1, NULL AS {$metric}_m1");
             } else {
                 $query->selectRaw(

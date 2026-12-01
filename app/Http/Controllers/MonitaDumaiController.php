@@ -128,7 +128,12 @@ class MonitaDumaiController extends Controller
             ->distinct()
             ->orderBy('tap')
             ->pluck('tap');
-        $activeTab = $request->input('tab') === 'non-digipos' ? 'non-digipos' : 'digipos';
+        $activeTab = match ($request->input('tab')) {
+            'non-digipos' => 'non-digipos',
+            'digipos-non-pjp' => 'digipos-non-pjp',
+            default => 'digipos',
+        };
+        $nonPjp = $activeTab === 'digipos-non-pjp';
         $selectedTap = trim((string) $request->input('tap'));
         $selectedPjp = trim((string) $request->input('pjp'));
         $selectedSf = trim((string) $request->input('sf'));
@@ -163,12 +168,16 @@ class MonitaDumaiController extends Controller
         $salesCutoffMax = now('Asia/Jakarta')->toDateString();
         $outlets = null;
         $nonDigiposOutlets = null;
-        if ($activeTab === 'digipos') {
+        if ($activeTab !== 'non-digipos') {
             $filterService = app(\App\Services\OutletColumnFilters::class);
             $options = $filterService->options($request);
-            $base = $this->outletDetailBaseQuery($tapScopes, $selectedTap, $search, $selectedPjp, $selectedSf);
-            $outlets = $filterService->order($filterService->query($base, $salesCutoff, $options), $options)->paginate($perPage)->withQueryString();
-            $outlets->setCollection($this->hydrateOutletDetailPage($outlets->getCollection(), $salesCutoff));
+            $base = $this->outletDetailBaseQuery($tapScopes, $selectedTap, $search, $selectedPjp, $selectedSf, $nonPjp ? $salesCutoff : null);
+            if ($nonPjp && empty($options['sort'])) {
+                $options['sort'] = 'cvm_fm1';
+                $options['direction'] = 'desc';
+            }
+            $outlets = $filterService->order($filterService->query($base, $salesCutoff, $options, null, $nonPjp), $options)->paginate($perPage)->withQueryString();
+            $outlets->setCollection($this->hydrateOutletDetailPage($outlets->getCollection(), $salesCutoff, $nonPjp));
         } else {
             $columns = app(\App\Services\NonDigiposOutletColumns::class);
             $options = $columns->options($request);
@@ -180,7 +189,7 @@ class MonitaDumaiController extends Controller
         return response()->view('surya.outlet-detail', compact(
             'taps', 'outletCount', 'canEditOutlet', 'salesCutoffDate', 'cvmCutoffDate', 'salesCutoffValue',
             'salesCutoffMax', 'outlets', 'nonDigiposOutlets', 'selectedTap', 'search', 'perPage',
-            'activeTab', 'nonDigiposCount', 'pjpDays', 'sfs', 'selectedPjp', 'selectedSf'
+            'activeTab', 'nonPjp', 'nonDigiposCount', 'pjpDays', 'sfs', 'selectedPjp', 'selectedSf'
         ))
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
@@ -244,15 +253,16 @@ class MonitaDumaiController extends Controller
         abort_unless($this->hasSuryaAccess($request),403);
         $service=app(\App\Services\OutletColumnFilters::class);
         $options=$service->options($request);unset($options['sort'],$options['direction']);
-        $base=$this->outletDetailBaseQuery($this->suryaTapScopes(),trim((string)$request->input('tap')),trim((string)$request->input('q')),trim((string)$request->input('pjp')),trim((string)$request->input('sf')));
         $cutoff=$this->outletSalesCutoff($request);
+        $nonPjp = $request->input('tab') === 'digipos-non-pjp';
+        $base=$this->outletDetailBaseQuery($this->suryaTapScopes(),trim((string)$request->input('tap')),trim((string)$request->input('q')),trim((string)$request->input('pjp')),trim((string)$request->input('sf')), $nonPjp ? $cutoff : null);
         $mode = $request->input('mode') === 'transactions' ? 'transactions' : 'active';
         if ($request->routeIs('surya.outlet-detail.sales-summary.download')) {
-            $outlets=$service->query($base,$cutoff,$options)->select('id_outlet','tap','kecamatan','pjp')->get();
-            $insight=app(\App\Services\OutletSalesInsight::class)->data($outlets,$cutoff,$mode);
+            $outlets=$service->query($base,$cutoff,$options,null,$nonPjp)->select('id_outlet','tap','kecamatan','pjp')->get();
+            $insight=app(\App\Services\OutletSalesInsight::class)->data($outlets,$cutoff,$mode,$nonPjp);
             return \Maatwebsite\Excel\Facades\Excel::download(
                 new \App\Exports\OutletSalesInsightExport($insight),
-                'Outlet_Aktif_PV_'.$cutoff->format('Y-m-d').'.xlsx'
+                ($nonPjp ? 'Digipos_Non_PJP_' : 'Outlet_Aktif_PV_').$cutoff->format('Y-m-d').'.xlsx'
             );
         }
         $cacheKey='surya:outlet-sales-summary:v5:'.hash('sha256',json_encode([
@@ -262,9 +272,9 @@ class MonitaDumaiController extends Controller
             'mode'=>$mode,
             'cutoff'=>$cutoff->toDateString(),
         ],JSON_THROW_ON_ERROR));
-        $html=Cache::remember($cacheKey,now()->addSeconds(60),function () use ($service,$base,$cutoff,$options,$mode) {
-            $outlets=$service->query($base,$cutoff,$options)->select('id_outlet','tap','kecamatan','pjp')->get();
-            $insight=app(\App\Services\OutletSalesInsight::class)->data($outlets,$cutoff,$mode);
+        $html=Cache::remember($cacheKey,now()->addSeconds(60),function () use ($service,$base,$cutoff,$options,$mode,$nonPjp) {
+            $outlets=$service->query($base,$cutoff,$options,null,$nonPjp)->select('id_outlet','tap','kecamatan','pjp')->get();
+            $insight=app(\App\Services\OutletSalesInsight::class)->data($outlets,$cutoff,$mode,$nonPjp);
             return view('surya.partials.outlet-sales-insight',compact('insight'))->render();
         });
         return response($html)->header('Cache-Control','private, max-age=60');
@@ -286,8 +296,9 @@ class MonitaDumaiController extends Controller
         if ($nonDigipos) {
             $q = $service->reportQuery($this->nonDigiposOutletBaseQuery($scope, $tap, $search), $options);
         } else {
-            $base = $this->outletDetailBaseQuery($scope, $tap, $search, trim((string) $request->input('pjp')), trim((string) $request->input('sf')));
-            $q = $service->query($base, $this->outletSalesCutoff($request), $options, $key);
+            $cutoff = $this->outletSalesCutoff($request);
+            $base = $this->outletDetailBaseQuery($scope, $tap, $search, trim((string) $request->input('pjp')), trim((string) $request->input('sf')), $request->input('tab') === 'digipos-non-pjp' ? $cutoff : null);
+            $q = $service->query($base, $cutoff, $options, $key, $request->input('tab') === 'digipos-non-pjp');
         }
         $expr=$service->expression($key);
         if($request->filled('q'))$q->whereRaw($expr.' LIKE ?', ['%'.$request->input('q').'%']);
@@ -392,7 +403,7 @@ class MonitaDumaiController extends Controller
 
     // Detail Outlet shares SA/PV and CVM transaction sources with Transaksi Outlet.
     // Biometrik remains sourced from the dedicated uploaded metric table.
-    protected function hydrateOutletDetailPage($rows, Carbon $cutoff)
+    protected function hydrateOutletDetailPage($rows, Carbon $cutoff, bool $nonPjp = false)
     {
         $pageIds = $rows->pluck('id_outlet')->map(fn ($id) => (string) $id);
         $cutoff = $cutoff->copy()->startOfDay();
@@ -402,15 +413,15 @@ class MonitaDumaiController extends Controller
         $previousComparableEnd = \App\Support\OutletReportPeriod::previousEnd($cutoff);
         $nota = app(\App\Services\OutletNotaSales::class);
         $ids = $pageIds->all();
-        $current = $nota->totals($monthStart, $cutoff, $ids)->get()->keyBy(fn ($row) => (string)$row->id_outlet);
-        $fullPrevious = $nota->totals($previousMonthStart, $previousMonthEnd, $ids, true)->get()->keyBy(fn ($row) => (string)$row->id_outlet);
-        $partialPrevious = $nota->totals($previousMonthStart, $previousComparableEnd, $ids, true)->get()->keyBy(fn ($row) => (string)$row->id_outlet);
+        $current = $nonPjp ? collect() : $nota->totals($monthStart, $cutoff, $ids)->get()->keyBy(fn ($row) => (string)$row->id_outlet);
+        $fullPrevious = $nonPjp ? collect() : $nota->totals($previousMonthStart, $previousMonthEnd, $ids, true)->get()->keyBy(fn ($row) => (string)$row->id_outlet);
+        $partialPrevious = $nonPjp ? collect() : $nota->totals($previousMonthStart, $previousComparableEnd, $ids, true)->get()->keyBy(fn ($row) => (string)$row->id_outlet);
         // All RS Fundamental metrics follow the selected report cutoff. If no
         // CVM/Sub-CVM upload exists through that date, the MTD value is zero.
         $cvmCutoff = app(\App\Services\OutletCvmReport::class)->outletPeriodCutoff($cutoff);
-        $cvmMetrics = $this->safeOutletDetailSource('surya_outlet_cvm', function () use ($pageIds, $cvmCutoff) {
+        $cvmMetrics = $this->safeOutletDetailSource('surya_outlet_cvm', function () use ($pageIds, $cvmCutoff, $nonPjp) {
             return app(\App\Services\OutletCvmReport::class)
-                ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'insak', 'byu'])
+                ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'insak', 'byu'], $nonPjp)
                 ->whereIn('sales.id_outlet', $pageIds)
                 ->get()
                 ->keyBy(fn ($row) => (string) $row->id_outlet);
@@ -419,7 +430,7 @@ class MonitaDumaiController extends Controller
             return app(\App\Services\SuryaBiometricReport::class)->periods($cutoff, $pageIds->all());
         });
 
-        $consignmentQuery = $pageIds->isNotEmpty() ? app(\App\Services\OutletConsignmentQuantities::class)->query() : null;
+        $consignmentQuery = !$nonPjp && $pageIds->isNotEmpty() ? app(\App\Services\OutletConsignmentQuantities::class)->query() : null;
         $consignments = $consignmentQuery?->whereIn('consignment.id_outlet', $pageIds)->get()->keyBy('id_outlet') ?? collect();
 
         return $rows->transform(function ($row) use ($current, $fullPrevious, $partialPrevious, $cvmMetrics, $uploadedMetrics, $consignments, $monthStart) {
@@ -513,15 +524,22 @@ class MonitaDumaiController extends Controller
         return ! $selected || $selected->greaterThan($today) ? $today : $selected;
     }
 
-    protected function outletDetailBaseQuery(?array $tapScopes, string $selectedTap = '', string $search = '', string $selectedPjp = '', string $selectedSf = '')
+    protected function outletDetailBaseQuery(?array $tapScopes, string $selectedTap = '', string $search = '', string $selectedPjp = '', string $selectedSf = '', ?Carbon $nonPjpCutoff = null)
     {
         return DB::table('appsdumais as outlet')
-            ->whereNotNull('outlet.pjp')
-            ->whereRaw("TRIM(outlet.pjp) <> ''")
-            ->whereRaw("UPPER(TRIM(outlet.pjp)) <> 'UNMAPPING'")
+            ->when($nonPjpCutoff !== null, function ($query) use ($nonPjpCutoff) {
+                $previous = $nonPjpCutoff->copy()->startOfMonth()->subMonth();
+                $eligible = DB::table('surya_outlet_cvm')->select('id_outlet')
+                    ->whereBetween('transaction_date', [$previous->toDateString(), $previous->copy()->endOfMonth()->toDateString()])
+                    ->groupBy('id_outlet')->havingRaw('SUM(cvm) > 0');
+                $idType = DB::getDriverName() === 'sqlite' ? 'TEXT' : 'CHAR';
+                $query->whereRaw("UPPER(TRIM(outlet.pjp)) = 'UNMAPPING'")
+                    ->whereIn(DB::raw("CAST(outlet.id_outlet AS $idType)"), $eligible);
+            }, fn ($query) => $query->whereNotNull('outlet.pjp')
+                ->whereRaw("TRIM(outlet.pjp) <> ''")->whereRaw("UPPER(TRIM(outlet.pjp)) <> 'UNMAPPING'"))
             ->when($tapScopes !== null, fn ($query) => $query->whereIn('outlet.tap', $tapScopes))
             ->when($selectedTap !== '', fn ($query) => $query->where('outlet.tap', $selectedTap))
-            ->when($selectedPjp !== '', fn ($query) => $query->where('outlet.pjp', $selectedPjp))
+            ->when($nonPjpCutoff === null && $selectedPjp !== '', fn ($query) => $query->where('outlet.pjp', $selectedPjp))
             ->when($selectedSf !== '', fn ($query) => $query->where('outlet.sf', $selectedSf))
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($filter) use ($search) {

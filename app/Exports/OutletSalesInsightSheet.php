@@ -29,7 +29,8 @@ class OutletSalesInsightSheet implements FromArray, WithHeadings, WithTitle, Wit
     public function headings(): array
     {
         $area = $this->type === 'tap' ? 'TAP' : 'Kecamatan';
-        $groups = [$area, 'PJP'];
+        $nonPjp = $this->insight['nonPjp'] ?? false;
+        $groups = [$area, $nonPjp ? 'Outlet' : 'PJP'];
         $periods = ['', ''];
         foreach ($this->insight['groups'] as $group) {
             $groups[] = $group['label'];
@@ -37,8 +38,8 @@ class OutletSalesInsightSheet implements FromArray, WithHeadings, WithTitle, Wit
             array_push($periods, 'FM-1', 'M-1', 'MTD', 'MoM', '%MoM', 'Rate');
         }
         return [
-            [$this->title().' · Outlet Aktif'],
-            ['PJP = jumlah outlet terjadwal; Rate tiap metrik = outlet aktif MTD ÷ total outlet PJP di wilayah.'],
+            [$this->title().' · '.(($this->insight['mode'] ?? 'active') === 'transactions' ? 'Transaksi' : 'Outlet Aktif')],
+            [$nonPjp ? 'Outlet Non-PJP dengan CVM FM-1 > 0. Rate = MTD ÷ jumlah outlet dalam daftar.' : 'PJP = jumlah outlet terjadwal. Rate = MTD ÷ jumlah outlet PJP di wilayah.'],
             $groups,
             $periods,
         ];

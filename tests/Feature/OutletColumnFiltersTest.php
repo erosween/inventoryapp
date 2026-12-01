@@ -41,6 +41,15 @@ class OutletColumnFiltersTest extends TestCase {
    $this->assertSame(['A','B'],app(OutletColumnFilters::class)->order($this->query($options),$options)->pluck('id_outlet')->all());
    $this->assertSame(['A'],$this->query(['columns'=>[$key=>['7']]])->pluck('id_outlet')->all());
   }
+  DB::table('appsdumais')->update(['pjp'=>'UNMAPPING']);
+  DB::table('surya_outlet_cvm')->insert(['id_outlet'=>'C','transaction_date'=>'2026-09-30']+array_fill_keys($metrics,5));
+  $controller=app(\App\Http\Controllers\MonitaDumaiController::class);
+  $base=new \ReflectionMethod($controller,'outletDetailBaseQuery');
+  $cutoff=Carbon::parse('2026-10-26');
+  $scoped=$base->invoke($controller,['DUMAI'],'','','','',$cutoff);
+  $service=app(OutletColumnFilters::class);
+  $this->assertSame(['A'],$service->query($scoped,$cutoff,['columns'=>['cvm_fm1'=>['100']]],null,true)->pluck('id_outlet')->all());
+  $this->assertSame(['A'],$scoped->pluck('outlet.id_outlet')->all());
  }
  public function test_biometric_mtd_filter_keeps_outlets_without_previous_activity():void
  {

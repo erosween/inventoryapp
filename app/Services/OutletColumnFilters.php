@@ -14,7 +14,7 @@ class OutletColumnFilters {
   if(!empty($o['sort']))$this->check($o['sort']);return $o;
  }
  public function check(string $key):void {if(!in_array($key,$this->keys(),true))throw ValidationException::withMessages(['column'=>'Kolom tidak valid.']);}
- public function query($base,Carbon $cutoff,array $options,?string $facet=null){
+ public function query($base,Carbon $cutoff,array $options,?string $facet=null,bool $nonPjp=false){
   $needed=array_merge(array_keys($options['columns']??[]),array_keys($options['exclude']??[]),array_filter([$options['sort']??null,$facet]));
   $consignmentColumns = array_intersect($needed, array_keys(OutletConsignmentQuantities::COLUMNS));
   $numeric=array_diff($needed,self::TEXT,$consignmentColumns)!==[];
@@ -42,7 +42,7 @@ class OutletColumnFilters {
      $column=['super_seru'=>'super_seru','renewal_byu'=>'byu'][$g]??$g;
      if(!isset($cvmPeriods)){
       $report=app(OutletCvmReport::class);
-      $cvmPeriods=$report->outletPeriodsQuery($report->outletPeriodCutoff($cutoff),['cvm','super_seru','comsak','hot_promo','insak','byu']);
+      $cvmPeriods=$report->outletPeriodsQuery($report->outletPeriodCutoff($cutoff),['cvm','super_seru','comsak','hot_promo','insak','byu'],$nonPjp);
       $q->leftJoinSub($cvmPeriods,'c',fn($j)=>$j->on('c.id_outlet','=',$outletId));
      }
      $fm="c.{$column}_fm1";$m1="c.{$column}_m1";$m="c.{$column}_mtd";
