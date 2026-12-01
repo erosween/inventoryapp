@@ -23,6 +23,18 @@ class OutletColumnFiltersTest extends TestCase {
   DB::table('surya_trx_cvm')->insert([['id_outlet'=>'A','cvm_fm1'=>8,'cvm_m1'=>4,'cvm_m'=>2],['id_outlet'=>'B','cvm_fm1'=>8,'cvm_m1'=>4,'cvm_m'=>10],['id_outlet'=>'C','cvm_fm1'=>8,'cvm_m1'=>4,'cvm_m'=>999]]);
  }
  private function query(array$o,?string$facet=null){$s=app(OutletColumnFilters::class);return $s->query(DB::table('appsdumais as outlet')->where('outlet.tap','DUMAI'),Carbon::parse('2026-10-26'),$o,$facet);}
+ public function test_biometric_mtd_filter_keeps_outlets_without_previous_activity():void
+ {
+  DB::table('surya_biometrik')->insert([
+   ['id_outlet'=>'A','bio_fm1'=>0,'bio_m'=>7],
+   ['id_outlet'=>'B','bio_fm1'=>4,'bio_m'=>2],
+   ['id_outlet'=>'C','bio_fm1'=>0,'bio_m'=>99],
+  ]);
+  $options=['sort'=>'biometrik_mtd','direction'=>'desc'];
+  $service=app(OutletColumnFilters::class);
+  $this->assertSame(['A','B'],$service->order($this->query($options),$options)->pluck('id_outlet')->all());
+  $this->assertSame(['A'],$this->query(['columns'=>['biometrik_mtd'=>['7']]])->pluck('id_outlet')->all());
+ }
  public function test_category_filter_sort_and_export_follow_uploaded_master():void{
   DB::table('appsdumais')->where('id_outlet','A')->update(['kategori_outlet'=>'Top 20 TAP']);
   DB::table('appsdumais')->where('id_outlet','B')->update(['kategori_outlet'=>'Reguler']);
