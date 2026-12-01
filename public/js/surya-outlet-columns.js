@@ -1,21 +1,25 @@
 (() => {
  'use strict';
  let pending;
+ const outletTable = '.detail-table, .non-digipos-table';
  window.SuryaTaskforceNavigate=async(target,push=true)=>{
   pending?.abort();const ctrl=new AbortController();pending=ctrl;
-  const table=document.querySelector('.detail-table'),wrap=table.closest('.table-wrap'),footer=document.querySelector('.table-footer');
+  const table=document.querySelector(outletTable),wrap=table.closest('.table-wrap'),footer=document.querySelector('.table-footer');
   const state={x:scrollX,y:scrollY,left:wrap.scrollLeft,top:wrap.scrollTop,height:wrap.getBoundingClientRect().height};
   table.setAttribute('aria-busy','true');
   try{
    const response=await fetch(target,{signal:ctrl.signal,headers:{'X-Requested-With':'XMLHttpRequest'}});
    if(!response.ok)throw Error('Data gagal dimuat. Coba kembali.');
-   const doc=new DOMParser().parseFromString(await response.text(),'text/html'),next=doc.querySelector('.detail-table');
-   if(!next)throw Error('Sesi berakhir. Muat ulang halaman untuk masuk kembali.');
+   const doc=new DOMParser().parseFromString(await response.text(),'text/html'),next=doc.querySelector(outletTable);
+   const nextMenu=doc.getElementById('tf-column-menu');
+   const nextFooter=doc.querySelector('.table-footer');
+   if(!next || !nextMenu || !nextFooter)throw Error('Sesi berakhir. Muat ulang halaman untuk masuk kembali.');
    if(ctrl.signal.aborted || !table.isConnected)return;
-   table.innerHTML=next.innerHTML;footer.innerHTML=doc.querySelector('.table-footer').innerHTML;
-   document.querySelector('#tf-column-menu').replaceWith(doc.querySelector('#tf-column-menu'));
+   table.innerHTML=next.innerHTML;footer.innerHTML=nextFooter.innerHTML;
+   document.getElementById('tf-column-menu').replaceWith(nextMenu);
    const options=document.querySelector('[data-column-options]');if(options)options.innerHTML=doc.querySelector('[data-column-options]').innerHTML;
-   const link=document.querySelector('.filters a');link.href=doc.querySelector('.filters a').href;
+   const link=document.querySelector('.outlet-filter-form a[href*="/export"]'),nextLink=doc.querySelector('.outlet-filter-form a[href*="/export"]');
+   if(link&&nextLink)link.href=nextLink.href;
    const pageSize=document.querySelector('.filters input[name=per_page]'),nextPageSize=doc.querySelector('.filters input[name=per_page]');
    if(pageSize&&nextPageSize)pageSize.value=nextPageSize.value;
    if(push)history.pushState({},'',target);

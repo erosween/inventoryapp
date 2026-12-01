@@ -170,9 +170,11 @@ class MonitaDumaiController extends Controller
             $outlets = $filterService->order($filterService->query($base, $salesCutoff, $options), $options)->paginate($perPage)->withQueryString();
             $outlets->setCollection($this->hydrateOutletDetailPage($outlets->getCollection(), $salesCutoff));
         } else {
-            $nonDigiposOutlets = $this->nonDigiposOutletBaseQuery($tapScopes, $selectedTap, $search)
-                ->orderByDesc('v.visited_at')->paginate($perPage)->withQueryString();
-            $nonDigiposOutlets->setCollection($this->hydrateNonDigiposOutlets($nonDigiposOutlets->getCollection()));
+            $columns = app(\App\Services\NonDigiposOutletColumns::class);
+            $options = $columns->options($request);
+            $base = $this->nonDigiposOutletBaseQuery($tapScopes, $selectedTap, $search);
+            $nonDigiposOutlets = $columns->order($columns->reportQuery($base, $options), $options)
+                ->paginate($perPage)->withQueryString();
         }
 
         return response()->view('surya.outlet-detail', compact(
@@ -272,11 +274,21 @@ class MonitaDumaiController extends Controller
     {
         abort_unless($this->hasSuryaAccess($request), 403);
         $request->validate(['column'=>'required|string','q'=>'nullable|string|max:150','value_page'=>'nullable|integer|min:1|max:10000']);
-        $service=app(\App\Services\OutletColumnFilters::class);
+        $nonDigipos = $request->input('tab') === 'non-digipos';
+        $service = $nonDigipos
+            ? app(\App\Services\NonDigiposOutletColumns::class)
+            : app(\App\Services\OutletColumnFilters::class);
         $key=$request->input('column');$service->check($key);$options=$service->options($request);
         unset($options['columns'][$key],$options['exclude'][$key],$options['sort']);
-        $base=$this->outletDetailBaseQuery($this->suryaTapScopes(),trim((string)$request->input('tap')),trim((string)$request->input('outlet_q')),trim((string)$request->input('pjp')),trim((string)$request->input('sf')));
-        $q=$service->query($base,$this->outletSalesCutoff($request),$options,$key);
+        $scope = $this->suryaTapScopes();
+        $tap = trim((string) $request->input('tap'));
+        $search = trim((string) $request->input('outlet_q'));
+        if ($nonDigipos) {
+            $q = $service->reportQuery($this->nonDigiposOutletBaseQuery($scope, $tap, $search), $options);
+        } else {
+            $base = $this->outletDetailBaseQuery($scope, $tap, $search, trim((string) $request->input('pjp')), trim((string) $request->input('sf')));
+            $q = $service->query($base, $this->outletSalesCutoff($request), $options, $key);
+        }
         $expr=$service->expression($key);
         if($request->filled('q'))$q->whereRaw($expr.' LIKE ?', ['%'.$request->input('q').'%']);
         $values=$q->selectRaw($expr.' AS value')->distinct()->orderBy('value')->offset((max(1,(int)$request->input('value_page',1))-1)*100)->limit(101)->pluck('value');
