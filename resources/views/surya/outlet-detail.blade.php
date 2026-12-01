@@ -33,7 +33,7 @@
             <a class="btn" href="{{ route('surya.outlet-detail.export', ['sales_cutoff' => $salesCutoffValue]) }}"><i class="fas fa-file-excel"></i>&nbsp; Export Excel</a>
         </form>
         @endif
-        @if($activeTab === 'digipos')<p class="outlet-metrics-note">CVM–Sub-CVM mengikuti tanggal transaksi terakhir pada upload: <strong>{{ $cvmCutoffDate ?? '–' }}</strong> · ST SA/PV mengikuti cutoff: <strong>{{ $salesCutoffDate }}</strong> · —: belum tersedia.</p>@endif
+        @if($activeTab === 'digipos')<p class="outlet-metrics-note">Semua metrik RS Fundamental mengikuti cutoff laporan: <strong>{{ $salesCutoffDate }}</strong> · Jika CVM/Sub-CVM belum update sampai tanggal tersebut, MTD dihitung 0 · —: belum tersedia.</p>@endif
         @if($activeTab === 'digipos')
         <section id="outlet-sales-summary" class="outlet-insight" data-summary-owner="{{ auth()->id() }}" data-summary-url="{{ route('surya.outlet-detail.sales-summary') }}" data-summary-download-url="{{ route('surya.outlet-detail.sales-summary.download') }}">
             <header class="outlet-insight-heading"><div><h2>Outlet Aktif</h2><p>Rekap RS aktif tiap metrik dan total outlet PJP per TAP dan kecamatan.</p></div><div class="outlet-insight-actions"><a class="insight-download" data-summary-download href="{{ route('surya.outlet-detail.sales-summary.download', request()->query()) }}"><i class="fas fa-download" aria-hidden="true"></i> Download Excel</a></div></header>

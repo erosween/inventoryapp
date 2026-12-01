@@ -47,7 +47,7 @@ class OutletSalesInsight
             }
         }
 
-        $cvmCutoff = app(OutletCvmReport::class)->latestTransactionDate() ?? $cutoff;
+        $cvmCutoff = $cutoff;
         $cvmRows = app(OutletCvmReport::class)
             ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'byu'])
             ->whereIn('sales.id_outlet', $ids)
