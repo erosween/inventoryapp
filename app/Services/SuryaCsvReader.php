@@ -59,8 +59,8 @@ class SuryaCsvReader
  private function date(string $value,int $row):string
  {
   if(is_numeric($value)&&(float)$value>=20000&&(float)$value<=80000)return ExcelDate::excelToDateTimeObject((float)$value)->format('Y-m-d');
-  foreach(['Y-m-d','d/m/Y','d-m-Y','Y/m/d']as$format){try{$d=Carbon::createFromFormat('!'.$format,$value);if($d&&$d->format($format)===$value)return $d->toDateString();}catch(\Throwable $e){}}
-  $this->error('Tanggal tidak valid pada baris '.$row.'. Gunakan YYYY-MM-DD atau DD/MM/YYYY.');
+  foreach(['Y-m-d','d/m/Y','d-m-Y','Y/m/d','d-M-Y','d-M-y']as$format){try{$d=Carbon::createFromFormat('!'.$format,$value);if($d&&strtolower($d->format($format))===strtolower($value))return $d->toDateString();}catch(\Throwable $e){}}
+  $this->error('Tanggal tidak valid pada baris '.$row.'. Gunakan YYYY-MM-DD, DD/MM/YYYY, atau DD-MMM-YYYY.');
  }
  private function looksLikeDate(string $v):bool{return (is_numeric($v)&&(float)$v>=20000&&(float)$v<=80000)||preg_match('/^\d{1,4}[\/-]\d{1,2}[\/-]\d{1,4}$/D',$v);}
  private function letter(int $index):string{$s='';do{$s=chr(65+$index%26).$s;$index=intdiv($index,26)-1;}while($index>=0);return $s;}

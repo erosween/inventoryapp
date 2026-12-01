@@ -20,7 +20,7 @@
 @csrf
 <label class="file-label" for="metrics-file">File transaksi</label>
 <input class="file-input" id="metrics-file" type="file" name="metrics_file" accept=".csv,text/csv" aria-describedby="trx-file-hint" required>
-<p class="upload-hint" id="trx-file-hint">Nama file: cvm.csv atau biometrik.csv · CSV UTF-8 · Maks. 20 MB</p>
+<p class="upload-hint" id="trx-file-hint">Nama file: cvm.csv atau biometrik.csv · CSV UTF-8 · Maks. 20 MB · Format tanggal: YYYY-MM-DD, DD/MM/YYYY, atau DD-MMM-YYYY (contoh: 20-Nov-2026)</p>
 @error('metrics_file')<div class="field-error" role="alert">{{ $message }}</div>@enderror
 <div class="metrics-import-progress" hidden>
 <div class="metrics-import-heading"><strong data-import-label>Menyiapkan upload</strong><span data-import-percent>0%</span></div>
