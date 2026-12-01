@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -128,8 +129,20 @@ class OutletCvmImport
             [, $year, $month, $day] = $parts;
         } elseif (preg_match('~^(\d{1,2})/(\d{1,2})/(\d{4})$~D', $value, $parts)) {
             [, $day, $month, $year] = $parts;
+        } elseif (preg_match('~^(\d{1,2})-([A-Za-z]{3})-(\d{4})$~D', $value, $parts)) {
+            try {
+                $parsed = Carbon::createFromFormat('!d-M-Y', $value);
+                if ($parsed === false || strtolower($parsed->format('d-M-Y')) !== strtolower($value)) {
+                    throw new \InvalidArgumentException();
+                }
+                $day = $parsed->day;
+                $month = $parsed->month;
+                $year = $parsed->year;
+            } catch (\Throwable) {
+                $this->fail("Tanggal tidak valid pada baris {$line}. Gunakan YYYY-MM-DD, DD/MM/YYYY, atau DD-MMM-YYYY.");
+            }
         } else {
-            $this->fail("Tanggal tidak valid pada baris {$line}. Gunakan YYYY-MM-DD atau DD/MM/YYYY.");
+            $this->fail("Tanggal tidak valid pada baris {$line}. Gunakan YYYY-MM-DD, DD/MM/YYYY, atau DD-MMM-YYYY.");
         }
         if ((int) $year >= 1000 && checkdate((int) $month, (int) $day, (int) $year)) {
             $iso = sprintf('%04d-%02d-%02d', $year, $month, $day);
@@ -138,7 +151,7 @@ class OutletCvmImport
             }
         }
 
-        $this->fail("Tanggal tidak valid pada baris {$line}. Gunakan YYYY-MM-DD atau DD/MM/YYYY, maksimal hari ini.");
+        $this->fail("Tanggal tidak valid pada baris {$line}. Gunakan YYYY-MM-DD, DD/MM/YYYY, atau DD-MMM-YYYY, maksimal hari ini.");
     }
 
     private function fail(string $message): never
