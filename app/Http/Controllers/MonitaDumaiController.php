@@ -245,15 +245,27 @@ class MonitaDumaiController extends Controller
         $base=$this->outletDetailBaseQuery($this->suryaTapScopes(),trim((string)$request->input('tap')),trim((string)$request->input('q')),trim((string)$request->input('pjp')),trim((string)$request->input('sf')));
         $cutoff=$this->outletSalesCutoff($request);
         $mode = $request->input('mode') === 'transactions' ? 'transactions' : 'active';
-        $outlets=$service->query($base,$cutoff,$options)->select('id_outlet','tap','kecamatan','pjp')->get();
-        $insight=app(\App\Services\OutletSalesInsight::class)->data($outlets,$cutoff,$mode);
         if ($request->routeIs('surya.outlet-detail.sales-summary.download')) {
+            $outlets=$service->query($base,$cutoff,$options)->select('id_outlet','tap','kecamatan','pjp')->get();
+            $insight=app(\App\Services\OutletSalesInsight::class)->data($outlets,$cutoff,$mode);
             return \Maatwebsite\Excel\Facades\Excel::download(
                 new \App\Exports\OutletSalesInsightExport($insight),
                 'Outlet_Aktif_PV_'.$cutoff->format('Y-m-d').'.xlsx'
             );
         }
-        return response()->view('surya.partials.outlet-sales-insight',compact('insight'))->header('Cache-Control','no-store');
+        $cacheKey='surya:outlet-sales-summary:v3:'.hash('sha256',json_encode([
+            'user'=>(int) $request->user()->id,
+            'scope'=>$this->suryaTapScopes(),
+            'query'=>$request->query(),
+            'mode'=>$mode,
+            'cutoff'=>$cutoff->toDateString(),
+        ],JSON_THROW_ON_ERROR));
+        $html=Cache::remember($cacheKey,now()->addSeconds(60),function () use ($service,$base,$cutoff,$options,$mode) {
+            $outlets=$service->query($base,$cutoff,$options)->select('id_outlet','tap','kecamatan','pjp')->get();
+            $insight=app(\App\Services\OutletSalesInsight::class)->data($outlets,$cutoff,$mode);
+            return view('surya.partials.outlet-sales-insight',compact('insight'))->render();
+        });
+        return response($html)->header('Cache-Control','private, max-age=60');
     }
 
     public function outletColumnValues(Request $request)
