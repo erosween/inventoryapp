@@ -92,8 +92,12 @@ class OutletSalesInsight
             if ($rows !== []) $clusters[] = $this->sumRows($rows, $name) + ['cluster' => true];
         }
 
+        $stUpdates = collect(['surya_outlet_sales_history', 'surya_outlet_nota_backfill'])
+            ->filter(fn ($table) => DB::getSchemaBuilder()->hasTable($table))
+            ->map(fn ($table) => DB::table($table)->max('transaction_date'))
+            ->filter()->sort()->last();
         $updates = [
-            'ST SA / PV' => DB::table('surya_outlet_sales_history')->max('transaction_date'),
+            'ST SA / PV' => $stUpdates,
             'CVM / Sub-CVM' => DB::table('surya_outlet_cvm')->max('transaction_date'),
             'Biometrik' => DB::table('surya_biometrik')->max('metric_date'),
         ];
