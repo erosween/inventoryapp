@@ -225,7 +225,7 @@
     color: inherit !important;
     font-weight: 400 !important;
 }
-[data-surya-workspace] .surya-content :is(table,.table) thead th :is(button,.tf-column-filter,.outlet-column-filter) {
+[data-surya-workspace] .surya-content :is(table,.table) thead th :is(button,.tf-column-filter,.outlet-column-filter):where(:not(.insight-sort)) {
     color: #334155 !important;
     background-color: #fff !important;
     border-color: #cbd5e1 !important;
