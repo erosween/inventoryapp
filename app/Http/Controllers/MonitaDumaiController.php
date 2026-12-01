@@ -158,7 +158,9 @@ class MonitaDumaiController extends Controller
         $canEditOutlet = $this->isSuryaAdminSuper();
         $salesCutoff = $this->outletSalesCutoff($request);
         $salesCutoffDate = $salesCutoff->translatedFormat('d M Y');
-        $cvmCutoff = app(\App\Services\OutletCvmReport::class)->latestTransactionDate($salesCutoff);
+        // CVM/Sub-CVM use the upload's latest transaction date independently
+        // from the ST SA/PV filter date.
+        $cvmCutoff = app(\App\Services\OutletCvmReport::class)->latestTransactionDate();
         $cvmCutoffDate = $cvmCutoff?->translatedFormat('d M Y');
         $salesCutoffValue = $salesCutoff->toDateString();
         $salesCutoffMax = now('Asia/Jakarta')->toDateString();
@@ -381,7 +383,9 @@ class MonitaDumaiController extends Controller
         $current = $nota->totals($monthStart, $cutoff, $ids)->get()->keyBy(fn ($row) => (string)$row->id_outlet);
         $fullPrevious = $nota->totals($previousMonthStart, $previousMonthEnd, $ids, true)->get()->keyBy(fn ($row) => (string)$row->id_outlet);
         $partialPrevious = $nota->totals($previousMonthStart, $previousComparableEnd, $ids, true)->get()->keyBy(fn ($row) => (string)$row->id_outlet);
-        $cvmCutoff = app(\App\Services\OutletCvmReport::class)->latestTransactionDate($cutoff) ?? $cutoff;
+        // The selected cutoff belongs to ST SA/PV. CVM/Sub-CVM MTD and its
+        // comparable M-1 period must follow the upload transaction date.
+        $cvmCutoff = app(\App\Services\OutletCvmReport::class)->latestTransactionDate() ?? $cutoff;
         $cvmMetrics = $this->safeOutletDetailSource('surya_outlet_cvm', function () use ($pageIds, $cvmCutoff) {
             return app(\App\Services\OutletCvmReport::class)
                 ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'byu'])
