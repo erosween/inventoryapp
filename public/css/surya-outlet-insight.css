@@ -8,7 +8,7 @@
 .insight-mode-switch{display:inline-flex;align-items:center;padding:4px;border:1px solid #d7e0e8;border-radius:13px;background:#f4f6f8;box-shadow:inset 0 1px 2px rgba(16,24,40,.06)}.insight-mode-switch a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 15px;border-radius:9px;color:#667085;font-size:12px;font-weight:700;text-decoration:none;transition:background .18s ease,color .18s ease,box-shadow .18s ease}.insight-mode-switch a:hover{color:#c8102e}.insight-mode-switch a.active{background:#fff;color:#c8102e;box-shadow:0 2px 7px rgba(16,24,40,.13)}.insight-mode-switch a:focus-visible{outline:3px solid #f3b7c3;outline-offset:2px}
 .outlet-insight-scroll tbody tr.insight-divider > th,
 .outlet-insight-scroll tbody tr.insight-divider > td {
-    background: #344054;
+    background: #344054 !important;
     border-top: 2px solid #c7d2df;
     text-align: left;
 }

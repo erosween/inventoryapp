@@ -234,16 +234,16 @@
 [data-surya-workspace] .surya-content :is(table,.table) :is(th,td,strong,b,.badge) {
     font-weight: 400 !important;
 }
-[data-surya-workspace] .surya-content :is(table,.table) tbody tr:nth-child(even) > :is(td,th):not(.svp-result-cell):not([data-class]):not(.status-cell):not(.status):not(.result-cell):not(.text-success):not(.text-danger):not(.bg-success):not(.bg-danger):not(.table-success):not(.table-danger):not(.is-positive):not(.is-negative) {
+[data-surya-workspace] .surya-content :is(table,.table) tbody tr:nth-child(even):where(:not(.insight-divider)) > :is(td,th):not(.svp-result-cell):not([data-class]):not(.status-cell):not(.status):not(.result-cell):not(.text-success):not(.text-danger):not(.bg-success):not(.bg-danger):not(.table-success):not(.table-danger):not(.is-positive):not(.is-negative) {
     background-color: #f1f7f3 !important;
 }
-[data-surya-workspace] .surya-content :is(table,.table) tbody tr:hover > :is(td,th):not(.svp-result-cell):not([data-class]):not(.status-cell):not(.status):not(.result-cell):not(.text-success):not(.text-danger):not(.bg-success):not(.bg-danger):not(.table-success):not(.table-danger):not(.is-positive):not(.is-negative) {
+[data-surya-workspace] .surya-content :is(table,.table) tbody tr:hover:where(:not(.insight-divider)) > :is(td,th):not(.svp-result-cell):not([data-class]):not(.status-cell):not(.status):not(.result-cell):not(.text-success):not(.text-danger):not(.bg-success):not(.bg-danger):not(.table-success):not(.table-danger):not(.is-positive):not(.is-negative) {
     background-color: #f4f6f8 !important;
 }
 body [data-surya-workspace] .surya-content :is(table,.table) thead th,
 body [data-surya-workspace] .surya-content :is(table,.table) thead th:is(.text-secondary,.text-dark,.text-muted) {
     color: #fff !important;
 }
-body [data-surya-workspace] .surya-content :is(table,.table) tbody > tr > :is(td,th):not(.text-success):not(.text-danger):not(.positive):not(.negative):not(.sales):not(.upload):not(.is-positive):not(.is-negative):not(.status-cell):not(.status):not(.result-cell):not(.svp-result-cell):not([data-class]) {
+body [data-surya-workspace] .surya-content :is(table,.table) tbody > tr:where(:not(.insight-divider)) > :is(td,th):not(.text-success):not(.text-danger):not(.positive):not(.negative):not(.sales):not(.upload):not(.is-positive):not(.is-negative):not(.status-cell):not(.status):not(.result-cell):not(.svp-result-cell):not([data-class]) {
     color: #263449 !important;
 }
