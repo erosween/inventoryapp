@@ -28,7 +28,7 @@ class OutletNotaSales
         $months = [];
         foreach (['surya_outlet_nota_backfill', 'surya_outlet_sales_history'] as $table) {
             if (!Schema::hasTable($table)) continue;
-            $months = array_merge($months, DB::table($table)->whereBetween('transaction_date', [self::FROM, '2026-09-30'])
+            $months = array_merge($months, DB::table($table)->where('transaction_date', '>=', self::FROM)
                 ->selectRaw('SUBSTR(transaction_date,1,7) AS month')->distinct()->pluck('month')->all());
         }
         return $this->availableMonths = array_unique($months);
