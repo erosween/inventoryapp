@@ -92,9 +92,9 @@
 <div class="tf-column-menu-tools"><button type="button" data-filter-all>Pilih semua</button><button type="button" data-filter-none>Kosongkan pilihan</button></div>
 <div data-filter-values class="tf-column-values"></div><p data-filter-message role="status" aria-live="polite"></p><button type="button" data-filter-more hidden>Muat lainnya</button>
 </div><div class="tf-column-menu-actions"><button type="button" class="btn btn-secondary" data-filter-reset>Hapus filter</button><button type="button" class="btn" data-filter-apply>Terapkan</button></div></div>
+@endif
 <script src="{{ asset('js/surya-outlet-columns.js') }}?v={{ filemtime(public_path('js/surya-outlet-columns.js')) }}" defer></script>
 <script src="{{ asset('js/surya-taskforce-columns.js') }}?v={{ filemtime(public_path('js/surya-taskforce-columns.js')) }}" defer></script>
-@endif
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
@@ -135,10 +135,13 @@ const canEditOutlet=@json($canEditOutlet);if(canEditOutlet){const modal=document
             const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'text/html' } });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const html = await response.text();
-            const next = new DOMParser().parseFromString(html, 'text/html').querySelector('.surya-content');
+            const nextDocument = new DOMParser().parseFromString(html, 'text/html');
+            const next = nextDocument.querySelector('.surya-content');
             if (!next) throw new Error('Konten Detail Outlet tidak ditemukan.');
+            const nextMenu = nextDocument.getElementById('tf-column-menu');
             document.getElementById('tf-column-menu')?.remove();
             content.replaceChildren(...next.childNodes);
+            if (nextMenu) document.body.append(nextMenu);
             history.pushState({ outletTab: url.searchParams.get('tab') }, '', url);
             window.scrollTo({ top: previousScroll, behavior: 'instant' });
             window.dispatchEvent(new Event('surya:outlet-tab-loaded'));
