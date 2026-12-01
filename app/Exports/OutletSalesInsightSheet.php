@@ -46,6 +46,12 @@ class OutletSalesInsightSheet implements FromArray, WithHeadings, WithTitle, Wit
             array_push($groups, '', '', '', '', '');
             array_push($periods, 'FM-1', 'M-1', 'MTD', 'MoM', '%MoM', 'Rate');
         }
+        $consignment = $this->insight['consignmentColumns'] ?? [];
+        if ($consignment) {
+            $unit = ($this->insight['mode'] ?? 'active') === 'transactions' ? 'Qty Serial' : 'Jumlah Outlet';
+            array_push($groups, 'Titip Jual Terkini · '.$unit, ...array_fill(0, count($consignment) - 1, ''));
+            array_push($periods, ...array_values($consignment));
+        }
         return [
             [$this->title().' · '.(($this->insight['mode'] ?? 'active') === 'transactions' ? 'Transaksi' : 'Outlet Aktif')],
             [$nonPjp ? 'Outlet Non-PJP dengan CVM FM-1 > 0. Rate = MTD ÷ jumlah outlet dalam daftar.' : 'PJP = jumlah outlet terjadwal. Rate = MTD ÷ jumlah outlet PJP di wilayah.'],
@@ -73,13 +79,18 @@ class OutletSalesInsightSheet implements FromArray, WithHeadings, WithTitle, Wit
                     $row['pjp'] > 0 ? $mtd / $row['pjp'] : null,
                 );
             }
+            foreach ($this->insight['consignmentColumns'] ?? [] as $column => $label) {
+                $values[] = $row['consignment'][$column] ?? 0;
+            }
             return $values;
         }, $this->rows);
     }
 
     public function styles(Worksheet $sheet): array
     {
-        $lastColumn = Coordinate::stringFromColumnIndex(2 + count($this->insight['groups']) * 6);
+        $metricEnd = 2 + count($this->insight['groups']) * 6;
+        $columnCount = $metricEnd + count($this->insight['consignmentColumns'] ?? []);
+        $lastColumn = Coordinate::stringFromColumnIndex($columnCount);
         $end = 4 + count($this->rows);
         $sheet->mergeCells('A1:'.$lastColumn.'1');
         $sheet->mergeCells('A2:'.$lastColumn.'2');
@@ -94,11 +105,15 @@ class OutletSalesInsightSheet implements FromArray, WithHeadings, WithTitle, Wit
             $sheet->getStyle($momPercent.'5:'.$momPercent.$end)->getNumberFormat()->setFormatCode('0.0%');
             $sheet->getStyle($rate.'5:'.$rate.$end)->getNumberFormat()->setFormatCode('0.0%');
         }
+        if ($columnCount > $metricEnd) {
+            $first = Coordinate::stringFromColumnIndex($metricEnd + 1);
+            $sheet->mergeCells($first.'3:'.$lastColumn.'3');
+        }
         $sheet->freezePane('C5');
         $sheet->setAutoFilter('A4:'.$lastColumn.$end);
         $sheet->getColumnDimension('A')->setWidth(28);
         $sheet->getColumnDimension('B')->setWidth(14);
-        for ($column = 3; $column <= 2 + count($this->insight['groups']) * 6; $column++) {
+        for ($column = 3; $column <= $columnCount; $column++) {
             $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($column))->setWidth(13);
         }
         $sheet->getStyle('A3:'.$lastColumn.'4')->applyFromArray([

@@ -265,7 +265,7 @@ class MonitaDumaiController extends Controller
                 ($nonPjp ? 'Digipos_Non_PJP_' : 'Outlet_Aktif_PV_').$cutoff->format('Y-m-d').'.xlsx'
             );
         }
-        $cacheKey='surya:outlet-sales-summary:v6:'.hash('sha256',json_encode([
+        $cacheKey='surya:outlet-sales-summary:v7:'.hash('sha256',json_encode([
             'user'=>(int) $request->user()->id,
             'scope'=>$this->suryaTapScopes(),
             'query'=>$request->query(),

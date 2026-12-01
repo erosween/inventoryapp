@@ -25,6 +25,14 @@ class OutletSalesInsight
         'DUMAI', 'DURI', 'BENGKALIS', 'RUPAT', 'SEI PAKNING',
         'BAGAN BATU', 'BAGAN SIAPI-API', 'UJUNG TANJUNG',
     ];
+    public const CONSIGNMENT_COLUMNS = [
+        'titip_sa_all' => 'SA All',
+        'titip_sa_simpati' => 'SA Simpati',
+        'titip_sa_byu' => 'SA BYU',
+        'titip_pv_all' => 'PV All',
+        'titip_pv_reg' => 'PV Reguler',
+        'titip_pv_byu' => 'PV BYU',
+    ];
     private const CLUSTERS = [
         'Dumai Bengkalis' => ['DUMAI', 'BENGKALIS', 'DURI', 'RUPAT', 'SEI PAKNING'],
         'Rokan Hilir' => ['BAGAN BATU', 'BAGAN SIAPI-API', 'UJUNG TANJUNG'],
@@ -83,6 +91,18 @@ class OutletSalesInsight
             }
         }
 
+        $consignmentColumns = $nonPjp ? [] : self::CONSIGNMENT_COLUMNS;
+        if ($consignmentColumns && $ids !== []) {
+            $query = app(OutletConsignmentQuantities::class)->query();
+            foreach ($query?->whereIn('consignment.id_outlet', $ids)->get() ?? [] as $row) {
+                foreach ($consignmentColumns as $column => $label) {
+                    $quantity = (int) $row->{$column};
+                    $activity[(string) $row->id_outlet]['consignment'][$column] =
+                        $mode === 'transactions' ? $quantity : (int) ($quantity > 0);
+                }
+            }
+        }
+
         $tapRows = $this->aggregate($outlets, $activity, 'tap', $mode, $nonPjp);
         $districtRows = $this->aggregate($outlets, $activity, 'kecamatan', $mode, $nonPjp);
         $sfRows = $nonPjp ? [] : $this->aggregate($outlets, $activity, 'sf', $mode, false);
@@ -106,7 +126,7 @@ class OutletSalesInsight
         if ($nonPjp) {
             unset($groups['st_sa'], $groups['st_pv'], $updates['ST SA / PV']);
         }
-        return compact('cutoff', 'cvmCutoff', 'previousEnd', 'tapRows', 'sfRows', 'districtRows', 'grand', 'clusters', 'mode', 'updates', 'groups', 'nonPjp')
+        return compact('cutoff', 'cvmCutoff', 'previousEnd', 'tapRows', 'sfRows', 'districtRows', 'grand', 'clusters', 'mode', 'updates', 'groups', 'nonPjp', 'consignmentColumns')
             + ['outletCount' => $outlets->count()];
     }
 
@@ -130,10 +150,14 @@ class OutletSalesInsight
                 'area' => $area,
                 'partition' => $partition,
                 'pjp' => 0,
+                'consignment' => [],
                 'values' => array_fill_keys(array_keys(self::GROUPS), ['fm1' => 0, 'm1' => 0, 'mtd' => 0]),
             ];
             $pjp = trim((string) ($outlet->pjp ?? ''));
             if ($nonPjp || ($pjp !== '' && mb_strtoupper($pjp) !== 'UNMAPPING')) $groups[$key]['pjp']++;
+            foreach ($activity[(string) $id]['consignment'] ?? [] as $column => $value) {
+                $groups[$key]['consignment'][$column] = ($groups[$key]['consignment'][$column] ?? 0) + $value;
+            }
             foreach (self::GROUPS as $metric => $config) {
                 foreach (['fm1', 'm1', 'mtd'] as $period) {
                     $amount = (int) ($activity[(string) $id][$metric][$period] ?? 0);
@@ -166,10 +190,14 @@ class OutletSalesInsight
         $total = [
             'area' => $name,
             'pjp' => 0,
+            'consignment' => [],
             'values' => array_fill_keys(array_keys(self::GROUPS), ['fm1' => 0, 'm1' => 0, 'mtd' => 0]),
         ];
         foreach ($rows as $row) {
             $total['pjp'] += $row['pjp'];
+            foreach ($row['consignment'] ?? [] as $column => $value) {
+                $total['consignment'][$column] = ($total['consignment'][$column] ?? 0) + $value;
+            }
             foreach (self::GROUPS as $metric => $_) {
                 foreach (['fm1', 'm1', 'mtd'] as $period) $total['values'][$metric][$period] += $row['values'][$metric][$period];
             }
