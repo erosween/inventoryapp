@@ -125,9 +125,12 @@ class SuryaMetricsImport
                 $values['updated_at'] = $now->toDateTimeString();
                 $values['source_updated_at'] = $values['metric_date'];
                 $values['uploaded_metrics'] = $meta['type'] === 'bio' ? 'bio' : implode(',', self::METRICS);
-                $staged[$values['id_outlet']] = ['upload_id'=>$meta['snapshot_id'], 'id_outlet'=>$values['id_outlet'], 'data'=>json_encode($values, JSON_THROW_ON_ERROR)];
+                $rowKey = $meta['type'] === 'bio' && count($meta['headers']) === 3
+                    ? $values['metric_date'].'|'.$values['id_outlet']
+                    : $values['id_outlet'];
+                $staged[$rowKey] = ['upload_id'=>$meta['snapshot_id'], 'row_key'=>$rowKey, 'id_outlet'=>$values['id_outlet'], 'data'=>json_encode($values, JSON_THROW_ON_ERROR)];
             }
-            foreach (array_chunk(array_values($staged), 100) as $chunk) DB::table('surya_transaction_staging')->upsert($chunk, ['upload_id','id_outlet'], ['data']);
+            foreach (array_chunk(array_values($staged), 100) as $chunk) DB::table('surya_transaction_staging')->upsert($chunk, ['upload_id','row_key'], ['data','id_outlet']);
             return ['imported'=>$imported, 'skipped'=>$skipped, 'next_row'=>$end+1, 'csv_offset'=>$csvOffset];
         }
         $targetTable = $meta['type'] === 'bio' ? 'surya_biometrik' : 'surya_trx_cvm';
