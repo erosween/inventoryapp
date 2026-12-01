@@ -14,7 +14,7 @@
                                 <h4 class="card-title mb-0 font-weight-bold text-indigo">
                                     <i class="fas fa-file-import mr-2"></i>Barang Masuk SF
                                 </h4>
-                                <div class="text-muted small">Monitoring penerimaan stok oleh Sales Force dari TAP</div>
+                                <div class="text-muted small">Monitoring penerimaan stok oleh Sales Force dari TAP · pencarian SN mencakup seluruh riwayat</div>
                             </div>
 
                             <div class="d-flex align-items-center gap-2 flex-wrap">

@@ -50,11 +50,18 @@ class SfmasukController extends Controller
             'i.namasf',
             DB::raw("SUBSTRING_INDEX(f.sn, '-', 1) AS sn_awal"),
             DB::raw("CASE WHEN LOCATE('-', f.sn) > 0 THEN SUBSTRING_INDEX(f.sn, '-', -1) ELSE f.sn END AS sn_akhir")
-        )
-        ->whereBetween('f.tgl', [
+        );
+    $globalSearch = trim((string) $request->input('search.value', ''));
+    // A serial lookup must be able to explain the duplicate warning even when
+    // the existing SF Masuk row is outside the currently selected date range.
+    // Keep date filtering for normal browsing, but search the full ledger when
+    // the global search is clearly a serial lookup.
+    if (! preg_match('/^\d{8,}$/', $globalSearch)) {
+        $query->whereBetween('f.tgl', [
             $start . ' 00:00:00',
             $end   . ' 23:59:59'
         ]);
+    }
 
     // ===== FILTER TAP (ANTI NULL) =====
     TapFilter::apply($query, 'f.idtap');
