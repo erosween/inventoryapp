@@ -25,12 +25,17 @@
             if (!active) return;
             const groupRect = group.getBoundingClientRect();
             const activeRect = active.getBoundingClientRect();
-            group.style.setProperty('--surya-tab-left', `${activeRect.left - groupRect.left}px`);
+            group.style.setProperty('--surya-tab-left', `${activeRect.left - groupRect.left + group.scrollLeft}px`);
             group.style.setProperty('--surya-tab-top', `${activeRect.top - groupRect.top}px`);
             group.style.setProperty('--surya-tab-width', `${activeRect.width}px`);
             group.style.setProperty('--surya-tab-height', `${activeRect.height}px`);
+            group.dataset.tabIndicatorReady = 'true';
         };
         document.querySelectorAll(tabGroups).forEach(syncTabIndicator);
+        const syncOutletTabs = () => document.querySelectorAll('.outlet-tabs').forEach(syncTabIndicator);
+        window.addEventListener('surya:outlet-tab-loaded', syncOutletTabs);
+        window.addEventListener('surya:layout', syncOutletTabs);
+        window.addEventListener('resize', syncOutletTabs);
         document.addEventListener('click', (event) => {
             const group = event.target.closest(tabGroups);
             const clicked = event.target.closest('button, a');

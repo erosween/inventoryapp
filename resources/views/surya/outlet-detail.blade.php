@@ -125,27 +125,44 @@ const canEditOutlet=@json($canEditOutlet);if(canEditOutlet){const modal=document
     }, true);
     const content = document.querySelector('.surya-content');
     if (!content) return;
+    let tabRequest;
     const loadOutletTab = async (link) => {
         if (link.dataset.loading === 'true') return;
         const url = new URL(link.href, location.href);
         if (url.origin !== location.origin) return;
+        tabRequest?.abort();
+        const controller = new AbortController();
+        tabRequest = controller;
         link.dataset.loading = 'true';
         const previousScroll = window.scrollY;
         try {
-            const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'text/html' } });
+            const response = await fetch(url, { signal: controller.signal, headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'text/html' } });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const html = await response.text();
             const nextDocument = new DOMParser().parseFromString(html, 'text/html');
             const next = nextDocument.querySelector('.surya-content');
             if (!next) throw new Error('Konten Detail Outlet tidak ditemukan.');
+            if (controller.signal.aborted) return;
             const nextMenu = nextDocument.getElementById('tf-column-menu');
+            const previousTabs = content.querySelector('.outlet-tabs');
+            const nextTabs = next.querySelector('.outlet-tabs');
+            if (previousTabs?.dataset.tabIndicatorReady && nextTabs) {
+                for (const dimension of ['left', 'top', 'width', 'height']) {
+                    const property = '--surya-tab-' + dimension;
+                    nextTabs.style.setProperty(property, previousTabs.style.getPropertyValue(property));
+                }
+                nextTabs.dataset.tabIndicatorReady = 'true';
+            }
             document.getElementById('tf-column-menu')?.remove();
             content.replaceChildren(...next.childNodes);
             if (nextMenu) document.body.append(nextMenu);
             history.pushState({ outletTab: url.searchParams.get('tab') }, '', url);
             window.scrollTo({ top: previousScroll, behavior: 'instant' });
+            // Resolve the old indicator geometry before the shared shell moves it.
+            nextTabs?.getBoundingClientRect();
             window.dispatchEvent(new Event('surya:outlet-tab-loaded'));
         } catch (error) {
+            if (controller.signal.aborted) return;
             console.error('Gagal memuat tab Detail Outlet', error);
             window.location.assign(url);
         } finally { delete link.dataset.loading; }
