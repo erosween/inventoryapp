@@ -158,7 +158,7 @@ class MonitaDumaiController extends Controller
         $canEditOutlet = $this->isSuryaAdminSuper();
         $salesCutoff = $this->outletSalesCutoff($request);
         $salesCutoffDate = $salesCutoff->translatedFormat('d M Y');
-        $cvmCutoffDate = (app(\App\Services\OutletCvmReport::class)->latestTransactionDate($salesCutoff) ?? $salesCutoff)->translatedFormat('d M Y');
+        $cvmCutoffDate = app(\App\Services\OutletCvmReport::class)->outletPeriodCutoff($salesCutoff)->translatedFormat('d M Y');
         $salesCutoffValue = $salesCutoff->toDateString();
         $salesCutoffMax = now('Asia/Jakarta')->toDateString();
         $outlets = null;
@@ -253,7 +253,7 @@ class MonitaDumaiController extends Controller
                 'Outlet_Aktif_PV_'.$cutoff->format('Y-m-d').'.xlsx'
             );
         }
-        $cacheKey='surya:outlet-sales-summary:v3:'.hash('sha256',json_encode([
+        $cacheKey='surya:outlet-sales-summary:v4:'.hash('sha256',json_encode([
             'user'=>(int) $request->user()->id,
             'scope'=>$this->suryaTapScopes(),
             'query'=>$request->query(),
@@ -395,7 +395,7 @@ class MonitaDumaiController extends Controller
         $partialPrevious = $nota->totals($previousMonthStart, $previousComparableEnd, $ids, true)->get()->keyBy(fn ($row) => (string)$row->id_outlet);
         // All RS Fundamental metrics follow the selected report cutoff. If no
         // CVM/Sub-CVM upload exists through that date, the MTD value is zero.
-        $cvmCutoff = app(\App\Services\OutletCvmReport::class)->latestTransactionDate($cutoff) ?? $cutoff;
+        $cvmCutoff = app(\App\Services\OutletCvmReport::class)->outletPeriodCutoff($cutoff);
         $cvmMetrics = $this->safeOutletDetailSource('surya_outlet_cvm', function () use ($pageIds, $cvmCutoff) {
             return app(\App\Services\OutletCvmReport::class)
                 ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'byu'])

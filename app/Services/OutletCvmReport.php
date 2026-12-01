@@ -26,6 +26,15 @@ class OutletCvmReport
         return $latest;
     }
 
+    public function outletPeriodCutoff(Carbon $cutoff): Carbon
+    {
+        $latest = DB::table('surya_outlet_cvm')
+            ->whereBetween('transaction_date', [$cutoff->copy()->startOfMonth()->toDateString(), $cutoff->toDateString()])
+            ->max('transaction_date');
+
+        return $latest === null ? $cutoff : Carbon::parse($latest, 'Asia/Jakarta');
+    }
+
     // Rekap TAP memakai profil outlet yang sudah dibatasi oleh controller. Cache mengikuti kueri
     // profil, cutoff, dan revisi upload.
     public function summary(Builder $profiles, Carbon $cutoff, ?array $metrics = null): array

@@ -264,4 +264,5 @@
     }
     init();
     document.addEventListener('taskforce:updated',init);
+    window.addEventListener('surya:outlet-tab-loaded',init);
 })();

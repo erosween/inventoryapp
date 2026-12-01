@@ -31,7 +31,7 @@
             <input type="hidden" name="mode" value="{{ request('mode') === 'transactions' ? 'transactions' : 'active' }}">
             @include('surya.partials.outlet-date-filter')
             <button class="btn" type="submit"><i class="fas fa-magnifying-glass"></i>&nbsp; Tampilkan</button>
-            <a class="btn" href="{{ route('surya.outlet-detail.export', ['sales_cutoff' => $salesCutoffValue]) }}"><i class="fas fa-file-excel"></i>&nbsp; Export Excel</a>
+            <a class="btn" href="{{ route('surya.outlet-detail.export', array_merge(request()->except(['page', 'per_page']), ['sales_cutoff' => $salesCutoffValue])) }}"><i class="fas fa-file-excel"></i>&nbsp; Export Excel</a>
         </form>
         @endif
         @if($activeTab === 'digipos')<p class="outlet-metrics-note">Periode laporan: <strong>{{ $salesCutoffDate }}</strong> · Setiap sumber memakai tanggal update terakhir yang tersedia sampai periode terpilih · —: belum tersedia.</p>@endif
@@ -137,6 +137,7 @@ const canEditOutlet=@json($canEditOutlet);if(canEditOutlet){const modal=document
             const html = await response.text();
             const next = new DOMParser().parseFromString(html, 'text/html').querySelector('.surya-content');
             if (!next) throw new Error('Konten Detail Outlet tidak ditemukan.');
+            document.getElementById('tf-column-menu')?.remove();
             content.replaceChildren(...next.childNodes);
             history.pushState({ outletTab: url.searchParams.get('tab') }, '', url);
             window.scrollTo({ top: previousScroll, behavior: 'instant' });

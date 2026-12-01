@@ -51,7 +51,7 @@ class OutletSalesInsight
         // CVM follows the latest uploaded CVM date within the selected month.
         // This keeps MTD and the comparable M-1 cutoff aligned with the file
         // update (e.g. 29 Nov => M-1 through 29 Oct), while FM-1 remains full.
-        $cvmCutoff = app(OutletCvmReport::class)->latestTransactionDate($cutoff) ?? $cutoff;
+        $cvmCutoff = app(OutletCvmReport::class)->outletPeriodCutoff($cutoff);
         $cvmRows = app(OutletCvmReport::class)
             ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'byu'])
             ->whereIn('sales.id_outlet', $ids)

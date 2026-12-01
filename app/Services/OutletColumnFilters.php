@@ -41,7 +41,8 @@ class OutletColumnFilters {
     }else{
      $column=['super_seru'=>'super_seru','renewal_byu'=>'byu'][$g]??$g;
      if(!isset($cvmPeriods)){
-      $cvmPeriods=app(OutletCvmReport::class)->outletPeriodsQuery($cutoff,['cvm','super_seru','comsak','hot_promo','byu']);
+      $report=app(OutletCvmReport::class);
+      $cvmPeriods=$report->outletPeriodsQuery($report->outletPeriodCutoff($cutoff),['cvm','super_seru','comsak','hot_promo','byu']);
       $q->leftJoinSub($cvmPeriods,'c',fn($j)=>$j->on('c.id_outlet','=',$outletId));
      }
      $fm="c.{$column}_fm1";$m1="c.{$column}_m1";$m="c.{$column}_mtd";

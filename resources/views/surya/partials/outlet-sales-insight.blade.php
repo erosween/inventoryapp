@@ -28,7 +28,7 @@
                     @foreach($rows as $row)
                         @php $rowClass = !empty($row['grand']) ? 'insight-grand' : (!empty($row['cluster']) ? 'insight-cluster' : ''); @endphp
                         <tr class="{{ $rowClass }}">
-                            <th class="insight-area">@if(!empty($row['cluster']))<small>CLUSTER</small>{{ strtoupper($row['area']) }}@else{{ $row['area'] }}@endif</th>
+                            <th class="insight-area" data-sort-value="{{ $row['area'] }}">@if(!empty($row['cluster']))<small>CLUSTER</small>{{ strtoupper($row['area']) }}@else{{ $row['area'] }}@endif</th>
                             <td class="insight-pjp" data-sort-value="{{ $row['pjp'] }}">{{ number_format($row['pjp']) }}</td>
                             @foreach($insight['groups'] as $metric=>$group)
                                 @php

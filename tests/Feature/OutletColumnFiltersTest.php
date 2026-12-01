@@ -23,6 +23,25 @@ class OutletColumnFiltersTest extends TestCase {
   DB::table('surya_trx_cvm')->insert([['id_outlet'=>'A','cvm_fm1'=>8,'cvm_m1'=>4,'cvm_m'=>2],['id_outlet'=>'B','cvm_fm1'=>8,'cvm_m1'=>4,'cvm_m'=>10],['id_outlet'=>'C','cvm_fm1'=>8,'cvm_m1'=>4,'cvm_m'=>999]]);
  }
  private function query(array$o,?string$facet=null){$s=app(OutletColumnFilters::class);return $s->query(DB::table('appsdumais as outlet')->where('outlet.tap','DUMAI'),Carbon::parse('2026-10-26'),$o,$facet);}
+ public function test_all_cvm_mtd_filters_use_the_selected_month_and_tap_scope():void
+ {
+  $metrics=['cvm','super_seru','comsak','hot_promo','byu'];
+  Schema::create('surya_outlet_cvm',function(Blueprint $table) use ($metrics){
+   $table->string('id_outlet');$table->date('transaction_date');
+   foreach($metrics as $metric)$table->integer($metric);
+  });
+  foreach([['A','2026-09-29',100],['A','2026-10-24',7],['B','2026-10-24',2],['C','2026-10-24',99],['B','2026-11-01',500]] as [$id,$date,$qty]){
+   DB::table('surya_outlet_cvm')->insert(['id_outlet'=>$id,'transaction_date'=>$date]+array_fill_keys($metrics,$qty));
+  }
+  $report=app(\App\Services\OutletCvmReport::class);
+  $this->assertSame('2026-10-24',$report->outletPeriodCutoff(Carbon::parse('2026-10-26'))->toDateString());
+  $this->assertSame('2026-12-15',$report->outletPeriodCutoff(Carbon::parse('2026-12-15'))->toDateString());
+  foreach(['cvm','super_seru','comsak','hot_promo','renewal_byu'] as $group){
+   $key=$group.'_mtd';$options=['sort'=>$key,'direction'=>'desc'];
+   $this->assertSame(['A','B'],app(OutletColumnFilters::class)->order($this->query($options),$options)->pluck('id_outlet')->all());
+   $this->assertSame(['A'],$this->query(['columns'=>[$key=>['7']]])->pluck('id_outlet')->all());
+  }
+ }
  public function test_biometric_mtd_filter_keeps_outlets_without_previous_activity():void
  {
   DB::table('surya_biometrik')->insert([
@@ -34,6 +53,23 @@ class OutletColumnFiltersTest extends TestCase {
   $service=app(OutletColumnFilters::class);
   $this->assertSame(['A','B'],$service->order($this->query($options),$options)->pluck('id_outlet')->all());
   $this->assertSame(['A'],$this->query(['columns'=>['biometrik_mtd'=>['7']]])->pluck('id_outlet')->all());
+ }
+ public function test_st_mtd_filters_use_period_totals_and_tap_scope():void
+ {
+  Schema::create('surya_outlet_nota_backfill',function(Blueprint $table){
+   $table->string('id_outlet');$table->date('transaction_date');$table->integer('sa');$table->integer('pv');
+  });
+  DB::table('surya_outlet_nota_backfill')->insert([
+   ['id_outlet'=>'A','transaction_date'=>'2026-10-24','sa'=>8,'pv'=>50],
+   ['id_outlet'=>'B','transaction_date'=>'2026-10-25','sa'=>2,'pv'=>10],
+   ['id_outlet'=>'C','transaction_date'=>'2026-10-25','sa'=>99,'pv'=>999],
+   ['id_outlet'=>'A','transaction_date'=>'2026-10-27','sa'=>40,'pv'=>400],
+  ]);
+  foreach(['st_sa_mtd'=>'8','st_pv_mtd'=>'50'] as $key=>$value){
+   $options=['sort'=>$key,'direction'=>'desc'];
+   $this->assertSame(['A','B'],app(OutletColumnFilters::class)->order($this->query($options),$options)->pluck('id_outlet')->all());
+   $this->assertSame(['A'],$this->query(['columns'=>[$key=>[$value]]])->pluck('id_outlet')->all());
+  }
  }
  public function test_category_filter_sort_and_export_follow_uploaded_master():void{
   DB::table('appsdumais')->where('id_outlet','A')->update(['kategori_outlet'=>'Top 20 TAP']);
