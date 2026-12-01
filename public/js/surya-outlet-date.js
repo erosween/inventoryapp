@@ -17,6 +17,14 @@
     let picker;
     if (input.type === 'month') {
         document.querySelector('[data-open-outlet-date]')?.addEventListener('click', () => input.showPicker ? input.showPicker() : input.focus());
+        document.querySelectorAll('.insight-mode-switch a').forEach(link => link.addEventListener('click', () => {
+            const url = new URL(link.href, location.href);
+            if (input.value) {
+                url.searchParams.set('period_month', input.value);
+                url.searchParams.delete('sales_cutoff');
+            }
+            link.href = url.toString();
+        }));
         document.querySelectorAll('[data-period-preset]').forEach(button => button.addEventListener('click', () => {
             const today = parse(input.max);
             const date = button.dataset.periodPreset === 'latest' ? today : new Date(today.getFullYear(),today.getMonth()-1,1,12);
