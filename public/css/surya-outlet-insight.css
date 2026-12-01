@@ -9,8 +9,18 @@
 .outlet-insight-scroll tbody tr.insight-divider > th,
 .outlet-insight-scroll tbody tr.insight-divider > td {
     background: #344054;
-    color: #fff;
     border-top: 2px solid #c7d2df;
-    font-weight: 700;
     text-align: left;
+}
+
+[data-surya-workspace] .outlet-insight-scroll tbody tr.insight-divider > th.insight-area {
+    /* Shared table styles set the foreground on sticky row headers. */
+    background: #344054 !important;
+    color: #fff !important;
+    -webkit-text-fill-color: currentColor;
+    font-size: 13px;
+    font-weight: 800 !important;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
