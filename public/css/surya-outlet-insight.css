@@ -24,3 +24,17 @@
     white-space: normal;
     overflow-wrap: anywhere;
 }
+.outlet-insight .outlet-insight-scroll {
+    max-height: min(60vh, 520px);
+}
+
+/* Pin both header rows as one block so their vertical offsets stay aligned. */
+.outlet-insight-scroll thead {
+    position: sticky;
+    top: 0;
+    z-index: 7;
+}
+
+.outlet-insight-scroll thead tr:nth-child(n) th {
+    top: auto;
+}
