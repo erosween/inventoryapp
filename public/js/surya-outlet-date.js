@@ -16,6 +16,7 @@
     };
     let picker;
     if (input.type === 'month') {
+        const submitPeriod = () => input.form?.requestSubmit ? input.form.requestSubmit() : input.form?.submit();
         document.querySelector('[data-open-outlet-date]')?.addEventListener('click', () => input.showPicker ? input.showPicker() : input.focus());
         document.querySelectorAll('.insight-mode-switch a').forEach(link => link.addEventListener('click', () => {
             const url = new URL(link.href, location.href);
@@ -30,8 +31,29 @@
             const date = button.dataset.periodPreset === 'latest' ? today : new Date(today.getFullYear(),today.getMonth()-1,1,12);
             input.value = iso(date);
             updateCaption(date);
+            submitPeriod();
         }));
-        input.addEventListener('change', () => { if (input.value) updateCaption(parse(input.value)); });
+        input.addEventListener('change', () => { if (input.value) { updateCaption(parse(input.value)); submitPeriod(); } });
+        return;
+    }
+    const display = document.getElementById('sales-cutoff-display');
+    const monthPicker = document.querySelector('[data-month-picker]');
+    if (input.type === 'hidden' && display && monthPicker) {
+        const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+        const submitPeriod = () => input.form?.requestSubmit ? input.form.requestSubmit() : input.form?.submit();
+        let year = Number(input.value.slice(0,4));
+        const max = input.dataset.max || new Date().toISOString().slice(0,7);
+        const render = () => {
+            monthPicker.innerHTML = `<div class="month-picker-head"><button type="button" data-month-prev aria-label="Tahun sebelumnya">‹</button><strong>${year}</strong><button type="button" data-month-next aria-label="Tahun berikutnya">›</button></div><div class="month-picker-grid"></div>`;
+            const grid = monthPicker.querySelector('.month-picker-grid');
+            monthNames.forEach((name, index) => { const value = `${year}-${String(index + 1).padStart(2,'0')}`; const button = document.createElement('button'); button.type='button'; button.textContent=name; button.dataset.month=value; button.className=value===input.value?'selected':''; button.disabled=value>max; button.addEventListener('click',()=>{ input.value=value; display.value=`${name} ${year}`; monthPicker.hidden=true; submitPeriod(); }); grid.appendChild(button); });
+            monthPicker.querySelector('[data-month-prev]').addEventListener('click',()=>{year--;render();});
+            monthPicker.querySelector('[data-month-next]').addEventListener('click',()=>{if(`${year+1}-01`<=max){year++;render();}});
+        };
+        const open = () => { year=Number(input.value.slice(0,4)); render(); monthPicker.hidden=false; };
+        document.querySelector('[data-open-outlet-date]')?.addEventListener('click', open);
+        display.addEventListener('click', open);
+        document.addEventListener('click', event => { if (!monthPicker.contains(event.target) && !display.contains(event.target) && !event.target.closest('[data-open-outlet-date]')) monthPicker.hidden=true; });
         return;
     }
     if (typeof window.flatpickr === 'function') {
