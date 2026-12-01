@@ -25,19 +25,14 @@
         @include('surya.partials.page-heading', ['title' => 'RS Fundamental', 'description' => $activeTab === 'digipos' ? 'Penjualan dan transaksi outlet Digipos.' : 'Visit dan transaksi outlet non-Digipos.'])
         <div class="outlet-summary"><span class="count">{{ number_format($activeTab === 'digipos' ? $outletCount : $nonDigiposCount) }} outlet</span>@if($activeTab === 'digipos')<span>Cutoff ST SA/PV: <strong>{{ $salesCutoffDate }}</strong></span>@endif</div>
         <nav class="outlet-tabs" aria-label="Jenis outlet"><a class="outlet-tab {{ $activeTab === 'digipos' ? 'active' : '' }}" href="{{ route('surya.outlet-detail', ['tab' => 'digipos']) }}"><i class="fas fa-store"></i> Outlet Digipos <span>{{ number_format($outletCount) }}</span></a><a class="outlet-tab {{ $activeTab === 'non-digipos' ? 'active' : '' }}" href="{{ route('surya.outlet-detail', ['tab' => 'non-digipos']) }}"><i class="fas fa-shop"></i> Outlet Non-Digipos <span>{{ number_format($nonDigiposCount) }}</span></a></nav>
-        <form class="filters outlet-filter-form {{ $activeTab === 'non-digipos' ? 'non-digipos' : '' }}" method="get" action="{{ route('surya.outlet-detail') }}">
+        @if($activeTab === 'digipos')
+        <form class="filters outlet-filter-form" method="get" action="{{ route('surya.outlet-detail') }}">
             <input type="hidden" name="tab" value="{{ $activeTab }}">
-            @if($activeTab === 'digipos')@include('surya.partials.outlet-date-filter')@endif
-            <label class="filter-field outlet-search-field" for="outlet-search">Cari outlet<input class="input" id="outlet-search" name="q" value="{{ $search }}" placeholder="{{ $activeTab === 'digipos' ? 'ID, nama outlet, kecamatan, atau SF...' : 'ID, nama outlet, owner, atau nomor HP...' }}"></label>
-            <label class="filter-field" for="outlet-tap">TAP<select class="input select2-filter" id="outlet-tap" name="tap" data-placeholder="Semua TAP"><option value=""></option>@foreach($taps as $tap)<option value="{{ $tap }}" @selected($selectedTap === $tap)>{{ $tap }}</option>@endforeach</select></label>
-            @if($activeTab === 'digipos')
-            <label class="filter-field" for="outlet-sf">Sales Force<select class="input select2-filter" id="outlet-sf" name="sf" data-placeholder="Semua SF"><option value=""></option>@foreach($sfs as $sf)<option value="{{ $sf }}" @selected($selectedSf === $sf)>{{ $sf }}</option>@endforeach</select></label>
-            <label class="filter-field" for="outlet-pjp">Hari PJP<select class="input select2-filter" id="outlet-pjp" name="pjp" data-placeholder="Semua Hari PJP"><option value=""></option>@foreach($pjpDays as $day)<option value="{{ $day }}" @selected($selectedPjp === $day)>{{ $day }}</option>@endforeach</select></label>
-            @endif
-            <span data-column-options>@foreach(['columns','exclude'] as $mode)@foreach(request($mode,[]) as $key=>$values)@foreach($values as $value)<input type="hidden" name="{{ $mode }}[{{ $key }}][]" value="{{ $value }}">@endforeach @endforeach @endforeach @if(request('sort'))<input type="hidden" name="sort" value="{{ request('sort') }}"><input type="hidden" name="direction" value="{{ request('direction','asc') }}">@endif</span><input type="hidden" name="per_page" value="{{ $perPage }}">
+            @include('surya.partials.outlet-date-filter')
             <button class="btn" type="submit"><i class="fas fa-magnifying-glass"></i>&nbsp; Tampilkan</button>
-            <a class="btn" href="{{ route('surya.outlet-detail.export', ['q' => $search, 'tap' => $selectedTap, 'sf' => $selectedSf, 'pjp' => $selectedPjp, 'sales_cutoff' => $salesCutoffValue, 'columns'=>request('columns',[]), 'exclude'=>request('exclude',[]), 'sort'=>request('sort'), 'direction'=>request('direction')]) }}"><i class="fas fa-file-excel"></i>&nbsp; Export Excel</a>
+            <a class="btn" href="{{ route('surya.outlet-detail.export', ['sales_cutoff' => $salesCutoffValue]) }}"><i class="fas fa-file-excel"></i>&nbsp; Export Excel</a>
         </form>
+        @endif
         @if($activeTab === 'digipos')<p class="outlet-metrics-note">CVM–Sub-CVM mengikuti tanggal transaksi terakhir pada upload: <strong>{{ $cvmCutoffDate ?? '–' }}</strong> · ST SA/PV mengikuti cutoff: <strong>{{ $salesCutoffDate }}</strong> · —: belum tersedia.</p>@endif
         @if($activeTab === 'digipos')
         <section id="outlet-sales-summary" class="outlet-insight" data-summary-owner="{{ auth()->id() }}" data-summary-url="{{ route('surya.outlet-detail.sales-summary') }}" data-summary-download-url="{{ route('surya.outlet-detail.sales-summary.download') }}">
@@ -101,33 +96,6 @@
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
-if (window.jQuery && $.fn.select2) $('.select2-filter').select2({
-    width: '100%',
-    allowClear: true,
-    minimumResultsForSearch: 0,
-    language: { noResults: () => 'Tidak ditemukan' }
-});
-function changeOutletTap() {
-    const sf = this.form.querySelector('[name="sf"]');
-    if (sf) sf.value = '';
-    this.form.submit();
-}
-if (window.jQuery && $.fn.select2) {
-    $('.filters select[name="tap"]').on('change', changeOutletTap);
-} else {
-    document.querySelector('.filters select[name="tap"]')?.addEventListener('change', changeOutletTap);
-}
-const pageSizeForm = document.querySelector('.page-size');
-if (pageSizeForm) {
-    for (const name of ['sf', 'pjp']) {
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = name;
-        input.value = document.querySelector('.filters [name="' + name + '"]')?.value || '';
-        pageSizeForm.appendChild(input);
-    }
-}
-
 const canEditOutlet=@json($canEditOutlet);if(canEditOutlet){const modal=document.getElementById('profile-modal'),form=document.getElementById('profile-form'),message=document.getElementById('profile-message'),save=document.getElementById('profile-save'),profileUrl=@json(route('surya.outlet-detail.profile',['idOutlet'=>'__ID__'])),updateUrl=@json(route('surya.outlet-detail.profile.update',['idOutlet'=>'__ID__'])),detailTable=document.querySelector('.detail-table');let activeId='';const closeModal=()=>{modal.classList.remove('open');modal.setAttribute('aria-hidden','true')};document.querySelectorAll('[data-profile-close]').forEach(button=>button.onclick=closeModal);modal.addEventListener('click',event=>{if(event.target===modal)closeModal()});detailTable?.addEventListener('click',async event=>{const button=event.target.closest('[data-outlet-id]');if(!button)return;activeId=button.dataset.outletId;message.textContent='';modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.getElementById('profile-subtitle').textContent='Memuat data outlet...';try{const response=await fetch(profileUrl.replace('__ID__',encodeURIComponent(activeId)),{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Profil outlet gagal dimuat.');const data=await response.json(),outlet=data.outlet;document.getElementById('profile-id').textContent=outlet.id_outlet;document.getElementById('profile-tap').textContent=outlet.tap||'–';document.getElementById('profile-name').textContent=outlet.nama_outlet||'–';document.getElementById('profile-kecamatan').textContent=outlet.kecamatan||'–';document.getElementById('profile-subtitle').textContent='Ubah mapping Sales Force dan hari PJP.';const sf=document.getElementById('profile-sf');sf.innerHTML='<option value="UNMAPPING">UNMAPPING</option>';data.sales.forEach(item=>sf.add(new Option(`${item.namasf} (${item.idsf})`,item.namasf)));sf.value=outlet.sf||'UNMAPPING';const pjp=document.getElementById('profile-pjp');pjp.innerHTML='';data.days.forEach(day=>pjp.add(new Option(day,day)));pjp.value=outlet.pjp||'UNMAPPING'}catch(error){message.textContent=error.message}});form.addEventListener('submit',async event=>{event.preventDefault();message.textContent='';save.disabled=true;try{const response=await fetch(updateUrl.replace('__ID__',encodeURIComponent(activeId)),{method:'PUT',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':@json(csrf_token())},body:JSON.stringify({sf:document.getElementById('profile-sf').value,pjp:document.getElementById('profile-pjp').value})});const data=await response.json();if(!response.ok)throw new Error(Object.values(data.errors||{}).flat()[0]||data.message||'Perubahan gagal disimpan.');window.location.reload()}catch(error){message.textContent=error.message;save.disabled=false}})}
 </script>
 <script>
