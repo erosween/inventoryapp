@@ -61,12 +61,12 @@ class OutletSalesInsight
             }
         }
 
-        if ($ids !== [] && $cutoff->day >= 11) {
+        if ($ids !== []) {
             $biometrikRows = SuryaTransactions::query()
                 ->whereIn('id_outlet', $ids)
-                // Biometrik follows the selected report cutoff. An upload after
-                // the cutoff must not contribute to the selected period.
-                ->whereBetween('metric_date', [$monthStart->toDateString(), $cutoff->toDateString()])
+                // Keep the latest snapshot available at cutoff so FM-1/M-1
+                // remain visible; MTD is only valid for the cutoff month.
+                ->where('metric_date', '<=', $cutoff->toDateString())
                 ->orderByDesc('metric_date')->orderByDesc('id')->get()
                 ->groupBy(fn ($row) => (string) $row->id_outlet);
             foreach ($biometrikRows as $id => $rows) {
@@ -78,7 +78,7 @@ class OutletSalesInsight
                 $activity[(string) $id]['biometrik'] = [
                     'fm1' => (int) ($bio->bio_fm1 ?? 0),
                     'm1' => (int) ($bio->bio_m1 ?? 0),
-                    'mtd' => (int) ($bio->bio_m ?? 0),
+                    'mtd' => $bio->metric_date >= $monthStart->toDateString() ? (int) ($bio->bio_m ?? 0) : 0,
                 ];
             }
         }
