@@ -390,12 +390,12 @@ class MonitaDumaiController extends Controller
                 ->get()
                 ->keyBy(fn ($row) => (string) $row->id_outlet);
         });
-        $uploadedMetrics = $this->safeOutletDetailSource('surya_daily_metrics', function () use ($pageIds, $monthStart, $cutoff) {
+        $uploadedMetrics = $cutoff->day >= 11 ? $this->safeOutletDetailSource('surya_daily_metrics', function () use ($pageIds, $monthStart, $cutoff) {
             return \App\Support\SuryaTransactions::query()->whereIn('id_outlet', $pageIds)
                 ->whereBetween('metric_date', [$monthStart->toDateString(), $cutoff->toDateString()])
                 ->orderByDesc('metric_date')->orderByDesc('id')->get()
                 ->groupBy(fn ($row) => (string) $row->id_outlet);
-        });
+        }) : collect();
 
         $consignmentQuery = $pageIds->isNotEmpty() ? app(\App\Services\OutletConsignmentQuantities::class)->query() : null;
         $consignments = $consignmentQuery?->whereIn('consignment.id_outlet', $pageIds)->get()->keyBy('id_outlet') ?? collect();
@@ -437,7 +437,8 @@ class MonitaDumaiController extends Controller
                 return $uploaded === [] || in_array('bio', $uploaded, true);
             });
             if ($bioMetric === null) {
-                foreach (['fm1','m1','mtd','gap','mom_pct'] as $period) $row->{'biometrik_'.$period} = null;
+                foreach (['fm1','m1','mtd','gap'] as $period) $row->{'biometrik_'.$period} = 0;
+                $row->biometrik_mom_pct = null;
             } else {
                 $fm1 = (int) ($bioMetric->bio_fm1 ?? 0);
                 $m1 = (int) ($bioMetric->bio_m1 ?? 0);
@@ -2172,12 +2173,12 @@ class MonitaDumaiController extends Controller
             ->outletPeriodsQuery($salesCutoff, ['cvm', 'super_seru', 'hot_promo', 'comsak', 'digital'])
             ->whereIn('sales.id_outlet', $outletIds)
             ->get()->keyBy(fn ($row) => (string) $row->id_outlet);
-        $metricRowsByOutlet = \App\Support\SuryaTransactions::query()
+        $metricRowsByOutlet = $salesCutoff->day >= 11 ? \App\Support\SuryaTransactions::query()
             ->whereIn('id_outlet', $outletIds)
             ->whereBetween('metric_date', [$currentStart->toDateString(), $salesCutoff->toDateString()])
             ->orderByDesc('metric_date')
             ->get()
-            ->groupBy(fn ($row) => (string) $row->id_outlet);
+            ->groupBy(fn ($row) => (string) $row->id_outlet) : collect();
         $data = $data->map(function ($row) use ($currentByOutlet, $fullPreviousByOutlet, $partialPreviousByOutlet, $cvmMetricsByOutlet, $metricRowsByOutlet, $salesCutoff) {
                 $metricRows = $metricRowsByOutlet->get((string) $row->id_outlet, collect());
                 $cvmTransactions = $cvmMetricsByOutlet->get((string) $row->id_outlet);

@@ -61,7 +61,7 @@ class OutletSalesInsight
             }
         }
 
-        if ($ids !== []) {
+        if ($ids !== [] && $cutoff->day >= 11) {
             $biometrikRows = SuryaTransactions::query()
                 ->whereIn('id_outlet', $ids)
                 // Biometrik follows the selected report cutoff. An upload after
