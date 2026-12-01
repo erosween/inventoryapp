@@ -383,7 +383,7 @@ class MonitaDumaiController extends Controller
         $partialPrevious = $nota->totals($previousMonthStart, $previousComparableEnd, $ids, true)->get()->keyBy(fn ($row) => (string)$row->id_outlet);
         // All RS Fundamental metrics follow the selected report cutoff. If no
         // CVM/Sub-CVM upload exists through that date, the MTD value is zero.
-        $cvmCutoff = $cutoff;
+        $cvmCutoff = app(\App\Services\OutletCvmReport::class)->latestTransactionDate($cutoff) ?? $cutoff;
         $cvmMetrics = $this->safeOutletDetailSource('surya_outlet_cvm', function () use ($pageIds, $cvmCutoff) {
             return app(\App\Services\OutletCvmReport::class)
                 ->outletPeriodsQuery($cvmCutoff, ['cvm', 'super_seru', 'comsak', 'hot_promo', 'byu'])

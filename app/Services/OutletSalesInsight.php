@@ -97,12 +97,12 @@ class OutletSalesInsight
 
         $stUpdates = collect(['surya_outlet_sales_history', 'surya_outlet_nota_backfill'])
             ->filter(fn ($table) => DB::getSchemaBuilder()->hasTable($table))
-            ->map(fn ($table) => DB::table($table)->max('transaction_date'))
+            ->map(fn ($table) => DB::table($table)->where('transaction_date', '<=', $cutoff->toDateString())->max('transaction_date'))
             ->filter()->sort()->last();
         $updates = [
             'ST SA / PV' => $stUpdates,
-            'CVM / Sub-CVM' => DB::table('surya_outlet_cvm')->max('transaction_date'),
-            'Biometrik' => DB::table('surya_biometrik')->max('metric_date'),
+            'CVM / Sub-CVM' => DB::table('surya_outlet_cvm')->where('transaction_date', '<=', $cutoff->toDateString())->max('transaction_date'),
+            'Biometrik' => DB::table('surya_biometrik')->where('metric_date', '<=', $cutoff->toDateString())->max('metric_date'),
         ];
         return compact('cutoff', 'cvmCutoff', 'previousEnd', 'tapRows', 'districtRows', 'grand', 'clusters', 'mode', 'updates')
             + ['outletCount' => $outlets->count(), 'groups' => self::GROUPS];
