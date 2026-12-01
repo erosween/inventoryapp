@@ -64,8 +64,9 @@ class OutletSalesInsight
         if ($ids !== []) {
             $biometrikRows = SuryaTransactions::query()
                 ->whereIn('id_outlet', $ids)
-                // Biometrik is an uploaded snapshot, and may be newer than the sales cutoff.
-                ->whereBetween('metric_date', [$monthStart->toDateString(), $monthStart->copy()->endOfMonth()->toDateString()])
+                // Biometrik follows the selected report cutoff. An upload after
+                // the cutoff must not contribute to the selected period.
+                ->whereBetween('metric_date', [$monthStart->toDateString(), $cutoff->toDateString()])
                 ->orderByDesc('metric_date')->orderByDesc('id')->get()
                 ->groupBy(fn ($row) => (string) $row->id_outlet);
             foreach ($biometrikRows as $id => $rows) {

@@ -390,9 +390,9 @@ class MonitaDumaiController extends Controller
                 ->get()
                 ->keyBy(fn ($row) => (string) $row->id_outlet);
         });
-        $uploadedMetrics = $this->safeOutletDetailSource('surya_daily_metrics', function () use ($pageIds, $monthStart) {
+        $uploadedMetrics = $this->safeOutletDetailSource('surya_daily_metrics', function () use ($pageIds, $monthStart, $cutoff) {
             return \App\Support\SuryaTransactions::query()->whereIn('id_outlet', $pageIds)
-                ->whereBetween('metric_date', [$monthStart->toDateString(), $monthStart->copy()->endOfMonth()->toDateString()])
+                ->whereBetween('metric_date', [$monthStart->toDateString(), $cutoff->toDateString()])
                 ->orderByDesc('metric_date')->orderByDesc('id')->get()
                 ->groupBy(fn ($row) => (string) $row->id_outlet);
         });
@@ -2174,6 +2174,7 @@ class MonitaDumaiController extends Controller
             ->get()->keyBy(fn ($row) => (string) $row->id_outlet);
         $metricRowsByOutlet = \App\Support\SuryaTransactions::query()
             ->whereIn('id_outlet', $outletIds)
+            ->whereBetween('metric_date', [$currentStart->toDateString(), $salesCutoff->toDateString()])
             ->orderByDesc('metric_date')
             ->get()
             ->groupBy(fn ($row) => (string) $row->id_outlet);
