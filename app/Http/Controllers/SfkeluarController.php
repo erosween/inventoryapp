@@ -432,12 +432,11 @@ use Illuminate\Validation\ValidationException;
     }
 
     $validated = $request->validate([
-        'tgl' => 'required|date|before_or_equal:today',
+        'tgl' => 'required|date|before_or_equal:' . now('Asia/Jakarta')->addDays(2)->toDateString(),
         'idtap' => 'required|exists:kodetap,idtap',
         'idsf' => 'required|exists:idsf,idsf',
         'id_outlet' => [
-            'required_if:payment_type,pending',
-            'nullable',
+            'required',
             Rule::exists('appsdumais', 'id_outlet')->where(
                 fn ($query) => $query->whereRaw('UPPER(TRIM(tap)) = ?', [mb_strtoupper(trim((string) $request->idtap))])
             ),
@@ -803,14 +802,14 @@ public function updateSfKeluar(Request $request, $id)
         : Rule::in([session('idtap')]);
 
     $validated = $request->validate([
-        'tgl' => 'required|date|before_or_equal:today',
+        'tgl' => 'required|date|before_or_equal:' . now('Asia/Jakarta')->addDays(2)->toDateString(),
         'idtap' => ['required', $allowedTapRule],
         'idsf' => [
             'required',
             Rule::exists('idsf', 'idsf')->where(fn ($query) => $query->where('idtap', $request->idtap)),
         ],
         'id_outlet' => [
-            'nullable',
+            'required',
             Rule::exists('appsdumais', 'id_outlet')->where(
                 fn ($query) => $query->whereRaw('UPPER(TRIM(tap)) = ?', [mb_strtoupper(trim((string) $request->idtap))])
             ),

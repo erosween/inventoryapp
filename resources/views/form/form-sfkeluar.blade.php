@@ -345,7 +345,7 @@
                                                 <label for="date"><i class="far fa-calendar-alt"></i>Tanggal Transaksi</label>
                                                 <input type="date" id="date" name="tgl" class="form-control"
                                                     value="{{ old('tgl', date('Y-m-d')) }}"
-                                                    max="{{ date('Y-m-d') }}" required>
+                                                    max="{{ now('Asia/Jakarta')->addDays(2)->toDateString() }}" required>
                                             </div>
                                         </div>
 
@@ -377,8 +377,8 @@
                                         {{-- OUTLET --}}
                                         <div class="sf-field">
                                             <div class="form-group mb-1">
-                                            <label for="id_outlet"><i class="fas fa-store"></i>ID Outlet <span id="outlet-required-note">(Opsional untuk Cash)</span></label>
-                                                <select name="id_outlet" id="id_outlet" class="form-control select2" disabled>
+                                            <label for="id_outlet"><i class="fas fa-store"></i>ID Outlet <span class="text-danger">*</span></label>
+                                                <select name="id_outlet" id="id_outlet" class="form-control select2" required disabled>
                                                     <option value="">-- Pilih Outlet --</option>
                                                 </select>
                                             </div>
@@ -448,14 +448,6 @@
                     dropdownParent: $(this).closest('.card-body')
                 });
             });
-
-            function updatePaymentRequirement() {
-                const pending = $('input[name="payment_type"]:checked').val() === 'pending';
-                $('#id_outlet').prop('required', pending);
-                $('#outlet-required-note').text(pending ? '(Wajib untuk Pending Stor)' : '(Opsional untuk Cash)');
-            }
-            $('input[name="payment_type"]').on('change', updatePaymentRequirement);
-            updatePaymentRequirement();
 
             $(document).on('select2:open', function() {
                 setTimeout(function() {

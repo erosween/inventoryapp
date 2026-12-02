@@ -35,7 +35,7 @@
                                                 <label>Tanggal</label>
                                                 <input type="date" id="date" name="tgl" class="form-control"
                                                     value="{{ old('tgl', date('Y-m-d', strtotime($edit->tgl))) }}"
-                                                    max="{{ date('Y-m-d') }}" required>
+                                                    max="{{ now('Asia/Jakarta')->addDays(2)->toDateString() }}" required>
                                             </div>
                                         </div>
 
@@ -71,8 +71,8 @@
                                         {{-- ID Outlet --}}
                                         <div class="col-md-6">
                                             <div class="form-group mb-1">
-                                                <label>ID Outlet <small class="text-muted">(Opsional)</small></label>
-                                                <select name="id_outlet" id="id_outlet" class="form-control">
+                                                <label>ID Outlet <span class="text-danger">*</span></label>
+                                                <select name="id_outlet" id="id_outlet" class="form-control" required>
                                                     @if($edit->id_outlet)
                                                         <option value="{{ $edit->id_outlet }}" selected>{{ $edit->id_outlet }}</option>
                                                     @endif
