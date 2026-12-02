@@ -139,6 +139,7 @@ const canEditOutlet=@json($canEditOutlet);if(canEditOutlet){const modal=document
         const controller = new AbortController();
         tabRequest = controller;
         link.dataset.loading = 'true';
+        content.setAttribute('aria-busy', 'true');
         const previousScroll = window.scrollY;
         try {
             const response = await fetch(url, { signal: controller.signal, headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'text/html' } });
@@ -170,7 +171,10 @@ const canEditOutlet=@json($canEditOutlet);if(canEditOutlet){const modal=document
             if (controller.signal.aborted) return;
             console.error('Gagal memuat tab Detail Outlet', error);
             window.location.assign(url);
-        } finally { delete link.dataset.loading; }
+        } finally {
+            delete link.dataset.loading;
+            if (tabRequest === controller) content.removeAttribute('aria-busy');
+        }
     };
     document.addEventListener('click', (event) => {
         const link = event.target.closest('.outlet-tabs .outlet-tab, .insight-mode-switch a');

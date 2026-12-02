@@ -66,6 +66,91 @@
         window.addEventListener('pageshow', reset);
     }
 
+    function enableLoadingFeedback(shell) {
+        const indicator = document.createElement('div');
+        indicator.className = 'surya-wait';
+        indicator.hidden = true;
+        indicator.innerHTML = '<span class="surya-wait-mark" aria-hidden="true"></span><div><strong></strong><span>Mohon tunggu sebentar</span></div>';
+        const announcement = document.createElement('span');
+        announcement.className = 'surya-wait-announcement';
+        announcement.setAttribute('role', 'status');
+        shell.append(indicator, announcement);
+
+        let navigationLabel = '';
+        let navigationTimeout;
+        let showTimeout;
+        let pendingLabel = '';
+        const title = indicator.querySelector('strong');
+
+        function sync() {
+            const label = navigationLabel ||
+                (shell.querySelector('.surya-content[aria-busy="true"], .surya-content [aria-busy="true"]:not(button)') ? 'Memuat data SURYA' : '');
+            if (label === pendingLabel) return;
+            pendingLabel = label;
+            clearTimeout(showTimeout);
+            if (!label) {
+                indicator.hidden = true;
+                announcement.textContent = '';
+                return;
+            }
+            const show = () => {
+                title.textContent = label;
+                indicator.hidden = false;
+                announcement.textContent = label;
+            };
+            if (indicator.hidden) showTimeout = setTimeout(show, 260);
+            else show();
+        }
+
+        function resetNavigation() {
+            clearTimeout(navigationTimeout);
+            navigationLabel = '';
+            sync();
+        }
+
+        function beginNavigation(label, signal) {
+            if (signal?.aborted) return;
+            navigationLabel = label;
+            clearTimeout(navigationTimeout);
+            navigationTimeout = setTimeout(resetNavigation, 30000);
+            signal?.addEventListener('abort', resetNavigation, { once: true });
+            sync();
+        }
+
+        function isWorkspacePage(url, link) {
+            return url.origin === location.origin && /^\/surya(?:\/|$)/.test(url.pathname) &&
+                !/\/(?:export|download)(?:[./-]|$)/i.test(url.pathname) &&
+                !link?.matches('[download], .surya-excel-action, .insight-download, [data-summary-download]');
+        }
+
+        if (window.navigation) {
+            window.navigation.addEventListener('navigate', event => {
+                const url = new URL(event.destination.url);
+                if (event.destination.sameDocument || event.downloadRequest != null ||
+                    !isWorkspacePage(url, event.sourceElement?.closest('a'))) return;
+                const source = event.sourceElement?.closest('.sidebar-link');
+                const name = source?.textContent.trim().replace(/\s+/g, ' ');
+                beginNavigation(name ? `Membuka ${name}` : 'Memuat halaman SURYA', event.signal);
+            });
+            window.navigation.addEventListener('navigateerror', resetNavigation);
+            window.navigation.addEventListener('navigatesuccess', resetNavigation);
+        } else {
+            document.addEventListener('click', event => {
+                const link = event.target.closest('a.sidebar-link[href]');
+                if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+                    (link.target && link.target !== '_self') || !isWorkspacePage(new URL(link.href), link)) return;
+                queueMicrotask(() => {
+                    if (!event.defaultPrevented) beginNavigation(`Membuka ${link.textContent.trim().replace(/\s+/g, ' ')}`);
+                });
+            });
+        }
+        window.addEventListener('pagehide', resetNavigation);
+        window.addEventListener('pageshow', resetNavigation);
+        const observer = new MutationObserver(sync);
+        observer.observe(shell, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-busy'] });
+        sync();
+    }
+
     const start = () => {
         const shell = document.querySelector('[data-surya-workspace]');
         const sidebar = document.getElementById('surya-sidebar');
@@ -74,6 +159,7 @@
         if (!shell || !sidebar || !toggle || shell.dataset.sidebarReady) return;
         shell.dataset.sidebarReady = 'true';
         enablePullToRefresh(shell);
+        enableLoadingFeedback(shell);
         sidebar.querySelectorAll('.sidebar-link.active').forEach(link => link.setAttribute('aria-current', 'page'));
 
         // Legacy table wrappers are still rendered by a few one-line Blade views.
@@ -111,9 +197,6 @@
                 syncTabIndicator(group);
             });
         }, true);
-
-        // Navigation stays immediate. Individual pages keep their own data/loading
-        // states; the global menu overlay makes tab and menu changes feel blocked.
 
         const root = document.documentElement;
         const mobile = window.matchMedia('(max-width: 1100px)');
