@@ -1771,20 +1771,11 @@ class ProductTrackingController extends MonitaDumaiController
                 ->join('product_tracking_uploads as upload', 'upload.id', '=', 'digipos.upload_id')
                 ->where('digipos.kind', $kind)->where('upload.kind', $kind)->where('upload.status', 'complete')
                 ->whereNotNull('digipos.serial_start')->whereNotNull('digipos.serial_end')
-                ->where(function ($lengthQuery) use ($lengths) {
-                    foreach ($lengths as $length) {
-                        $lengthQuery->orWhere(function ($matchLength) use ($length) {
-                            $matchLength->whereRaw('CHAR_LENGTH(digipos.serial_start) = ?', [$length]);
-                            if ($length === 16) $matchLength->whereRaw("LEFT(digipos.serial_start, 1) = '0' AND CHAR_LENGTH(digipos.serial_end) = 16 AND LEFT(digipos.serial_end, 1) = '0'");
-                        });
-                    }
-                })
                 ->select('digipos.id', 'digipos.upload_id', 'digipos.serial_start', 'digipos.serial_end', 'digipos.sold_at', 'digipos.scan_date', 'digipos.id_outlet', 'upload.filename')
-                ->selectRaw("{$normalizedStart} AS normalized_start, {$normalizedEnd} AS normalized_end")
-                ->orderByRaw("{$normalizedStart} ASC")->orderBy('digipos.id');
+                ->selectRaw("{$normalizedStart} AS normalized_start, {$normalizedEnd} AS normalized_end");
             $activeRanges = [];
 
-            foreach ($this->duplicateReportRows($query, $lengths, $normalizedStart) as $row) {
+            foreach ($this->duplicateReportRows($query, $lengths) as $row) {
                 $start = (string) $row->normalized_start;
                 $end = (string) $row->normalized_end;
                 $activeRanges = array_values(array_filter($activeRanges, fn ($active) => strcmp($active['end'], $start) >= 0));
@@ -1813,39 +1804,71 @@ class ProductTrackingController extends MonitaDumaiController
         return view('surya.product-tracking.duplicates', compact('kind', 'duplicates', 'truncated'));
     }
 
-    private function duplicateReportRows(\Illuminate\Database\Query\Builder $query, array $lengths, string $normalizedStart): \Generator
+    private function duplicateReportRows(\Illuminate\Database\Query\Builder $query, array $lengths): \Generator
     {
-        $length = $lengths[0];
-        // Bound each sort with the existing index on kind and raw serial start.
-        // The leading-zero SA variant shares the same canonical prefix bucket.
-        for ($bucket = 0; $bucket < 100; $bucket++) {
-            $prefix = str_pad((string) $bucket, 2, '0', STR_PAD_LEFT);
-            $lower = str_pad($prefix, $length, '0');
-            $upper = str_pad($prefix, $length, '9');
-            $bucketQuery = (clone $query)->where(function ($range) use ($lower, $upper, $lengths) {
-                $range->whereBetween('digipos.serial_start', [$lower, $upper]);
-                if (count($lengths) === 2) {
-                    $range->orWhereBetween('digipos.serial_start', ['0'.$lower, '0'.$upper]);
-                }
-            })->limit(2000);
+        $streams = array_map(fn ($length) => $this->duplicateReportStream(clone $query, $length), $lengths);
 
-            $last = null;
-            do {
-                $page = clone $bucketQuery;
-                if ($last) {
-                    $page->whereRaw("({$normalizedStart} > ? OR ({$normalizedStart} = ? AND digipos.id > ?))",
-                        [$last->normalized_start, $last->normalized_start, $last->id]);
+        // Merge the raw SA formats by canonical start and then original record ID.
+        while (true) {
+            $next = null;
+            foreach ($streams as $stream) {
+                if (!$stream->valid()) continue;
+                if ($next === null || [
+                    (string) $stream->current()->normalized_start, (int) $stream->current()->id,
+                ] < [(string) $next->current()->normalized_start, (int) $next->current()->id]) {
+                    $next = $stream;
                 }
-                $rows = $page->get();
-                foreach ($rows as $last) {
-                    // Lexical bounds may also admit longer raw serials. Emit a
-                    // normalized serial only in the bucket that owns it.
-                    if (str_starts_with((string) $last->normalized_start, $prefix)) {
-                        yield $last;
-                    }
-                }
-            } while ($rows->count() === 2000);
+            }
+            if ($next === null) return;
+            yield $next->current();
+            $next->next();
         }
+    }
+
+    private function duplicateReportStream(\Illuminate\Database\Query\Builder $query, int $length): \Generator
+    {
+        $query->whereRaw('CHAR_LENGTH(digipos.serial_start) = ?', [$length]);
+        if ($length === 16) {
+            $query->whereBetween('digipos.serial_start', ['0000000000000000', '0999999999999999'])
+                ->whereRaw("CHAR_LENGTH(digipos.serial_end) = 16 AND LEFT(digipos.serial_end, 1) = '0'");
+        }
+        // Read in the order of the range index. Only rows sharing a start
+        // need a PHP sort to preserve the report's original ID tie-break.
+        $query->orderBy('digipos.serial_start')->orderBy('digipos.serial_end')->orderBy('digipos.id')
+            ->limit(10000);
+
+        $last = null;
+        $sameStart = [];
+        do {
+            $page = clone $query;
+            if ($last !== null) {
+                $page->where(function ($after) use ($last) {
+                    $after->where('digipos.serial_start', '>', $last->serial_start)
+                        ->orWhere(function ($tie) use ($last) {
+                            $tie->where('digipos.serial_start', $last->serial_start)
+                                ->where(function ($end) use ($last) {
+                                    $end->where('digipos.serial_end', '>', $last->serial_end)
+                                        ->orWhere(function ($sameEnd) use ($last) {
+                                            $sameEnd->where('digipos.serial_end', $last->serial_end)
+                                                ->where('digipos.id', '>', $last->id);
+                                        });
+                                });
+                        });
+                });
+            }
+
+            $rows = $page->get();
+            foreach ($rows as $row) {
+                if ($last !== null && $row->serial_start !== $last->serial_start) {
+                    if (count($sameStart) > 1) usort($sameStart, fn ($a, $b) => $a->id <=> $b->id);
+                    yield from $sameStart;
+                    $sameStart = [];
+                }
+                $sameStart[] = $last = $row;
+            }
+        } while ($rows->count() === 10000);
+        usort($sameStart, fn ($a, $b) => $a->id <=> $b->id);
+        yield from $sameStart;
     }
 
     public function removeDuplicateUploadRange(Request $request)
