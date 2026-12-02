@@ -357,10 +357,10 @@ html.surya-pull-refresh-enabled {
 }
 
 .surya-wait {
-    position: fixed;
+    position: absolute;
     z-index: 1120;
     inset-inline-start: 50%;
-    inset-block-end: calc(18px + env(safe-area-inset-bottom, 0px));
+    inset-block-start: calc(100% + var(--surya-space-3));
     transform: translateX(-50%);
     box-sizing: border-box;
     inline-size: max-content;
