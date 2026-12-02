@@ -104,8 +104,8 @@ body [data-surya-workspace] .surya-content .pt-manual-history-table{min-width:14
 .pt-stock-outlet-detail thead th:nth-child(n+8) .tf-column-heading>span { text-align:right; }
 .pt-stock-outlet-detail tbody tr:nth-child(odd) td { background:#fff; }
 .pt-stock-outlet-detail tbody tr:nth-child(even) td { background:#f1f3f5; }
-.pt-stock-outlet-detail thead th:nth-child(n+8),
-.pt-stock-outlet-detail tbody td:nth-child(n+8) {
+.pt-page .pt-stock-outlet-detail thead th:nth-child(n+8),
+.pt-page .pt-stock-outlet-detail tbody td:nth-child(n+8) {
     text-align:right;
     padding-right:calc(var(--surya-table-cell-x, 12px) + var(--pt-stock-filter-gutter));
 }
