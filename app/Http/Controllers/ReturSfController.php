@@ -212,6 +212,8 @@ class ReturSfController extends Controller
                     'tgl' => $validated['tgl'],
                     'idtap' => $validated['idtap'],
                     'idsf' => $validated['idsf'],
+                    'return_type' => $validated['return_type'],
+                    'destination_idsf' => $validated['destination_idsf'],
                     'iddenom' => $item['iddenom'],
                     'qty' => $item['qty'],
                     'sn' => $item['sn'],

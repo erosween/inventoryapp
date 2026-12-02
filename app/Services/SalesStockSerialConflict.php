@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
  */
 class SalesStockSerialConflict
 {
-    public function assertAvailable(string $start, string $end, ?int $ignoreManualRangeId = null, ?int $ignoreMasukId = null, bool $includeActiveUpload = true): void
+    public function assertAvailable(string $start, string $end, ?int $ignoreManualRangeId = null, ?int $ignoreMasukId = null, bool $includeActiveUpload = true, ?array $warehouse = null): void
     {
         $isPv = strlen($start) === 12;
         $canonicalStart = $this->canonical($start);
@@ -31,7 +31,9 @@ class SalesStockSerialConflict
             ->whereRaw("CAST({$existingStart} AS DECIMAL(24,0)) <= ?", [$canonicalEnd])
             ->whereRaw("CAST({$existingEnd} AS DECIMAL(24,0)) >= ?", [$canonicalStart]);
         if ($ignoreMasukId !== null) $admin->where('m.idmasuk', '!=', $ignoreMasukId);
-        if ($admin->exists()) $this->conflict('SN sudah tercatat di menu SF Masuk.');
+        $admin->select('m.idtap', 'm.idsf', 'm.iddenom', 'm.tgl', 'm.tanggal')
+            ->selectRaw("{$existingStart} AS serial_start, {$existingEnd} AS serial_end");
+        $this->assertReceiptsReleased($admin, $canonicalStart, $canonicalEnd, $warehouse, 'SN sudah tercatat di menu SF Masuk.');
 
         if (!\Illuminate\Support\Facades\Schema::hasTable('product_tracking_sales_stock_ranges')
             || !\Illuminate\Support\Facades\Schema::hasTable('product_tracking_sales_stock_uploads')) return;
@@ -40,21 +42,86 @@ class SalesStockSerialConflict
             $latestUploadId = DB::table('product_tracking_sales_stock_uploads')
                 ->where('filename', 'not like', 'MANUAL:%')->max('id');
             if ($latestUploadId) {
-                $uploaded = DB::table('product_tracking_sales_stock_ranges')
-                    ->where('upload_id', $latestUploadId)
-                    ->whereRaw('CHAR_LENGTH(serial_start) IN ('.($isPv ? '12' : '15, 16').')')
-                    ->whereRaw('CAST(serial_start AS DECIMAL(24,0)) <= ? AND CAST(serial_end AS DECIMAL(24,0)) >= ?', [$canonicalEnd, $canonicalStart]);
-                if ($uploaded->exists()) $this->conflict('SN sudah ada di file upload stok SF yang aktif.');
+                $uploaded = $this->labelReceipts($isPv, $canonicalStart, $canonicalEnd)
+                    ->where('stock.upload_id', $latestUploadId);
+                $this->assertReceiptsReleased($uploaded, $canonicalStart, $canonicalEnd, $warehouse, 'SN sudah ada di file upload stok SF yang aktif.');
             }
         }
 
-        $manual = DB::table('product_tracking_sales_stock_ranges as stock')
-            ->join('product_tracking_sales_stock_uploads as source', 'source.id', '=', 'stock.upload_id')
-            ->where('source.filename', 'like', 'MANUAL:%')
-            ->whereRaw('CHAR_LENGTH(stock.serial_start) IN ('.($isPv ? '12' : '15, 16').')')
-            ->whereRaw('CAST(stock.serial_start AS DECIMAL(24,0)) <= ? AND CAST(stock.serial_end AS DECIMAL(24,0)) >= ?', [$canonicalEnd, $canonicalStart]);
+        $manual = $this->labelReceipts($isPv, $canonicalStart, $canonicalEnd)
+            ->where('source.filename', 'like', 'MANUAL:%');
         if ($ignoreManualRangeId !== null) $manual->where('stock.id', '!=', $ignoreManualRangeId);
-        if ($manual->exists()) $this->conflict('SN sudah dipetakan melalui menu Add Label SN.');
+        $this->assertReceiptsReleased($manual, $canonicalStart, $canonicalEnd, $warehouse, 'SN sudah dipetakan melalui menu Add Label SN.');
+    }
+
+    private function labelReceipts(bool $isPv, string $start, string $end): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('product_tracking_sales_stock_ranges as stock')
+            ->join('product_tracking_sales_stock_uploads as source', 'source.id', '=', 'stock.upload_id')
+            ->whereRaw('CHAR_LENGTH(stock.serial_start) IN ('.($isPv ? '12' : '15, 16').')')
+            ->whereRaw('CAST(stock.serial_start AS DECIMAL(24,0)) <= ? AND CAST(stock.serial_end AS DECIMAL(24,0)) >= ?', [$end, $start])
+            ->select('stock.tap as idtap', 'stock.sfcode as idsf', 'stock.iddenom', 'stock.serial_start', 'stock.serial_end', 'source.created_at as tanggal')
+            ->selectRaw('DATE(source.created_at) AS tgl');
+    }
+
+    private function assertReceiptsReleased(\Illuminate\Database\Query\Builder $query, string $start, string $end, ?array $warehouse, string $message): void
+    {
+        if ($warehouse === null) {
+            if ($query->exists()) $this->conflict($message);
+            return;
+        }
+        foreach ($query->get() as $receipt) {
+            if (strtoupper(trim((string) $receipt->idtap)) !== strtoupper(trim($warehouse['tap'])) ||
+                $receipt->iddenom !== $warehouse['denom'] ||
+                !$this->warehouseCoversReceipt($receipt, $start, $end, $warehouse['date'])) {
+                $this->conflict($message.' Retur gudang TAP ini belum mencakup seluruh SN yang bertumpuk.');
+            }
+        }
+    }
+
+    public function warehouseReturnsForReceipt(object $receipt, ?string $throughDate = null): array
+    {
+        if (!$receipt->tgl) return [];
+        $rows = DB::table('retursf')
+            ->where('return_type', 'warehouse')
+            ->where('idtap', $receipt->idtap)->where('idsf', $receipt->idsf)->where('iddenom', $receipt->iddenom)
+            ->where(function ($later) use ($receipt) {
+                $later->where('tgl', '>', $receipt->tgl)
+                    ->orWhere(fn ($sameDay) => $sameDay->where('tgl', $receipt->tgl)->where('tanggal', '>', $receipt->tanggal));
+            })
+            ->when($throughDate, fn ($query) => $query->where('tgl', '<=', $throughDate)->lockForUpdate())
+            ->get(['qty', 'sn', 'sn_awal', 'sn_akhir', 'tgl', 'tanggal']);
+        $returns = [];
+        foreach ($rows as $row) {
+            $start = trim((string) $row->sn_awal);
+            $end = trim((string) $row->sn_akhir);
+            if ($start === '') {
+                if (!preg_match('/^(\d+)(?:\s*[-–—]\s*(\d+))?$/u', trim((string) $row->sn), $match)) continue;
+                $start = $match[1];
+                $end = $match[2] ?? $start;
+            }
+            $start = $this->canonical($start);
+            $end = $this->canonical($end ?: $start);
+            if (!ctype_digit($start) || !ctype_digit($end) || strlen($start) !== strlen($end)
+                || (int) $end < (int) $start || (int) $end - (int) $start + 1 !== (int) $row->qty) continue;
+            $returns[] = ['start' => $start, 'end' => $end, 'date' => $row->tgl, 'recorded_at' => $row->tanggal];
+        }
+        return $returns;
+    }
+
+    private function warehouseCoversReceipt(object $receipt, string $start, string $end, string $throughDate): bool
+    {
+        $cursor = max((int) $start, (int) $receipt->serial_start);
+        $last = min((int) $end, (int) $receipt->serial_end);
+        $returns = $this->warehouseReturnsForReceipt($receipt, $throughDate);
+        usort($returns, fn ($a, $b) => strcmp($a['start'], $b['start']));
+        foreach ($returns as $return) {
+            if (strlen($return['start']) !== strlen($start) || (int) $return['end'] < $cursor) continue;
+            if ((int) $return['start'] > $cursor) return false;
+            $cursor = (int) $return['end'] + 1;
+            if ($cursor > $last) return true;
+        }
+        return false;
     }
 
     /** Keep DO serial uniqueness within the DO ledger, independent of SF labels. */

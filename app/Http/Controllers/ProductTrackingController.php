@@ -2684,7 +2684,7 @@ class ProductTrackingController extends MonitaDumaiController
         if ($queryValue !== '') {
             abort_if(strlen($queryValue) > 24 || ! preg_match('/^\d{9,16}$/', $queryValue), 422, 'Masukkan SN atau nomor 9–16 digit.');
             if (in_array(strlen($queryValue), [12, 15, 16], true)) {
-                [, $sfMatches] = $this->sfOwnershipMatches($queryValue);
+                [, $sfMatches] = $this->sfOwnershipMatches($queryValue, includeWarehouseReturns: true);
             }
             $sales = $this->scopedSales()->leftJoin('denom as tracking_denom', 'tracking_denom.iddenom', '=', 'sale.iddenom')->where(function ($query) use ($queryValue) {
                 $query->where(function ($sa) use ($queryValue) {
@@ -2752,7 +2752,7 @@ class ProductTrackingController extends MonitaDumaiController
         return view('surya.product-tracking.tracking', compact('queryValue', 'sales', 'scans', 'mobile', 'sfMatches'));
     }
 
-    private function sfOwnershipMatches(string $raw): array
+    private function sfOwnershipMatches(string $raw, bool $includeWarehouseReturns = false): array
     {
         $raw = trim($raw);
         $serial = preg_replace('/\\D+/', '', $raw);
@@ -2837,7 +2837,12 @@ class ProductTrackingController extends MonitaDumaiController
                         ->whereRaw('CAST(correction.serial_start AS DECIMAL(24,0)) <= ? AND CAST(correction.serial_end AS DECIMAL(24,0)) >= ?', [$canonical, $canonical]);
                 });
                 if ($scopes) $this->applyTapScopeFilter($admin, 'owner.idtap', $scopes);
-                foreach ($admin->get(['m.idsf as sfcode', 'owner.namasf', 'owner.idtap', 'm.iddenom', 'd.denom', 'm.sn', 'm.qty', 'm.tgl']) as $row) {
+                $adminColumns = ['m.idsf as sfcode', 'owner.namasf', 'owner.idtap', 'm.iddenom', 'd.denom', 'm.sn', 'm.qty', 'm.tgl'];
+                if ($includeWarehouseReturns) {
+                    if ($scopes) $this->applyTapScopeFilter($admin, 'm.idtap', $scopes);
+                    $adminColumns = [...$adminColumns, 'm.idsf', 'm.idtap as receipt_tap', 'm.tanggal'];
+                }
+                foreach ($admin->get($adminColumns) as $row) {
                     $parts = preg_split('/(?:\\s*[-–—]\\s*|\\s+)/u', trim((string) $row->sn), 2, PREG_SPLIT_NO_EMPTY) ?: [];
                     $storedRange = count($parts) > 1 ? $parts[0].' – '.$parts[1] : ($parts[0] ?? (string) $row->sn);
                     $matches->push((object) [
@@ -2851,6 +2856,19 @@ class ProductTrackingController extends MonitaDumaiController
                         'serial_range' => $storedRange,
                         'date' => $row->tgl,
                     ]);
+                    if (!$includeWarehouseReturns) continue;
+                    $receipt = (object) ['idtap' => $row->receipt_tap, 'idsf' => $row->idsf, 'iddenom' => $row->iddenom,
+                        'tgl' => $row->tgl, 'tanggal' => $row->tanggal];
+                    foreach (app(SalesStockSerialConflict::class)->warehouseReturnsForReceipt($receipt) as $return) {
+                        if (strlen($return['start']) !== strlen($canonical)
+                            || strcmp($canonical, $return['start']) < 0 || strcmp($canonical, $return['end']) > 0) continue;
+                        $matches->push((object) [
+                            'sfcode' => $row->sfcode, 'namasf' => $row->namasf, 'tap' => $row->receipt_tap,
+                            'cluster' => $this->trackingClusterForTap($row->receipt_tap),
+                            'iddenom' => $row->iddenom, 'denom' => $row->denom, 'source' => 'Retur ke Gudang',
+                            'serial_range' => $return['start'].' – '.$return['end'], 'date' => $return['date'],
+                        ]);
+                    }
                 }
             }
         }

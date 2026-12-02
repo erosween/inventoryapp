@@ -309,7 +309,9 @@ public function masuksfproses(Request $request)
     DB::transaction(function () use ($validated, $serialConflicts) {
         foreach ($validated['items'] as $item) {
             if (($item['serial_mode'] ?? 'range') !== 'broken') {
-                $serialConflicts->assertAvailable($item['sn_start'], $item['sn_end']);
+                $serialConflicts->assertAvailable($item['sn_start'], $item['sn_end'], warehouse: [
+                    'tap' => $validated['idtap'], 'denom' => $item['iddenom'], 'date' => $validated['tgl'],
+                ]);
             }
         }
         $requestedByDenom = collect($validated['items'])
@@ -635,7 +637,9 @@ public function bulkDelete(Request $request)
                 $serialStart = trim((string) $request->input('sn_awal'));
                 $serialEnd = trim((string) $request->input('sn_akhir'));
                 $serialEnd = $serialEnd !== '' ? $serialEnd : $serialStart;
-                $serialConflicts->assertAvailable($serialStart, $serialEnd, null, (int) $id);
+                $serialConflicts->assertAvailable($serialStart, $serialEnd, null, (int) $id, warehouse: [
+                    'tap' => $newIdtap, 'denom' => $newIddenom, 'date' => $request->input('tgl'),
+                ]);
                 DB::table('masuksf')->where('idmasuk', $id)->update([
                     'idtap'   => $newIdtap,
                     'idsf'    => $newIdsf,
