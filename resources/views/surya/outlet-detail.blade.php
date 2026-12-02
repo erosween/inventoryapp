@@ -35,7 +35,7 @@
             <input type="hidden" name="mode" value="{{ request('mode') === 'transactions' ? 'transactions' : 'active' }}">
             @include('surya.partials.outlet-date-filter')
             @unless($nonPjp)
-            <a class="btn" href="{{ route('surya.outlet-detail.export', array_merge(request()->except(['page', 'per_page']), ['sales_cutoff' => $salesCutoffValue])) }}"><i class="fas fa-file-excel"></i>&nbsp; Export Excel</a>
+            <a class="surya-excel-action btn" href="{{ route('surya.outlet-detail.export', array_merge(request()->except(['page', 'per_page']), ['sales_cutoff' => $salesCutoffValue])) }}" aria-label="Export Excel" title="Export Excel"><i class="fas fa-file-excel" aria-hidden="true"></i></a>
             @endunless
         </form>
         @endif
@@ -43,7 +43,7 @@
         @if($activeTab !== 'non-digipos')
         <section id="outlet-sales-summary" class="outlet-insight" data-summary-owner="{{ auth()->id() }}" data-summary-url="{{ route('surya.outlet-detail.sales-summary') }}" data-summary-download-url="{{ route('surya.outlet-detail.sales-summary.download') }}">
             @php $summaryMode = request('mode') === 'transactions' ? 'transactions' : 'active'; @endphp
-            <header class="outlet-insight-heading"><div><h2>Ringkasan RS Fundamental</h2><p>Rekap per TAP dan kecamatan berdasarkan periode bulan yang dipilih.</p></div><div class="outlet-insight-actions"><div class="insight-mode-switch" role="tablist" aria-label="Mode ringkasan"><a class="{{ $summaryMode === 'active' ? 'active' : '' }}" role="tab" aria-selected="{{ $summaryMode === 'active' ? 'true' : 'false' }}" href="{{ route('surya.outlet-detail', array_merge(request()->query(), ['mode'=>'active'])) }}">Outlet Aktif</a><a class="{{ $summaryMode === 'transactions' ? 'active' : '' }}" role="tab" aria-selected="{{ $summaryMode === 'transactions' ? 'true' : 'false' }}" href="{{ route('surya.outlet-detail', array_merge(request()->query(), ['mode'=>'transactions'])) }}">Transaksi</a></div><a class="insight-download" data-summary-download href="{{ route('surya.outlet-detail.sales-summary.download', request()->query()) }}"><i class="fas fa-download" aria-hidden="true"></i> Download Excel</a></div></header>
+            <header class="outlet-insight-heading"><div><h2>Ringkasan RS Fundamental</h2><p>Rekap per TAP dan kecamatan berdasarkan periode bulan yang dipilih.</p></div><div class="outlet-insight-actions"><div class="insight-mode-switch" role="tablist" aria-label="Mode ringkasan"><a class="surya-excel-action {{ $summaryMode === 'active' ? 'active' : '' }}" role="tab" aria-selected="{{ $summaryMode === 'active' ? 'true' : 'false' }}" href="{{ route('surya.outlet-detail', array_merge(request()->query(), ['mode'=>'active'])) }}">Outlet Aktif</a><a class="{{ $summaryMode === 'transactions' ? 'active' : '' }}" role="tab" aria-selected="{{ $summaryMode === 'transactions' ? 'true' : 'false' }}" href="{{ route('surya.outlet-detail', array_merge(request()->query(), ['mode'=>'transactions'])) }}">Transaksi</a></div><a class="insight-download" data-summary-download href="{{ route('surya.outlet-detail.sales-summary.download', request()->query()) }}" aria-label="Download Excel" title="Download Excel"><i class="fas fa-file-excel" aria-hidden="true"></i></a></div></header>
             <p data-summary-status role="status" aria-live="polite">Memuat ringkasan {{ $summaryMode === 'transactions' ? 'transaksi' : 'outlet aktif' }}…</p><div data-summary-content></div>
         </section>
         @endif

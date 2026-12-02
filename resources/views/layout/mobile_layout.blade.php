@@ -14,8 +14,7 @@
     <!-- PWA Setup -->
     <link rel="manifest" href="/manifest.json?v=surya-1">
     <meta name="application-name" content="SURYA">
-    <meta name="theme-color" content="#b40012" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#250006" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#78000b">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/pwa/surya/icon-180.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/pwa/surya/icon-192-round.png?v=round1">
     <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#b40012">
@@ -64,6 +63,8 @@
             box-sizing: border-box;
         }
 
+        html { background: #78000b; overscroll-behavior-y: none; }
+
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             background: #e8eef6;
@@ -72,7 +73,7 @@
             padding: 0;
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
-            overscroll-behavior-y: contain;
+            overscroll-behavior-y: none;
         }
 
         .mobile-container {
@@ -83,15 +84,14 @@
             padding-top: var(--mobile-safe-top);
             padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
             position: relative;
-            background: var(--bg-body);
+            background: linear-gradient(#78000b, #78000b) top / 100% var(--mobile-safe-top) no-repeat, var(--bg-body);
             box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.04), 0 30px 80px rgba(15, 23, 42, 0.12);
             overflow-x: hidden;
         }
 
         /* Keep iOS/PWA chrome fully opaque so scrolled content never bleeds
          * through the status bar as a white/blurred gradient. */
-        .mobile-container::before {
-            content: "";
+        .mobile-status-surface {
             position: fixed;
             z-index: 1045;
             top: 0;
@@ -563,6 +563,7 @@
 </head>
 <body>
 
+    <div class="mobile-status-surface" aria-hidden="true"></div>
     <div class="mobile-container">
         <div id="mobile-pull-refresh" class="pull-refresh-indicator" aria-live="polite" aria-hidden="true">
             <i class="fas fa-arrow-down"></i>

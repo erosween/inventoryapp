@@ -3,7 +3,7 @@
         <h2>Upload Stok SN Sales</h2>
         <p class="pt-subtitle">Unggah daftar serial yang saat ini dipegang Sales Force. Rentang SN disimpan per baris untuk persiapan pemilihan stok berikutnya.</p>
     </div>
-    <a class="pt-button" href="{{ route('surya.product-tracking.sales-stock.template') }}"><i class="fas fa-download"></i> Unduh Template CSV</a>
+    <a class="surya-excel-action pt-button" href="{{ route('surya.product-tracking.sales-stock.template') }}" aria-label="Unduh Template CSV" title="Unduh Template CSV"><i class="fas fa-file-excel" aria-hidden="true"></i></a>
 </div>
 <div class="pt-table-wrap pt-sales-stock-template" role="region" tabindex="0" aria-label="Template kolom upload stok SN Sales">
     <table class="pt-table"><thead><tr><th>SFCODE</th><th>TAP</th><th>CLUSTER</th><th>IDDENOM</th><th>SN AWAL</th><th>SN AKHIR</th><th>QTY</th></tr></thead>

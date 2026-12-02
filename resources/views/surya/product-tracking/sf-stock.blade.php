@@ -65,7 +65,7 @@
                             <a class="pt-button sf-stock-sn-button" href="{{ request()->fullUrlWithQuery(['detail_sf' => $row->sfcode, 'sn_page' => 1]) }}#sf-row-{{ $row->sfcode }}"><i class="fas fa-barcode"></i> Lihat SN</a>
                         @endif
                     </td>
-                    <td><a class="pt-button sf-stock-sn-button" href="{{ request()->fullUrlWithQuery(['download_sf'=>$row->sfcode,'detail_sf'=>$row->sfcode]) }}"><i class="fas fa-download"></i> Unduh</a></td>
+                    <td><a class="surya-excel-action pt-button sf-stock-sn-button" href="{{ request()->fullUrlWithQuery(['download_sf'=>$row->sfcode,'detail_sf'=>$row->sfcode]) }}" aria-label="Unduh stok outlet" title="Unduh stok outlet"><i class="fas fa-file-excel" aria-hidden="true"></i></a></td>
                 </tr>
                 @if($detailSf === $row->sfcode)
                     <tr class="sf-stock-inline-detail"><td colspan="6">

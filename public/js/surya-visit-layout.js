@@ -34,7 +34,7 @@
             closeButton.disabled = true;
             from.disabled = true;
             to.disabled = true;
-            submit.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Sedang download…';
+            submit.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i>';
 
             try {
                 const response = await fetch(`${form.action}?${params}`, {

@@ -634,7 +634,7 @@
                                     <button class="visit-date-submit" type="submit">Tampilkan</button>
                                 </div>
                             </form>
-                            <button type="button" class="visit-export-trigger" data-visit-export-open aria-haspopup="dialog"><i class="fas fa-download" aria-hidden="true"></i> Download Excel</button>
+                            <button type="button" class="surya-excel-action visit-export-trigger" data-visit-export-open aria-haspopup="dialog" aria-label="Download Excel" title="Download Excel"><i class="fas fa-file-excel" aria-hidden="true"></i></button>
                         </div>
                     </header>
                     @if(session('success'))<div class="notice"><i class="fas fa-circle-check"></i> {{ session('success') }}</div>@endif
@@ -3977,7 +3977,7 @@
                         <p class="visit-export-description">Pilih rentang tanggal untuk seluruh sheet visit, penjualan, dan konsinyasi.</p>
                         <label for="visit-export-from">Dari tanggal<input id="visit-export-from" type="date" name="date_from" value="{{ old('date_from', \Carbon\Carbon::parse($visitDate)->startOfMonth()->toDateString()) }}" required></label>
                         <label for="visit-export-to">Sampai tanggal<input id="visit-export-to" type="date" name="date_to" value="{{ old('date_to', min(\Carbon\Carbon::parse($visitDate)->endOfMonth()->toDateString(), now('Asia/Jakarta')->toDateString())) }}" required></label>
-                        <button type="submit" class="visit-refresh-button" data-visit-export-submit><i class="fas fa-download" aria-hidden="true"></i> Download Excel</button>
+                        <button type="submit" class="surya-excel-action visit-refresh-button" data-visit-export-submit aria-label="Download Excel" title="Download Excel"><i class="fas fa-file-excel" aria-hidden="true"></i></button>
                         <span class="visit-export-status" data-visit-export-status role="status" aria-live="polite"></span>
                         @error('date_from')<span class="text-danger">{{ $message }}</span>@enderror
                         @error('date_to')<span class="text-danger">{{ $message }}</span>@enderror

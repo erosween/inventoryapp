@@ -33,7 +33,7 @@
 <section class="pt-card">
     <div class="pt-result-head">
         <div><h2>Stock Outlet</h2><p class="pt-subtitle mb-0">Pantau stok PV dan SA sekaligus. Stock outlet = SN ST Surya dikurangi SN SO yang cocok; durasi adalah rata-rata hari dari SN yang tanggalnya cocok.</p></div>
-        <a class="pt-button primary" href="{{ route('surya.product-tracking.stock-outlet.download', array_merge(request()->query(), ['product' => 'PV'])) }}"><i class="fas fa-download"></i> Unduh</a>
+        <a class="surya-excel-action pt-button primary" href="{{ route('surya.product-tracking.stock-outlet.download', array_merge(request()->query(), ['product' => 'PV'])) }}" aria-label="Unduh stok outlet" title="Unduh stok outlet"><i class="fas fa-file-excel" aria-hidden="true"></i></a>
     </div>
     <nav class="pt-sold-tabs pt-stock-outlet-views" aria-label="Tampilan Stock Outlet">
         <a class="{{ $viewMode==='outlet'?'active':'' }}" href="{{ route('surya.product-tracking.stock-outlet', ['product'=>'PV', 'view'=>'outlet']) }}">Per Outlet</a>

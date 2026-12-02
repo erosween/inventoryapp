@@ -6,13 +6,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=auto">
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>SURYA - MOBILE</title>
 
     <link rel="manifest" href="/manifest.json">
     <meta name="application-name" content="SURYA">
-    <meta name="theme-color" content="#b40012" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#250006" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#111827">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="SURYA">
@@ -71,7 +70,6 @@
             max-width: 480px;
             min-height: 100vh;
             min-height: 100svh;
-            padding-top: calc(var(--login-safe-top) + 8px);
             background: var(--surface);
             position: relative;
             overflow-x: hidden;
@@ -87,7 +85,7 @@
             top: 0;
             left: 50%;
             width: min(100%, 480px);
-            height: calc(var(--login-safe-top) + 9px);
+            height: var(--login-safe-top);
             transform: translateX(-50%);
             pointer-events: none;
             background: #111827;
@@ -99,26 +97,24 @@
            Only this login uses an inner scroller; authenticated Mobile pages are unchanged. */
         @supports (-webkit-touch-callout: none) {
             @media (any-pointer: coarse) {
-                :root { --login-status-height: max(12px, env(safe-area-inset-top, 0px)); }
                 html { height: 100%; min-height: 0; overflow: hidden; background: #111827; color-scheme: light; }
                 body { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; background: #111827; }
                 .login-phone {
                     height: 100%; min-height: 0;
-                    padding-top: var(--login-status-height);
                     padding-bottom: env(safe-area-inset-bottom, 0px);
                     overflow-y: auto; overscroll-behavior-y: contain;
-                    scroll-padding-top: calc(var(--login-status-height) + 16px);
+                    scroll-padding-top: calc(var(--login-safe-top) + 16px);
                 }
                 .mobile-login-status-surface {
                     left: 0; right: 0; width: 100%; transform: none;
-                    height: var(--login-status-height); background: #111827;
+                    background: #111827;
                 }
             }
         }
 
         .login-hero {
             min-height: clamp(330px, 45svh, 430px);
-            padding: 26px 24px 92px;
+            padding: calc(26px + var(--login-safe-top)) 24px 92px;
             color: #fff;
             background: linear-gradient(145deg, #111827 0%, #293241 50%, #ec2028 100%);
             border-radius: 0 0 38px 38px;

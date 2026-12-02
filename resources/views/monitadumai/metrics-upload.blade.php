@@ -67,7 +67,7 @@
 @error('taskforce_file')<div class="field-error" role="alert">{{ $message }}</div>@enderror</div>
 </div>
 <p class="upload-hint">Excel / CSV · Maks. 5 MB</p>
-<div class="metrics-import-actions"><button class="btn" type="submit"><i class="fa fa-upload" aria-hidden="true"></i> Upload</button><a class="btn metrics-import-resume" href="{{ route('surya.taskforce.template') }}"><i class="fa fa-download" aria-hidden="true"></i> Template</a></div>
+<div class="metrics-import-actions"><button class="btn" type="submit"><i class="fa fa-upload" aria-hidden="true"></i> Upload</button><a class="surya-excel-action btn metrics-import-resume" href="{{ route('surya.taskforce.template') }}" aria-label="Unduh template" title="Unduh template"><i class="fas fa-file-excel" aria-hidden="true"></i></a></div>
 <p class="upload-hint" role="status" data-simple-status hidden></p>
 </form></section>
 <section class="upload-card" aria-labelledby="outletlist-title">
@@ -77,7 +77,7 @@
 <label class="file-label" for="outletlist-file">File outletlist</label><input class="file-input" id="outletlist-file" type="file" name="outletlist_file" accept=".csv,text/csv" aria-describedby="outletlist-hint" required>
 <p class="upload-hint" id="outletlist-hint">CSV UTF-8 · Maks. 20 MB · Template mencakup kategori Top 20 TAP dan freq. Outlet yang tidak ada di file menjadi Reguler dan UNMAPPING. Koordinat check-in tetap tersimpan.</p>
 @error('outletlist_file')<div class="field-error" role="alert">{{ $message }}</div>@enderror
-<div class="metrics-import-actions"><button class="btn" type="submit"><i class="fa fa-upload" aria-hidden="true"></i> Upload Outletlist</button><a class="btn metrics-import-resume" href="{{ route('surya.outletlist.template') }}"><i class="fa fa-download" aria-hidden="true"></i> Template</a></div>
+<div class="metrics-import-actions"><button class="btn" type="submit"><i class="fa fa-upload" aria-hidden="true"></i> Upload Outletlist</button><a class="surya-excel-action btn metrics-import-resume" href="{{ route('surya.outletlist.template') }}" aria-label="Unduh template" title="Unduh template"><i class="fas fa-file-excel" aria-hidden="true"></i></a></div>
 <p class="upload-hint" role="status" data-simple-status hidden></p>
 </form></section>
 <section class="upload-card" aria-labelledby="ngrs-title">
