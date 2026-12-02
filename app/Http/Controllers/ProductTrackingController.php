@@ -1776,7 +1776,7 @@ class ProductTrackingController extends MonitaDumaiController
                 ->selectRaw("{$normalizedStart} AS normalized_start, {$normalizedEnd} AS normalized_end");
             $activeRanges = [];
 
-            foreach ($this->duplicateReportRows($query, $lengths) as $row) {
+            foreach ($this->duplicateReportRows($query, $lengths, $kind === 'so-pv') as $row) {
                 $start = (string) $row->normalized_start;
                 $end = (string) $row->normalized_end;
                 $activeRanges = array_values(array_filter($activeRanges, fn ($active) => strcmp($active['end'], $start) >= 0));
@@ -1805,8 +1805,21 @@ class ProductTrackingController extends MonitaDumaiController
         return view('surya.product-tracking.duplicates', compact('kind', 'duplicates', 'truncated'));
     }
 
-    private function duplicateReportRows(\Illuminate\Database\Query\Builder $query, array $lengths): \Generator
+    private function duplicateReportRows(\Illuminate\Database\Query\Builder $query, array $lengths, bool $streamSingleFamily = false): \Generator
     {
+        if ($streamSingleFamily && $query->getConnection()->getDriverName() === 'mysql') {
+            $pdo = $query->getConnection()->getPdo();
+            $previous = $pdo->getAttribute(\PDO::MYSQL_ATTR_USE_BUFFERED_QUERY);
+            $pdo->setAttribute(\PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
+            try {
+                yield from $this->sortDuplicateReportTies($query->whereRaw('CHAR_LENGTH(digipos.serial_start) = 12')
+                    ->orderBy('digipos.serial_start')->orderBy('digipos.serial_end')->orderBy('digipos.id')->cursor());
+            } finally {
+                $pdo->setAttribute(\PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, $previous);
+            }
+            return;
+        }
+
         $streams = array_map(fn ($length) => $this->duplicateReportStream(clone $query, $length), $lengths);
 
         // Merge the raw SA formats by canonical start and then original record ID.
@@ -1838,8 +1851,12 @@ class ProductTrackingController extends MonitaDumaiController
         $query->orderBy('digipos.serial_start')->orderBy('digipos.serial_end')->orderBy('digipos.id')
             ->limit(10000);
 
+        yield from $this->sortDuplicateReportTies($this->partitionedDuplicateReportStream($query));
+    }
+
+    private function partitionedDuplicateReportStream(\Illuminate\Database\Query\Builder $query): \Generator
+    {
         $last = null;
-        $sameStart = [];
         do {
             $page = clone $query;
             if ($last !== null) {
@@ -1860,14 +1877,22 @@ class ProductTrackingController extends MonitaDumaiController
 
             $rows = $page->get();
             foreach ($rows as $row) {
-                if ($last !== null && $row->serial_start !== $last->serial_start) {
-                    if (count($sameStart) > 1) usort($sameStart, fn ($a, $b) => $a->id <=> $b->id);
-                    yield from $sameStart;
-                    $sameStart = [];
-                }
-                $sameStart[] = $last = $row;
+                yield $last = $row;
             }
         } while ($rows->count() === 10000);
+    }
+
+    private function sortDuplicateReportTies(iterable $rows): \Generator
+    {
+        $sameStart = [];
+        foreach ($rows as $row) {
+            if ($sameStart && $row->serial_start !== $sameStart[0]->serial_start) {
+                if (count($sameStart) > 1) usort($sameStart, fn ($a, $b) => $a->id <=> $b->id);
+                yield from $sameStart;
+                $sameStart = [];
+            }
+            $sameStart[] = $row;
+        }
         usort($sameStart, fn ($a, $b) => $a->id <=> $b->id);
         yield from $sameStart;
     }
