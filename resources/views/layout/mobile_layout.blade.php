@@ -58,6 +58,7 @@
             --hero-surface: linear-gradient(to bottom, var(--mobile-status-color) 12px, transparent 64px),
                 linear-gradient(145deg, #210006 0%, #8f0010 48%, #e32636 100%);
             --mobile-safe-top: env(safe-area-inset-top, 0px);
+            --pull-refresh-top: var(--mobile-safe-top);
             --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
         }
 
@@ -94,50 +95,6 @@
         .main-content {
             will-change: opacity, transform;
             transition: opacity 0.14s ease, transform 0.14s ease;
-        }
-
-        .pull-refresh-indicator {
-            position: fixed;
-            z-index: 1065;
-            top: calc(var(--mobile-safe-top) + 12px);
-            left: 50%;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            max-width: calc(100vw - 32px);
-            padding: 9px 14px;
-            border: 1px solid rgba(226, 232, 240, 0.95);
-            border-radius: 999px;
-            background: #fff;
-            color: var(--ink-soft);
-            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
-            font-size: 0.72rem;
-            font-weight: 800;
-            opacity: 0;
-            pointer-events: none;
-            transform: translate(-50%, -135%);
-            transition: transform 0.16s ease, opacity 0.16s ease;
-        }
-
-        .pull-refresh-indicator.is-visible {
-            opacity: 1;
-            transform: translate(-50%, var(--pull-offset, 0px));
-        }
-
-        .pull-refresh-indicator.is-ready {
-            color: var(--primary);
-        }
-
-        .pull-refresh-indicator.is-ready i {
-            transform: rotate(180deg);
-        }
-
-        .pull-refresh-indicator.is-refreshing i {
-            animation: pull-refresh-spin 0.75s linear infinite;
-        }
-
-        @keyframes pull-refresh-spin {
-            to { transform: rotate(360deg); }
         }
 
         .glass-card {
@@ -538,8 +495,7 @@
             .reveal,
             .main-content,
             .nav-item,
-            .nav-item i,
-            .pull-refresh-indicator {
+            .nav-item i {
                 animation: none !important;
                 transition: none !important;
             }
@@ -547,15 +503,13 @@
     </style>
     @stack('styles')
     @include('mobile.partials.status-edge-style')
+    @include('mobile.partials.pull-refresh-style')
 </head>
 <body>
 
     <div class="mobile-status-edge" aria-hidden="true"></div>
     <div class="mobile-container">
-        <div id="mobile-pull-refresh" class="pull-refresh-indicator" aria-live="polite" aria-hidden="true">
-            <i class="fas fa-arrow-down"></i>
-            <span>Tarik untuk memperbarui</span>
-        </div>
+        @include('mobile.partials.pull-refresh-indicator')
 
         @if(!request()->is('mobile') && !request()->is('mobile/history') && !request()->is('mobile/stock'))
             <!-- Premium Header Light for Non-Dashboard Pages -->

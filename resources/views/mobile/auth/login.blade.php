@@ -30,6 +30,7 @@
     <style>
         :root {
             --login-safe-top: env(safe-area-inset-top, 0px);
+            --pull-refresh-top: var(--login-safe-top);
             --primary: #ec2028;
             --primary-light: #ff5a62;
             --ink: #111827;
@@ -74,7 +75,7 @@
             position: relative;
             overflow-x: hidden;
             overflow-y: auto;
-            overscroll-behavior-y: contain;
+            overscroll-behavior-y: none;
             box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.05), var(--shadow);
         }
 
@@ -86,7 +87,7 @@
                 .login-phone {
                     height: 100%; min-height: 0;
                     padding-bottom: env(safe-area-inset-bottom, 0px);
-                    overflow-y: auto; overscroll-behavior-y: contain;
+                    overflow-y: auto;
                     scroll-padding-top: calc(var(--login-safe-top) + 16px);
                 }
             }
@@ -419,10 +420,12 @@
         }
     </style>
     @include('mobile.partials.status-edge-style')
+    @include('mobile.partials.pull-refresh-style')
 </head>
 
 <body>
     <div class="mobile-status-edge" aria-hidden="true"></div>
+    @include('mobile.partials.pull-refresh-indicator')
     <main class="login-phone">
         <section class="login-hero">
             <div class="brand-row">
@@ -535,6 +538,82 @@
             input.type = isHidden ? 'text' : 'password';
             icon.className = isHidden ? 'fas fa-eye-slash' : 'fas fa-eye';
         });
+
+        (() => {
+            const phone = document.querySelector('.login-phone');
+            const indicator = document.getElementById('mobile-pull-refresh');
+            const icon = indicator.querySelector('i');
+            const label = indicator.querySelector('span');
+            const loginCode = document.getElementById('login_code');
+            const password = document.getElementById('password');
+            const remember = document.getElementById('remember');
+            const threshold = 110;
+            let start = null;
+            let pulling = false;
+            let ready = false;
+            let refreshing = false;
+
+            function reset() {
+                start = null;
+                pulling = ready = refreshing = false;
+                indicator.classList.remove('is-visible', 'is-ready', 'is-refreshing');
+                indicator.setAttribute('aria-hidden', 'true');
+                icon.className = 'fas fa-arrow-down';
+            }
+
+            function atTop() {
+                return phone.scrollTop <= 0 && window.scrollY <= 0;
+            }
+
+            phone.addEventListener('touchstart', (event) => {
+                if (refreshing) return;
+                reset();
+                if (event.touches.length !== 1 || !atTop() || event.target.closest('form') ||
+                    loginCode.value !== loginCode.defaultValue || password.value ||
+                    remember.checked !== remember.defaultChecked) return;
+                start = event.touches[0];
+            }, { passive: true });
+
+            phone.addEventListener('touchmove', (event) => {
+                if (!start) return;
+                const touch = event.touches[0];
+                const distance = touch.clientY - start.clientY;
+
+                if (!event.cancelable || (!pulling && (!atTop() ||
+                    distance <= Math.abs(touch.clientX - start.clientX)))) {
+                    reset();
+                    return;
+                }
+
+                event.preventDefault();
+                pulling = true;
+                ready = distance >= threshold;
+                indicator.classList.toggle('is-visible', distance > 0);
+                indicator.classList.toggle('is-ready', ready);
+                indicator.setAttribute('aria-hidden', String(distance <= 0));
+                indicator.style.setProperty('--pull-offset', `${Math.max(0, Math.min(42, distance * 0.24))}px`);
+                label.textContent = ready ? 'Lepas untuk memperbarui' : 'Tarik untuk memperbarui';
+            }, { passive: false });
+
+            phone.addEventListener('touchend', () => {
+                if (refreshing) return;
+                if (!ready) return reset();
+
+                start = null;
+                refreshing = true;
+                indicator.classList.remove('is-ready');
+                indicator.classList.add('is-refreshing');
+                indicator.style.setProperty('--pull-offset', '8px');
+                icon.className = 'fas fa-rotate';
+                label.textContent = 'Memperbarui halaman…';
+                window.setTimeout(() => window.location.reload(), 180);
+            }, { passive: true });
+
+            phone.addEventListener('touchcancel', () => {
+                if (!refreshing) reset();
+            }, { passive: true });
+            window.addEventListener('pageshow', reset);
+        })();
     </script>
     @include('partials.pwa-installer')
 </body>
