@@ -1497,6 +1497,7 @@
                                       {{-- FOOTER CLUSTER DUMAI BENGKALIS --}}
                                 @if(in_array(session('idtap'), ['SBP_DUMAI', 'ALL TAP', 'CLUSTER_DUMAI']))
                                 <tr>
+                                    @php $clusterDumaiInjectTotal = collect($clusterDumai)->sum(fn ($tap) => array_sum($matrixInject[$tap] ?? [])); @endphp
                                     <td class="text-left border-0 sticky-tap-col">
                                         <button class="btn btn-sm btn-light border toggle-validity rounded py-0 px-2 mr-2"
                                             type="button" aria-expanded="false" aria-controls="val-inject-cluster-dumai" aria-label="Tampilkan rincian">+</button>
@@ -1527,10 +1528,10 @@
                                             @else - @endif
                                         </td>
                                     @endfor
-                                    <td class="border-light font-weight-bold bg-light">{{ number_format($clusterDumaiGrand) }}</td>
+                                    <td class="border-light font-weight-bold bg-light">{{ number_format($clusterDumaiInjectTotal) }}</td>
                                 </tr>
                                                                 <tr id="val-inject-cluster-dumai" class="validity-row d-none bg-light">
-                                    <td colspan="25" class="p-0 border-0">
+                                    <td colspan="26" class="p-0 border-0">
                                         <div class="py-2 pr-2" style="background: #e9f7ef">
                                             <table class="table table-sm table-bordered mb-0 bg-white shadow-sm rounded text-center" style="font-size: 11px;">
                                                 <thead class="bg-white">
@@ -1590,6 +1591,7 @@
                                 @if(in_array(session('idtap'), ['SBP_DUMAI', 'ALL TAP', 'CLUSTER_ROHIL']))
                                 {{-- FOOTER CLUSTER ROKAN HILIR --}}
                                 <tr>
+                                    @php $clusterRohilInjectTotal = collect($clusterRohil)->sum(fn ($tap) => array_sum($matrixInject[$tap] ?? [])); @endphp
                                     <td class="text-left border-0 sticky-tap-col">
                                         <button class="btn btn-sm btn-light border toggle-validity rounded py-0 px-2 mr-2"
                                             type="button" aria-expanded="false" aria-controls="val-inject-cluster-rohil" aria-label="Tampilkan rincian">+</button>
@@ -1620,9 +1622,10 @@
                                             @else - @endif
                                         </td>
                                     @endfor
+                                    <td class="border-light font-weight-bold bg-light">{{ number_format($clusterRohilInjectTotal) }}</td>
                                 </tr>
                                                                 <tr id="val-inject-cluster-rohil" class="validity-row d-none bg-light">
-                                    <td colspan="25" class="p-0 border-0">
+                                    <td colspan="26" class="p-0 border-0">
                                         <div class="py-2 pr-2" style="background: #e9f7ef">
                                             <table class="table table-sm table-bordered mb-0 bg-white shadow-sm rounded text-center" style="font-size: 11px;">
                                                 <thead class="bg-white">
@@ -1682,6 +1685,7 @@
                                 @if(in_array(session('idtap'), ['SBP_DUMAI', 'ALL TAP']))
                                 {{-- GRAND TOTAL KESELURUHAN --}}
                                 <tr style="background-color: #e8f5e9; color: #1b5e20;">
+                                    @php $grandInjectTotal = collect($matrixInject)->sum(fn ($months) => array_sum($months)); @endphp
                                     <td class="text-left border-0 font-weight-bold sticky-tap-col">
                                         <button class="btn btn-sm btn-success border toggle-validity rounded py-0 px-2 mr-2"
                                             type="button" aria-expanded="false" aria-controls="val-inject-grand-total" aria-label="Tampilkan rincian">+</button>
@@ -1712,9 +1716,10 @@
                                             @else - @endif
                                         </td>
                                     @endfor
+                                    <td class="border-light font-weight-bold">{{ number_format($grandInjectTotal) }}</td>
                                 </tr>
                                                                 <tr id="val-inject-grand-total" class="validity-row d-none" style="background-color: #f8fafc">
-                                    <td colspan="25" class="p-0 border-0">
+                                    <td colspan="26" class="p-0 border-0">
                                         <div class="py-2 pr-2" style="background: #e8f5e9">
                                             <table class="table table-sm table-bordered mb-0 bg-white shadow-sm rounded text-center" style="font-size: 11px;">
                                                 <thead class="bg-white">
@@ -1770,7 +1775,7 @@
                                 </tr>
 
                                 @endif
-                            </tfoot>
+                            </tbody>
                         </table>
                     </div>
                 </div>
