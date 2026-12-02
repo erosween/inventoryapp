@@ -81,11 +81,10 @@ class PwaSupportTest extends TestCase
 
         foreach ([$mobileLogin, $mobileLayout] as $view) {
             $this->assertStringContainsString(
-                'apple-mobile-web-app-status-bar-style" content="black-translucent',
+                'name="apple-mobile-web-app-status-bar-style" content="black"',
                 $view
             );
-            $this->assertStringContainsString('safe-area-inset-top', $view);
-            $this->assertStringNotContainsString('background: #f8fafc;\n            border-bottom', $view);
+            $this->assertStringNotContainsString('viewport-fit=cover', $view);
         }
     }
 }

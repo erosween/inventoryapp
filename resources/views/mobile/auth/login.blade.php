@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SURYA - MOBILE</title>
 
     <link rel="manifest" href="/manifest.json">
@@ -15,7 +15,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="SURYA">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="msapplication-TileColor" content="#b40012">
     <meta name="msapplication-TileImage" content="/assets/pwa/surya/icon-144.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/pwa/surya/icon-180.png">
@@ -65,7 +65,6 @@
         }
 
         .login-phone {
-            --login-safe-top: env(safe-area-inset-top, 0px);
             width: 100%;
             max-width: 480px;
             min-height: 100vh;
@@ -78,23 +77,7 @@
             box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.05), var(--shadow);
         }
 
-        .mobile-login-status-surface {
-            content: "";
-            position: fixed;
-            z-index: 20;
-            top: 0;
-            left: 50%;
-            width: min(100%, 480px);
-            height: var(--login-safe-top);
-            transform: translateX(-50%);
-            pointer-events: none;
-            background: #111827;
-            border: 0;
-            box-shadow: none;
-        }
-
-        /* A real viewport-level surface stays outside the form's scroll/clipping layer.
-           Only this login uses an inner scroller; authenticated Mobile pages are unchanged. */
+        /* Keep the login form scrollable inside the iOS viewport. */
         @supports (-webkit-touch-callout: none) {
             @media (any-pointer: coarse) {
                 html { height: 100%; min-height: 0; overflow: hidden; background: #111827; color-scheme: light; }
@@ -104,10 +87,6 @@
                     padding-bottom: env(safe-area-inset-bottom, 0px);
                     overflow-y: auto; overscroll-behavior-y: contain;
                     scroll-padding-top: calc(var(--login-safe-top) + 16px);
-                }
-                .mobile-login-status-surface {
-                    left: 0; right: 0; width: 100%; transform: none;
-                    background: #111827;
                 }
             }
         }
@@ -440,7 +419,6 @@
 </head>
 
 <body>
-    <div class="mobile-login-status-surface" aria-hidden="true"></div>
     <main class="login-phone">
         <section class="login-hero">
             <div class="brand-row">

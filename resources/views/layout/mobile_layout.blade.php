@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SURYA - Sales Unified Reporting &amp; Yield Application</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     
@@ -21,7 +21,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="SURYA">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="msapplication-TileColor" content="#b40012">
     <meta name="msapplication-TileImage" content="/assets/pwa/surya/icon-144.png">
     <meta name="msapplication-config" content="none">
@@ -63,7 +63,7 @@
             box-sizing: border-box;
         }
 
-        html { background: #78000b; overscroll-behavior-y: none; }
+        html { background: #e8eef6; overscroll-behavior-y: none; }
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -84,25 +84,9 @@
             padding-top: var(--mobile-safe-top);
             padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
             position: relative;
-            background: linear-gradient(#78000b, #78000b) top / 100% var(--mobile-safe-top) no-repeat, var(--bg-body);
+            background: var(--bg-body);
             box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.04), 0 30px 80px rgba(15, 23, 42, 0.12);
             overflow-x: hidden;
-        }
-
-        /* Keep iOS/PWA chrome fully opaque so scrolled content never bleeds
-         * through the status bar as a white/blurred gradient. */
-        .mobile-status-surface {
-            position: fixed;
-            z-index: 1045;
-            top: 0;
-            left: 50%;
-            width: min(100%, 480px);
-            height: calc(var(--mobile-safe-top) + 2px);
-            transform: translateX(-50%);
-            pointer-events: none;
-            background: #78000b;
-            border: 0;
-            box-shadow: none;
         }
 
         .main-content {
@@ -563,7 +547,6 @@
 </head>
 <body>
 
-    <div class="mobile-status-surface" aria-hidden="true"></div>
     <div class="mobile-container">
         <div id="mobile-pull-refresh" class="pull-refresh-indicator" aria-live="polite" aria-hidden="true">
             <i class="fas fa-arrow-down"></i>
