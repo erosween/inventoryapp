@@ -1771,7 +1771,8 @@ class ProductTrackingController extends MonitaDumaiController
                 ->join('product_tracking_uploads as upload', 'upload.id', '=', 'digipos.upload_id')
                 ->where('digipos.kind', $kind)->where('upload.kind', $kind)->where('upload.status', 'complete')
                 ->whereNotNull('digipos.serial_start')->whereNotNull('digipos.serial_end')
-                ->select('digipos.id', 'digipos.upload_id', 'digipos.serial_start', 'digipos.serial_end', 'digipos.sold_at', 'digipos.scan_date', 'digipos.id_outlet', 'upload.filename')
+                ->selectRaw(DB::connection()->getDriverName() === 'mysql' ? 'STRAIGHT_JOIN digipos.id' : 'digipos.id')
+                ->addSelect('digipos.upload_id', 'digipos.serial_start', 'digipos.serial_end', 'digipos.sold_at', 'digipos.scan_date', 'digipos.id_outlet', 'upload.filename')
                 ->selectRaw("{$normalizedStart} AS normalized_start, {$normalizedEnd} AS normalized_end");
             $activeRanges = [];
 
@@ -1842,7 +1843,7 @@ class ProductTrackingController extends MonitaDumaiController
         do {
             $page = clone $query;
             if ($last !== null) {
-                $page->where(function ($after) use ($last) {
+                $page->where('digipos.serial_start', '>=', $last->serial_start)->where(function ($after) use ($last) {
                     $after->where('digipos.serial_start', '>', $last->serial_start)
                         ->orWhere(function ($tie) use ($last) {
                             $tie->where('digipos.serial_start', $last->serial_start)
