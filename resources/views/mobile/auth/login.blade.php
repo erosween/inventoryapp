@@ -33,6 +33,7 @@
             --primary: #ec2028;
             --primary-light: #ff5a62;
             --ink: #111827;
+            --mobile-status-color: var(--ink);
             --muted: #64748b;
             --line: #e2e8f0;
             --surface: #f3f7fb;
@@ -95,7 +96,8 @@
             min-height: clamp(330px, 45svh, 430px);
             padding: calc(26px + var(--login-safe-top)) 24px 92px;
             color: #fff;
-            background: linear-gradient(145deg, #111827 0%, #293241 50%, #ec2028 100%);
+            background: linear-gradient(to bottom, var(--mobile-status-color) 12px, transparent 64px),
+                linear-gradient(145deg, #111827 0%, #293241 50%, #ec2028 100%);
             border-radius: 0 0 38px 38px;
             position: relative;
             overflow: hidden;
@@ -416,9 +418,11 @@
             }
         }
     </style>
+    @include('mobile.partials.status-edge-style')
 </head>
 
 <body>
+    <div class="mobile-status-edge" aria-hidden="true"></div>
     <main class="login-phone">
         <section class="login-hero">
             <div class="brand-row">

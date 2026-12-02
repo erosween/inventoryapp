@@ -40,6 +40,7 @@
         :root {
             --primary: #c1121f;
             --primary-dark: #78000b;
+            --mobile-status-color: var(--primary-dark);
             --primary-light: #ef233c;
             --accent: #ff6b35;
             --success: #10b981;
@@ -54,7 +55,8 @@
             --shadow-premium: 0 18px 45px rgba(15, 23, 42, 0.08);
             --shadow-soft: 0 10px 24px rgba(15, 23, 42, 0.06);
             --radius-xl: 24px;
-            --hero-surface: linear-gradient(145deg, #210006 0%, #8f0010 48%, #e32636 100%);
+            --hero-surface: linear-gradient(to bottom, var(--mobile-status-color) 12px, transparent 64px),
+                linear-gradient(145deg, #210006 0%, #8f0010 48%, #e32636 100%);
             --mobile-safe-top: env(safe-area-inset-top, 0px);
             --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
         }
@@ -544,9 +546,11 @@
         }
     </style>
     @stack('styles')
+    @include('mobile.partials.status-edge-style')
 </head>
 <body>
 
+    <div class="mobile-status-edge" aria-hidden="true"></div>
     <div class="mobile-container">
         <div id="mobile-pull-refresh" class="pull-refresh-indicator" aria-live="polite" aria-hidden="true">
             <i class="fas fa-arrow-down"></i>
