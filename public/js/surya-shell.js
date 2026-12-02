@@ -66,7 +66,7 @@
         window.addEventListener('pageshow', reset);
     }
 
-    function enableLoadingFeedback(shell, navbar) {
+    function enableLoadingFeedback(shell) {
         const indicator = document.createElement('div');
         indicator.className = 'surya-wait';
         indicator.hidden = true;
@@ -74,8 +74,7 @@
         const announcement = document.createElement('span');
         announcement.className = 'surya-wait-announcement';
         announcement.setAttribute('role', 'status');
-        navbar.append(indicator);
-        shell.append(announcement);
+        shell.append(indicator, announcement);
 
         let navigationLabel = '';
         let navigationTimeout;
@@ -160,7 +159,7 @@
         if (!shell || !sidebar || !toggle || shell.dataset.sidebarReady) return;
         shell.dataset.sidebarReady = 'true';
         enablePullToRefresh(shell);
-        if (navbar) enableLoadingFeedback(shell, navbar);
+        enableLoadingFeedback(shell);
         sidebar.querySelectorAll('.sidebar-link.active').forEach(link => link.setAttribute('aria-current', 'page'));
 
         // Legacy table wrappers are still rendered by a few one-line Blade views.
