@@ -1784,7 +1784,7 @@ class ProductTrackingController extends MonitaDumaiController
                 ->orderByRaw("{$normalizedStart} ASC")->orderBy('digipos.id');
             $activeRanges = [];
 
-            foreach ($query->cursor() as $row) {
+            foreach ($this->duplicateReportRows($query, $lengths, $normalizedStart) as $row) {
                 $start = (string) $row->normalized_start;
                 $end = (string) $row->normalized_end;
                 $activeRanges = array_values(array_filter($activeRanges, fn ($active) => strcmp($active['end'], $start) >= 0));
@@ -1811,6 +1811,41 @@ class ProductTrackingController extends MonitaDumaiController
         }
 
         return view('surya.product-tracking.duplicates', compact('kind', 'duplicates', 'truncated'));
+    }
+
+    private function duplicateReportRows(\Illuminate\Database\Query\Builder $query, array $lengths, string $normalizedStart): \Generator
+    {
+        $length = $lengths[0];
+        // Bound each sort with the existing index on kind and raw serial start.
+        // The leading-zero SA variant shares the same canonical prefix bucket.
+        for ($bucket = 0; $bucket < 100; $bucket++) {
+            $prefix = str_pad((string) $bucket, 2, '0', STR_PAD_LEFT);
+            $lower = str_pad($prefix, $length, '0');
+            $upper = str_pad($prefix, $length, '9');
+            $bucketQuery = (clone $query)->where(function ($range) use ($lower, $upper, $lengths) {
+                $range->whereBetween('digipos.serial_start', [$lower, $upper]);
+                if (count($lengths) === 2) {
+                    $range->orWhereBetween('digipos.serial_start', ['0'.$lower, '0'.$upper]);
+                }
+            })->limit(2000);
+
+            $last = null;
+            do {
+                $page = clone $bucketQuery;
+                if ($last) {
+                    $page->whereRaw("({$normalizedStart} > ? OR ({$normalizedStart} = ? AND digipos.id > ?))",
+                        [$last->normalized_start, $last->normalized_start, $last->id]);
+                }
+                $rows = $page->get();
+                foreach ($rows as $last) {
+                    // Lexical bounds may also admit longer raw serials. Emit a
+                    // normalized serial only in the bucket that owns it.
+                    if (str_starts_with((string) $last->normalized_start, $prefix)) {
+                        yield $last;
+                    }
+                }
+            } while ($rows->count() === 2000);
+        }
     }
 
     public function removeDuplicateUploadRange(Request $request)
