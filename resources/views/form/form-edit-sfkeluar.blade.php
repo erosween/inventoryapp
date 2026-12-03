@@ -213,17 +213,17 @@
             });
 
             let syncingDsOutlet = false;
-            function syncDsOutletSelection() {
+            function syncDirectSalesOutletSelection() {
                 const $sf = $('#idsf');
                 const $outlet = $('#id_outlet');
                 const idsf = String($sf.val() || '');
                 const sfName = String($sf.find('option:selected').text() || '').trim();
-                const hadDsOption = $outlet.find('option[data-ds-salesforce="true"]').length > 0;
+                const hadSpecialOption = $outlet.find('option[data-special-salesforce-outlet="true"]').length > 0;
 
-                $outlet.find('option[data-ds-salesforce="true"]').remove();
+                $outlet.find('option[data-special-salesforce-outlet="true"]').remove();
 
-                if (!idsf || !/^DS\s*-/i.test(sfName)) {
-                    if (hadDsOption) {
+                if (!idsf || !/^(?:DS|CS)\s*-/i.test(sfName)) {
+                    if (hadSpecialOption) {
                         syncingDsOutlet = true;
                         $outlet.val('').trigger('change');
                         syncingDsOutlet = false;
@@ -232,7 +232,7 @@
                 }
 
                 const option = new Option(`${idsf} · ${sfName}`, idsf, true, true);
-                option.dataset.dsSalesforce = 'true';
+                option.dataset.specialSalesforceOutlet = 'true';
                 $outlet.append(option);
                 syncingDsOutlet = true;
                 $outlet.val(idsf).trigger('change');
@@ -242,8 +242,8 @@
             $('#id_outlet').on('change', function() {
                 const idsf = String($('#idsf').val() || '');
                 const sfName = String($('#idsf option:selected').text() || '').trim();
-                if (!syncingDsOutlet && idsf && /^DS\s*-/i.test(sfName) && String($(this).val() || '') !== idsf) {
-                    syncDsOutletSelection();
+                if (!syncingDsOutlet && idsf && /^(?:DS|CS)\s*-/i.test(sfName) && String($(this).val() || '') !== idsf) {
+                    syncDirectSalesOutletSelection();
                 }
             });
 
@@ -292,7 +292,7 @@
             $('#idsf').on('change', function() {
                 const idsf = $(this).val();
 
-                syncDsOutletSelection();
+                syncDirectSalesOutletSelection();
 
                 sfStockData = {}; // Clear cache
 

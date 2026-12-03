@@ -409,7 +409,7 @@ use Illuminate\Validation\ValidationException;
             ->where('idsf', $idsf)
             ->first(['namasf']);
 
-        if ($salesForce && preg_match('/^DS\s*-/i', trim((string) $salesForce->namasf))) {
+        if ($salesForce && preg_match('/^(?:DS|CS)\s*-/i', trim((string) $salesForce->namasf))) {
             return (string) $idOutlet === (string) $idsf;
         }
 
@@ -456,7 +456,7 @@ use Illuminate\Validation\ValidationException;
             'required',
             function ($attribute, $value, $fail) use ($request) {
                 if (! $this->outletSelectionIsValid((string) $request->idtap, (string) $request->idsf, $value)) {
-                    $fail('Pilih outlet pada TAP ini, atau gunakan ID Sales Force DS yang dipilih.');
+                    $fail('Pilih outlet pada TAP ini, atau gunakan ID Sales Force DS/CS yang dipilih.');
                 }
             },
         ],
@@ -831,7 +831,7 @@ public function updateSfKeluar(Request $request, $id)
             'required',
             function ($attribute, $value, $fail) use ($request) {
                 if (! $this->outletSelectionIsValid((string) $request->idtap, (string) $request->idsf, $value)) {
-                    $fail('Pilih outlet pada TAP ini, atau gunakan ID Sales Force DS yang dipilih.');
+                    $fail('Pilih outlet pada TAP ini, atau gunakan ID Sales Force DS/CS yang dipilih.');
                 }
             },
         ],
