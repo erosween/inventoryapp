@@ -455,6 +455,41 @@
                 }, 50);
             });
 
+            let syncingDsOutlet = false;
+            function syncDsOutletSelection() {
+                const $sf = $('#idsf');
+                const $outlet = $('#id_outlet');
+                const idsf = String($sf.val() || '');
+                const sfName = String($sf.find('option:selected').text() || '').trim();
+                const hadDsOption = $outlet.find('option[data-ds-salesforce="true"]').length > 0;
+
+                $outlet.find('option[data-ds-salesforce="true"]').remove();
+
+                if (!idsf || !/^DS\s*-/i.test(sfName)) {
+                    if (hadDsOption) {
+                        syncingDsOutlet = true;
+                        $outlet.val('').trigger('change');
+                        syncingDsOutlet = false;
+                    }
+                    return;
+                }
+
+                const option = new Option(`${idsf} · ${sfName}`, idsf, true, true);
+                option.dataset.dsSalesforce = 'true';
+                $outlet.append(option).prop('disabled', false);
+                syncingDsOutlet = true;
+                $outlet.val(idsf).trigger('change');
+                syncingDsOutlet = false;
+            }
+
+            $('#id_outlet').on('change', function() {
+                const idsf = String($('#idsf').val() || '');
+                const sfName = String($('#idsf option:selected').text() || '').trim();
+                if (!syncingDsOutlet && idsf && /^DS\s*-/i.test(sfName) && String($(this).val() || '') !== idsf) {
+                    syncDsOutletSelection();
+                }
+            });
+
             /* ================= TAP → SF ================= */
             $('#kategoritap').on('change', function() {
                 const idtap = $(this).val();
@@ -485,12 +520,15 @@
                         let options = '<option value="">-- Pilih Outlet --</option>';
                         res.forEach(item => { options += `<option value="${item.id_outlet}">${item.id_outlet} · ${item.nama_outlet || item.id_outlet}</option>`; });
                         $outlet.html(options).prop('disabled', false).trigger('change');
+                        syncDsOutletSelection();
                     });
             });
 
             /* ================= RESET SAAT SF GANTI ================= */
             $('#idsf').on('change', function() {
                 const idsf = $(this).val();
+
+                syncDsOutletSelection();
 
                 $('#iddenom').val(null).trigger('change');
                 $('#qty').val('');

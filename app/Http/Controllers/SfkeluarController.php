@@ -402,6 +402,23 @@ use Illuminate\Validation\ValidationException;
         return $requestedTap;
     }
 
+    private function outletSelectionIsValid(string $idtap, string $idsf, $idOutlet): bool
+    {
+        $salesForce = DB::table('idsf')
+            ->where('idtap', $idtap)
+            ->where('idsf', $idsf)
+            ->first(['namasf']);
+
+        if ($salesForce && preg_match('/^DS\s*-/i', trim((string) $salesForce->namasf))) {
+            return (string) $idOutlet === (string) $idsf;
+        }
+
+        return DB::table('appsdumais')
+            ->where('id_outlet', $idOutlet)
+            ->whereRaw('UPPER(TRIM(tap)) = ?', [mb_strtoupper(trim($idtap))])
+            ->exists();
+    }
+
     /* =========================
        PROSES KELUAR SF
     ========================= */
@@ -437,9 +454,11 @@ use Illuminate\Validation\ValidationException;
         'idsf' => 'required|exists:idsf,idsf',
         'id_outlet' => [
             'required',
-            Rule::exists('appsdumais', 'id_outlet')->where(
-                fn ($query) => $query->whereRaw('UPPER(TRIM(tap)) = ?', [mb_strtoupper(trim((string) $request->idtap))])
-            ),
+            function ($attribute, $value, $fail) use ($request) {
+                if (! $this->outletSelectionIsValid((string) $request->idtap, (string) $request->idsf, $value)) {
+                    $fail('Pilih outlet pada TAP ini, atau gunakan ID Sales Force DS yang dipilih.');
+                }
+            },
         ],
         'payment_type' => 'required|in:cash,pending',
         'items' => 'required|array|min:1',
@@ -810,9 +829,11 @@ public function updateSfKeluar(Request $request, $id)
         ],
         'id_outlet' => [
             'required',
-            Rule::exists('appsdumais', 'id_outlet')->where(
-                fn ($query) => $query->whereRaw('UPPER(TRIM(tap)) = ?', [mb_strtoupper(trim((string) $request->idtap))])
-            ),
+            function ($attribute, $value, $fail) use ($request) {
+                if (! $this->outletSelectionIsValid((string) $request->idtap, (string) $request->idsf, $value)) {
+                    $fail('Pilih outlet pada TAP ini, atau gunakan ID Sales Force DS yang dipilih.');
+                }
+            },
         ],
         'iddenom' => 'required|exists:denom,iddenom',
         'qty' => 'required|integer|min:1',

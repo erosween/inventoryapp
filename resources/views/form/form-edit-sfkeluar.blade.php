@@ -212,6 +212,41 @@
                 }
             });
 
+            let syncingDsOutlet = false;
+            function syncDsOutletSelection() {
+                const $sf = $('#idsf');
+                const $outlet = $('#id_outlet');
+                const idsf = String($sf.val() || '');
+                const sfName = String($sf.find('option:selected').text() || '').trim();
+                const hadDsOption = $outlet.find('option[data-ds-salesforce="true"]').length > 0;
+
+                $outlet.find('option[data-ds-salesforce="true"]').remove();
+
+                if (!idsf || !/^DS\s*-/i.test(sfName)) {
+                    if (hadDsOption) {
+                        syncingDsOutlet = true;
+                        $outlet.val('').trigger('change');
+                        syncingDsOutlet = false;
+                    }
+                    return;
+                }
+
+                const option = new Option(`${idsf} · ${sfName}`, idsf, true, true);
+                option.dataset.dsSalesforce = 'true';
+                $outlet.append(option);
+                syncingDsOutlet = true;
+                $outlet.val(idsf).trigger('change');
+                syncingDsOutlet = false;
+            }
+
+            $('#id_outlet').on('change', function() {
+                const idsf = String($('#idsf').val() || '');
+                const sfName = String($('#idsf option:selected').text() || '').trim();
+                if (!syncingDsOutlet && idsf && /^DS\s*-/i.test(sfName) && String($(this).val() || '') !== idsf) {
+                    syncDsOutletSelection();
+                }
+            });
+
             /* ================= INITIAL LOAD SF LIST ================= */
             const initialTap = $('#kategoritap').val();
             if (initialTap) {
@@ -256,6 +291,8 @@
             /* ================= RESET SAAT SF GANTI ================= */
             $('#idsf').on('change', function() {
                 const idsf = $(this).val();
+
+                syncDsOutletSelection();
 
                 sfStockData = {}; // Clear cache
 
