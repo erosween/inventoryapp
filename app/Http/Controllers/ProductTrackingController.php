@@ -26,7 +26,7 @@ class ProductTrackingController extends MonitaDumaiController
 
     private function soldValidationCacheKey(array $filters): string
     {
-        return 'product-tracking:sold-outlet-validation:v3:'.sha1(json_encode([
+        return 'product-tracking:sold-outlet-validation:v4:'.sha1(json_encode([
             $filters['date'] ?? null,
             $filters['tab'] ?? null,
             $filters['tap'] ?? null,
@@ -70,13 +70,15 @@ class ProductTrackingController extends MonitaDumaiController
                 }
                 return $ranges;
             });
-        $allCoverageRangesByOutlet = $this->allCompleteDigiposCoverageRangesByOutlet($outletIds, $canonicalSerial);
+        // ST coverage means the serial was scanned anywhere in DigiPOS. Outlet
+        // matching is evaluated separately above, against the sale outlet only.
+        $allCoverageRanges = $this->allCompleteDigiposCoverageRanges($canonicalSerial);
         $currentCoverageRangesByOutlet = $scanRangesByOutlet->map(fn ($ranges) => $this->mergeSerialRanges($ranges->map(fn ($range) => [
             'serial_start' => $range->serial_start,
             'serial_end' => $range->serial_end,
         ])->all()));
 
-        $allOutletRows = $salesRows->groupBy('id_outlet')->map(function ($sales, $idOutlet) use ($scanRangesByOutlet, $canonicalSerial, $allCoverageRangesByOutlet, $currentCoverageRangesByOutlet) {
+        $allOutletRows = $salesRows->groupBy('id_outlet')->map(function ($sales, $idOutlet) use ($scanRangesByOutlet, $canonicalSerial, $allCoverageRanges, $currentCoverageRangesByOutlet) {
             $qty = 0;
             $matchedQty = 0;
             $mismatchAlreadyDigiposQty = 0;
@@ -85,7 +87,6 @@ class ProductTrackingController extends MonitaDumaiController
             $outletKey = (string) $idOutlet;
             $scans = $scanRangesByOutlet->get($outletKey, collect());
             $currentCoverageRanges = $currentCoverageRangesByOutlet->get($outletKey, []);
-            $allCoverageRanges = $allCoverageRangesByOutlet[$outletKey] ?? [];
             foreach ($sales as $sale) {
                 $saleQty = (int) $sale->qty;
                 $qty += $saleQty;
@@ -358,10 +359,9 @@ class ProductTrackingController extends MonitaDumaiController
         $matchType = $data['match_type'] ?? 'mismatch';
         $canonicalSerial = static fn ($serial): string => strlen((string) $serial) === 16 && str_starts_with((string) $serial, '0')
             ? substr((string) $serial, 1) : (string) $serial;
-        $allCoverageRangesByOutlet = $matchType === 'mismatch'
-            ? $this->allCompleteDigiposCoverageRangesByOutlet([(string) $data['id_outlet']], $canonicalSerial)
+        $allCoverageRanges = $matchType === 'mismatch'
+            ? $this->allCompleteDigiposCoverageRanges($canonicalSerial)
             : [];
-        $allCoverageRanges = $allCoverageRangesByOutlet[(string) $data['id_outlet']] ?? [];
         $scanRanges = DB::table('product_tracking_digipos as digipos')
             ->join('product_tracking_uploads as upload', 'upload.id', '=', 'digipos.upload_id')
             ->whereRaw("CONVERT(upload.kind USING utf8mb4) COLLATE utf8mb4_unicode_ci = _utf8mb4'scan' COLLATE utf8mb4_unicode_ci")
@@ -3385,32 +3385,23 @@ class ProductTrackingController extends MonitaDumaiController
         return $merged;
     }
 
-    private function allCompleteDigiposCoverageRangesByOutlet(array $idOutlets, callable $canonicalSerial): array
+    private function allCompleteDigiposCoverageRanges(callable $canonicalSerial): array
     {
-        $idOutlets = collect($idOutlets)->map(fn ($id) => trim((string) $id))->filter()->unique()->sort()->values()->all();
-        if ($idOutlets === []) return [];
-
         $latestCompleteScanUpload = DB::table('product_tracking_uploads')
             ->where('kind', 'scan')->where('status', 'complete')->max('id');
         $cacheVersion = Cache::get('product-tracking:sold-digipos-coverage-version', 'initial');
-        $outletHash = sha1(implode('|', $idOutlets));
 
         return Cache::remember(
-            'product-tracking:sold-digipos-ranges-by-outlet:v1:'.$cacheVersion.':'.($latestCompleteScanUpload ?: 'none').':'.$outletHash,
+            'product-tracking:sold-all-digipos-ranges:v1:'.$cacheVersion.':'.($latestCompleteScanUpload ?: 'none'),
             now()->addDay(),
-            function () use ($idOutlets, $canonicalSerial) {
-                return DB::table('product_tracking_digipos as digipos')
+            fn () => $this->mergeSerialRanges(DB::table('product_tracking_digipos as digipos')
                 ->join('product_tracking_uploads as upload', 'upload.id', '=', 'digipos.upload_id')
                 ->where('upload.kind', 'scan')->where('upload.status', 'complete')
-                ->whereIn('digipos.id_outlet', $idOutlets)
-                ->get(['digipos.id_outlet', 'digipos.serial_start', 'digipos.serial_end'])
-                ->groupBy(fn ($row) => (string) $row->id_outlet)
-                ->map(fn ($rows) => $this->mergeSerialRanges($rows->map(fn ($row) => [
+                ->get(['digipos.serial_start', 'digipos.serial_end'])
+                ->map(fn ($row) => [
                     'serial_start' => $canonicalSerial($row->serial_start),
                     'serial_end' => $canonicalSerial($row->serial_end),
-                ])->all()))
-                ->all();
-            }
+                ])->all())
         );
     }
 
