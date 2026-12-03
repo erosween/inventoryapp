@@ -345,7 +345,7 @@ class MobileApprovalController extends Controller
                 // terjadi pemotongan dua kali saat proses deployment berlangsung.
                 $stockOwnerIdsf = $sale->owner_idsf ?: $sale->idsf;
                 $consignmentSerials = DB::table('mobile_sales_serials')->where('mobile_penjualan_id', $sale->id)->where('input_mode', 'consign')->lockForUpdate()->get();
-                if (! $sale->stock_reserved_at && $consignmentSerials->isEmpty()) {
+                if (! $sale->stock_reserved_at) {
                     $denom = DB::table('denom')->where('iddenom', $sale->iddenom)->first();
                     $stockSf = DB::table('stockawalsf')
                         ->where('idsf', $stockOwnerIdsf)
@@ -401,7 +401,7 @@ class MobileApprovalController extends Controller
 
                 DB::table('mobile_penjualan')->where('id', $id)->update([
                     'status' => 'approved',
-                    'stock_reserved_at' => $consignmentSerials->isEmpty() ? ($sale->stock_reserved_at ?: now()) : null,
+                    'stock_reserved_at' => $sale->stock_reserved_at ?: now(),
                     'updated_at' => now()
                 ]);
 

@@ -340,7 +340,7 @@ SQL;
             // Draft WhatsApp rows are not stock reservations. They are only
             // temporary client-side submissions until the receipt is sent.
             ->where('status', 'pending')
-            ->whereNotExists(function ($subquery) { $subquery->selectRaw('1')->from('mobile_sales_serials as mss')->whereColumn('mss.mobile_penjualan_id', 'mobile_penjualan.id')->whereIn('mss.input_mode', ['consign', 'uploaded_stock']); })
+            ->whereNotExists(function ($subquery) { $subquery->selectRaw('1')->from('mobile_sales_serials as mss')->whereColumn('mss.mobile_penjualan_id', 'mobile_penjualan.id')->where('mss.input_mode', 'uploaded_stock'); })
             ->groupBy('iddenom');
 
         $denoms = DB::table('denom')
@@ -365,9 +365,9 @@ SQL;
             return [$denom->iddenom => $isStarterPack];
         })->all();
 
-        // Consignment serials are recorded independently from allocated SF stock.
         // Keep eligible starter packs and voucher denoms (including Unlimited)
-        // selectable even when the SF has no stock row or its available stock is 0.
+        // visible when they have tracked consignment serials. Sale submission
+        // still validates and reserves the matching SF stock balance.
         $consignmentDenoms = DB::table('denom')
             ->where(function ($query) {
                 $query->whereIn(DB::raw("UPPER(COALESCE(product, ''))"), ['SA', 'PV'])
@@ -1039,6 +1039,36 @@ SQL;
                     ->get(['iddenom', 'denom', 'harga_jual'])
                     ->keyBy('iddenom');
 
+                foreach ($products->reject(fn ($product) => $product['source'] === 'uploaded_stock')->groupBy('iddenom') as $iddenom => $productRowsByDenom) {
+                    $stockSf = DB::table('stockawalsf')
+                        ->where('idsf', $ownerIdsf)
+                        ->where('iddenom', $iddenom)
+                        ->lockForUpdate()
+                        ->first();
+                    $reservedQty = (int) DB::table('mobile_penjualan')
+                        ->where(function ($query) use ($ownerIdsf) {
+                            $query->where('owner_idsf', $ownerIdsf)
+                                ->orWhere(function ($legacy) use ($ownerIdsf) {
+                                    $legacy->whereNull('owner_idsf')->where('idsf', $ownerIdsf);
+                                });
+                        })
+                        ->where('iddenom', $iddenom)
+                        ->where('status', 'pending')
+                        ->whereNotExists(function ($subquery) {
+                            $subquery->selectRaw('1')->from('mobile_sales_serials as mss')
+                                ->whereColumn('mss.mobile_penjualan_id', 'mobile_penjualan.id')
+                                ->where('mss.input_mode', 'uploaded_stock');
+                        })
+                        ->sum('qty');
+                    $availableStock = max(0, (int) ($stockSf->stock ?? 0) - $reservedQty);
+                    $requestedQty = (int) $productRowsByDenom->sum('qty');
+
+                    if (! $stockSf || $availableStock < $requestedQty) {
+                        $denomName = $denoms[$iddenom]->denom ?? $iddenom;
+                        throw new \Exception("Stok {$denomName} tidak cukup! Stok tersedia di mobile: " . number_format($availableStock) . ", dibutuhkan: " . number_format($requestedQty));
+                    }
+                }
+
                 $totalQty = $products->sum('qty');
                 $totalAmount = $products->sum(function ($product) use ($denoms) {
                     return $product['qty'] * (int) ($denoms[$product['iddenom']]->harga_jual ?? 0);
@@ -1057,34 +1087,6 @@ SQL;
                 foreach ($products as $product) {
                     $iddenom = $product['iddenom'];
                     $qty = $product['qty'];
-
-                    // 🔒 Lock & cek stok SF
-                    $stockSf = in_array($product['source'], ['consignment', 'uploaded_stock'], true) ? null : DB::table('stockawalsf')
-                        ->where('idsf', $ownerIdsf)
-                        ->where('iddenom', $iddenom)
-                        ->lockForUpdate()
-                        ->value('stock');
-
-                    // Ambil nama denom untuk pesan error yang jelas
-                    $denomData = DB::table('denom')->where('iddenom', $iddenom)->first();
-                    $denomName = $denomData->denom ?? $iddenom;
-                    $reservedQty = (int) DB::table('mobile_penjualan')
-                        ->where(function ($query) use ($ownerIdsf) {
-                            $query->where('owner_idsf', $ownerIdsf)
-                                ->orWhere(function ($legacy) use ($ownerIdsf) {
-                                    $legacy->whereNull('owner_idsf')->where('idsf', $ownerIdsf);
-                                });
-                        })
-                        ->where('iddenom', $iddenom)
-                        // Keep submit validation consistent with the form stock.
-                        // A draft WhatsApp receipt has not reserved stock yet.
-                        ->where('status', 'pending')
-                        ->whereNotExists(function ($subquery) { $subquery->selectRaw('1')->from('mobile_sales_serials as mss')->whereColumn('mss.mobile_penjualan_id', 'mobile_penjualan.id')->whereIn('mss.input_mode', ['consign', 'uploaded_stock']); })
-                        ->sum('qty');
-                    $availableStock = max(0, (int) ($stockSf ?? 0) - $reservedQty);
-                    if ($product['source'] === 'stock' && $availableStock < $qty) {
-                        throw new \Exception("Stok {$denomName} tidak cukup! Stok tersedia di mobile: " . number_format($availableStock) . ", dibutuhkan: " . number_format($qty));
-                    }
 
                     // ✅ Simpan data penjualan
                     $sale = MobilePenjualan::create([
@@ -1786,9 +1788,8 @@ SQL;
                 }
 
                 foreach ($sales as $sale) {
-                    $isConsignmentSale = DB::table('mobile_sales_serials')->where('mobile_penjualan_id', $sale->id)->where('input_mode', 'consign')->exists();
                     $stockOwnerIdsf = $sale->owner_idsf ?: $sale->idsf;
-                    $stock = $isConsignmentSale ? null : DB::table('stockawalsf')
+                    $stock = DB::table('stockawalsf')
                         ->where('idsf', $stockOwnerIdsf)
                         ->where('iddenom', $sale->iddenom)
                         ->lockForUpdate()
@@ -1803,10 +1804,10 @@ SQL;
                         })
                         ->where('iddenom', $sale->iddenom)
                         ->where('status', 'pending')
-                        ->whereNotExists(function ($subquery) { $subquery->selectRaw('1')->from('mobile_sales_serials as mss')->whereColumn('mss.mobile_penjualan_id', 'mobile_penjualan.id')->whereIn('mss.input_mode', ['consign', 'uploaded_stock']); })
+                        ->whereNotExists(function ($subquery) { $subquery->selectRaw('1')->from('mobile_sales_serials as mss')->whereColumn('mss.mobile_penjualan_id', 'mobile_penjualan.id')->where('mss.input_mode', 'uploaded_stock'); })
                         ->sum('qty');
                     $availableStock = max(0, (int) ($stock->stock ?? 0) - $reservedQty);
-                    if (! $isConsignmentSale && (! $stock || $availableStock < (int) $sale->qty)) {
+                    if (! $stock || $availableStock < (int) $sale->qty) {
                         $denomName = DB::table('denom')->where('iddenom', $sale->iddenom)->value('denom') ?: $sale->iddenom;
                         throw new \RuntimeException(
                             "Stok {$denomName} tidak cukup. Stok tersedia di mobile " . number_format($availableStock) .
